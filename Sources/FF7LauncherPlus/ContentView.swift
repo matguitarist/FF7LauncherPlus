@@ -13,8 +13,19 @@ struct ContentView: View {
         NavigationSplitView {
             List(selection: $model.sidebar) {
                 ForEach(SidebarItem.allCases) { item in
-                    Label(item.title, systemImage: item.symbol)
-                        .tag(item)
+                    HStack {
+                        Label(item.title, systemImage: item.symbol)
+                        if item == .play, model.isBuilding {
+                            Spacer(minLength: Space.sm)
+                            TimelineView(.periodic(from: .now, by: 2)) { _ in
+                                ProgressView(value: model.buildFraction())
+                                    .progressViewStyle(.circular)
+                                    .controlSize(.small)
+                                    .accessibilityLabel(model.buildStep.title)
+                            }
+                        }
+                    }
+                    .tag(item)
                 }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200)

@@ -49,6 +49,9 @@ if [[ -d "$here/Icon/AppIcon.icon" ]]; then
   fi
   cp -X "$car" "$here/Resources/AppIcon.icns" "$app/Contents/Resources/"
 fi
+# Our patches to the engine, applied by the build (the kit takes the folder as a parameter).
+rm -rf "$app/Contents/Resources/engine-patches"
+cp -R "$here/engine/patches" "$app/Contents/Resources/engine-patches"
 # Translations: Localization/*.xcstrings -> <lang>.lproj/*.strings
 for catalog in "$here"/Localization/*.xcstrings(N); do
   xcrun xcstringstool compile "$catalog" --output-directory "$app/Contents/Resources"

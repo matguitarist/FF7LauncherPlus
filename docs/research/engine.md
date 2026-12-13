@@ -11,6 +11,7 @@ Every dependency is pinned by its scripts except `nfsu2-recompiled` (follows `ma
 ## Results
 | Check | Result |
 | --- | --- |
+| Build by the app | [V] 2026-12-12, M4, nothing else running, tools already there: 12 min 42 s (libraries 62 s, toolkits 131 s, translating 54 s, FFmpeg 39 s, shaders 192 s, compiling 275 s). The kept game is 157 MB without its .dSYM; it links only macOS libraries and has `ff7_en.sha1`. \`codesign --verify\` says "code has no resources", as it does for the build's own app: the signature is the linker's ad-hoc one |
 | Build | [V] 10 min 38 s with `tools/build_mac.sh <install>`. The folder takes 6.2 GB, the app 513 MB |
 | Speed | [V] 60 FPS after loading in the first field and first battle, about 20% of one core. Start-up has one 3 s stall |
 | Without its launcher | [V] runs from a settings file and mod list we wrote |

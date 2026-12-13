@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// A fake copy of FF7 for tests, self-tests and snapshots: the right folders and a synthetic exe that has only the
@@ -39,6 +40,11 @@ public enum FF7Fixture {
             for (index, byte) in importName.utf8.enumerated() { bytes[0x300 + index] = byte }
         }
         return Data(bytes)
+    }
+
+    /// The SHA-1 of some bytes, as the check writes it.
+    public static func sha1(of data: Data) -> String {
+        Insecure.SHA1.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
     /// Makes the copy in `folder` (the one a Steam library calls `steamapps/common/<name>`).

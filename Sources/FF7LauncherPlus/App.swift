@@ -4,6 +4,7 @@ import AppTestKit
 import FF7LauncherPlusKit
 import LogKit
 import LogKitUI
+import ProcessKit
 import SwiftUI
 
 // FF7LauncherPlus (FF7 Launcher Plus)
@@ -61,6 +62,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    /// Quitting during a build asks first, then cancels it and waits until nothing it started is left running.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let model = AppModel.current, model.isBuilding, model.buildTask != nil else { return .terminateNow }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Quit and cancel the build?")
+        alert.informativeText = String(localized: "The game is still being built. If you quit now, the build stops and picks up where it left off the next time.")
+        alert.addButton(withTitle: String(localized: "Keep Building"))
+        alert.addButton(withTitle: String(localized: "Cancel Build and Quit"))
+        if alert.runModal() == .alertFirstButtonReturn { return .terminateCancel }
+        model.cancelBuild()
+        Task {
+            await model.waitForBuild()
+            NSApp.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
+    }
 }
 
 @Observable
@@ -86,14 +104,34 @@ final class AppModel {
     var chosenProblem: ChosenProblem?
     var showChooser = false
 
+    /// The build (BuildModel.swift).
+    var build = BuildState.idle
+    var engine: EngineInfo?
+    var buildStep = BuildStep.tools
+    var buildStepStarted = Date()
+    var buildStartedAt = Date()
+    /// Snapshots draw at this moment so the bar doesn't move between runs.
+    var frozenNow: Date?
+    var showCancelBuild = false
+    var showBuildLog = false
+    /// Text for the log sheet in snapshots, instead of the file.
+    var buildLogSeed: String?
+    @ObservationIgnored var buildTask: Task<Void, Never>?
+    @ObservationIgnored var buildCancel: Shell.CancelFlag?
+    @ObservationIgnored var activity: (any NSObjectProtocol)?
+    /// The running app's model, for the quit question.
+    @ObservationIgnored nonisolated(unsafe) static weak var current: AppModel?
+
     let log = Store.log
     let logViewer: LogViewerModel
 
     init() {
         logViewer = LogViewerModel(store: Store.log)
+        Self.current = self
     }
 
     func load() {
+        loadEngine()
         log.post(.info, "Opened the data folder", source: "App")
     }
 }

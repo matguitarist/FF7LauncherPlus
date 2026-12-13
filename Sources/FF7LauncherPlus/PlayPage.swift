@@ -29,6 +29,8 @@ struct PlayPage: View {
                     if let source = model.gameSource, model.savedCopyState == .usable, !model.isChanging {
                         ChosenCopyCard(source: source)
                             .gridProbe("play-chosen", area: "play-page", edge: "leading")
+                        BuildCard()
+                            .gridProbe("play-build", area: "play-page", edge: "leading")
                     } else {
                         if let source = model.gameSource, model.savedCopyState != .usable {
                             SavedCopyProblem(source: source, state: model.savedCopyState)

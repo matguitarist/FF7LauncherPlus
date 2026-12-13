@@ -69,9 +69,9 @@ UX:
 - Flow: Build Game → steps with a bar and time left → "Ready to play" → Play
 - Surface: inline on the Play page; keeps going on other pages
 - States: building; canceled; failed with Show Log and Try Again; not enough space
-- Words: "Build Game" / « Compiler le jeu », "About 10 minutes" / « Environ 10 minutes »
+- Words: "Build Game" / « Compiler le jeu », "About 15 minutes" / « Environ 15 minutes »
 - Access: Escape never cancels a build; Cancel asks first
-Status: todo
+Status: done
 
 ### S-005 Play the game
 As the player, I press Play and FF7 starts; if it crashes, I see what happened.

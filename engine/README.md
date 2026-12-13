@@ -1,6 +1,9 @@
 # Engine patches
 
 Applied to the pinned GJ Materia before the build (`docs/research/engine.md`). GPL-3.0, like the engine.
+`build.sh` copies this folder into the app (`Contents/Resources/engine-patches`). The recipe (`BuildRecipe.swift`) lists them in
+the order 00, 01, 03, then 02 after the setup. Changing a patch changes the recipe's fingerprint: bump `BuildRecipe.current.version`
+and add the new fingerprint to `BuildToolsTests.known` in the same commit.
 
 | Patch | Applies to | When | Does |
 | --- | --- | --- | --- |

@@ -1,0 +1,195 @@
+import AppKit
+import FF7LauncherPlusKit
+import Foundation
+import LogKit
+import ProcessKit
+
+/// What the Build Game card shows besides "ready".
+nonisolated enum BuildState: Equatable, Sendable {
+    case idle
+    case building
+    case canceled
+    case failed(BuildFailure)
+    /// Apple's Command Line Tools aren't installed.
+    case toolsMissing
+    case notEnoughSpace(needed: Int64, available: Int64)
+}
+
+/// Why a build failed, in words the player can read; the details are in the log.
+nonisolated struct BuildFailure: Equatable, Sendable {
+    enum Kind: Equatable, Sendable {
+        case patch(String)
+        case fetch
+        case step(BuildStep)
+        case tools
+        case rejected
+        case copy
+        case install
+        case busy
+        case other
+    }
+
+    var kind: Kind
+    /// The last lines the tool printed, for the log.
+    var detail: String
+
+    init(_ failure: GameBuilder.Failure) {
+        detail = failure.summary
+        switch failure {
+        case .patch(let name): kind = .patch(name)
+        case .fetch, .wrongCommit: kind = .fetch
+        case .command(let step, _): kind = .step(step)
+        case .tools: kind = .tools
+        case .rejected: kind = .rejected
+        case .copy, .copyChanged: kind = .copy
+        case .install: kind = .install
+        case .alreadyBuilding: kind = .busy
+        case .notEnoughSpace: kind = .other
+        }
+    }
+
+    init(kind: Kind, detail: String) {
+        self.kind = kind
+        self.detail = detail
+    }
+}
+
+extension BuildStep {
+    var title: String {
+        switch self {
+        case .tools: String(localized: "Getting the build tools")
+        case .sources: String(localized: "Fetching the engine")
+        case .libraries: String(localized: "Fetching the libraries")
+        case .toolkits: String(localized: "Preparing the toolkits")
+        case .gameFiles: String(localized: "Reading your game files")
+        case .translating: String(localized: "Translating the game’s code")
+        case .movies: String(localized: "Building the movie player")
+        case .shaders: String(localized: "Building the shaders")
+        case .compiling: String(localized: "Building the game")
+        case .checking: String(localized: "Checking the result")
+        case .saving: String(localized: "Saving the game")
+        }
+    }
+}
+
+extension AppModel {
+    /// At launch: the game built for this recipe, when it is there.
+    func loadEngine() {
+        engine = EngineInfo.load(in: Store.folder, version: BuildRecipe.current.version)
+    }
+
+    var isBuilding: Bool { build == .building }
+
+    /// The built game, when it was made from the copy of FF7 the player has chosen now.
+    var readyEngine: EngineInfo? {
+        guard let engine, let sha = gameSource?.exeSHA1, engine.exeSHA1 == sha else { return nil }
+        return engine
+    }
+
+    /// A game built from another copy: the player has to build again.
+    var engineIsFromAnotherCopy: Bool { engine != nil && readyEngine == nil && gameSource != nil }
+
+    /// 0 to 1, for the bar and the sidebar.
+    func buildFraction(now: Date = Date()) -> Double {
+        BuildEstimate.fraction(step: buildStep, elapsed: (frozenNow ?? now).timeIntervalSince(buildStepStarted))
+    }
+
+    func buildSecondsLeft(now: Date = Date()) -> Double {
+        BuildEstimate.secondsLeft(step: buildStep, elapsed: (frozenNow ?? now).timeIntervalSince(buildStepStarted))
+    }
+
+    func startBuild() {
+        guard !isBuilding, let source = gameSource, savedCopyState == .usable else { return }
+        build = .building
+        buildStep = .tools
+        buildStepStarted = Date()
+        buildStartedAt = Date()
+        let cancel = Shell.CancelFlag()
+        buildCancel = cancel
+        // The Mac may not fall asleep while it builds (the display still can).
+        activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Building the game")
+        let builder = Store.builder
+        let folder = URL(fileURLWithPath: source.folderPath, isDirectory: true)
+        let sha = source.exeSHA1
+        log.post(.info, "Build started (recipe \(builder.recipe.version))", source: "Build")
+        announce(BuildStep.tools.title)
+        let model = self
+        buildTask = Task {
+            let result: Result<GameBuilder.Built, any Error>
+            do {
+                result = .success(try await Task.detached {
+                    try await builder.build(copy: folder, expectedSHA1: sha, cancel: cancel, progress: GameBuilder.Progress(
+                        step: { step in Task { @MainActor in model.stepBegan(step) } },
+                        note: { line in Task { @MainActor in model.log.post(.info, line, source: "Build") } }))
+                }.value)
+            } catch {
+                result = .failure(error)
+            }
+            model.finishBuild(result)
+        }
+    }
+
+    private func stepBegan(_ step: BuildStep) {
+        guard isBuilding, step != buildStep else { return }
+        buildStep = step
+        buildStepStarted = Date()
+        announce(step.title)
+    }
+
+    private func finishBuild(_ result: Result<GameBuilder.Built, any Error>) {
+        if let activity { ProcessInfo.processInfo.endActivity(activity) }
+        activity = nil
+        buildCancel = nil
+        buildTask = nil
+        switch result {
+        case .success(let built):
+            engine = built.engine
+            build = .idle
+            log.post(.info, "Build finished in \(Int(built.seconds)) s", source: "Build")
+            announce(String(localized: "Ready to play"))
+        case .failure(let error):
+            if error is CancellationError {
+                build = .canceled
+                log.post(.info, "Build canceled", source: "Build")
+                return
+            }
+            let failure = error as? GameBuilder.Failure
+            switch failure {
+            case .tools(.missingCommandLineTools)?:
+                build = .toolsMissing
+            case .notEnoughSpace(_, let needed, let available)?:
+                build = .notEnoughSpace(needed: needed, available: available)
+            case let failure?:
+                build = .failed(BuildFailure(failure))
+            case nil:
+                build = .failed(BuildFailure(kind: .other, detail: "\(error)"))
+            }
+            log.post(.error, "Build failed: \(failure?.summary ?? "\(error)")", source: "Build")
+        }
+    }
+
+    /// Stops the build: the whole process group of every script goes with it.
+    func cancelBuild() {
+        buildCancel?.cancel()
+        buildTask?.cancel()
+    }
+
+    /// Waits for the build to end (after `cancelBuild`).
+    func waitForBuild() async { await buildTask?.value }
+
+    func installCommandLineTools() {
+        Task.detached { CommandLineTools.install() }
+    }
+
+    /// Reads the end of the build log for the sheet.
+    func buildLogText() -> String {
+        BuildLog.tail(of: BuildLog.url(in: Store.folder))
+    }
+
+    /// VoiceOver reads the step when it changes.
+    private func announce(_ text: String) {
+        guard let element = NSApp?.mainWindow ?? NSApp?.windows.first else { return }
+        NSAccessibility.post(element: element, notification: .announcementRequested,
+                             userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
+    }
+}

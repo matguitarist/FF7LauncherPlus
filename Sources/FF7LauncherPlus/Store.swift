@@ -46,5 +46,21 @@ nonisolated enum Store {
                                temporary: FileManager.default.temporaryDirectory)
     }
 
+    /// The game we build lives in `<data>/Engine/<recipe version>/`.
+    static var engineFolder: URL { EngineInfo.folder(in: folder, version: BuildRecipe.current.version) }
+
+    /// Our patches to the engine: in the app, or in the repository when run from `swift run`.
+    static var patchesFolder: URL {
+        if let bundled = Bundle.main.resourceURL?.appending(path: "engine-patches", directoryHint: .isDirectory),
+           FileManager.default.fileExists(atPath: bundled.path) { return bundled }
+        return URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appending(path: "engine/patches", directoryHint: .isDirectory)
+    }
+
+    /// The builder with the real tools, under the build root.
+    static var builder: GameBuilder {
+        GameBuilder.standard(root: buildRoot, patches: patchesFolder, data: folder)
+    }
+
     @MainActor static let log = LogStore(fileURL: logURL)
 }

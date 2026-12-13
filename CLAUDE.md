@@ -14,7 +14,12 @@ Shared rules for how every project is laid out and named:
 - `Sources/FF7LauncherPlus/` the app. `App.swift` has the window, menus and `AppModel`; `Store.swift` has the data folder and the log.
 - `Sources/FF7LauncherPlusKit/` the logic with no SwiftUI: `Profile`, `GameSource`, `GameCheck`, `GameFinder`, and the build:
   `BuildRecipe.swift` (pins, patches, fingerprint; bump `version` with any change), `BuildTools.swift` (Command Line Tools,
-  CMake, Ninja, capstone venv, the child's PATH and environment). Tests in `Tests/FF7LauncherPlusKitTests/`.
+  CMake, Ninja, capstone venv, the child's PATH and environment), `GameBuilder.swift` (the build: clone, patches, scripts,
+  checks, the swap into `<data>/Engine/<version>/`), `BuildProgress.swift` (steps, weights, parsing build_mac.sh's output),
+  `BuildFiles.swift` (`SafeRemove`, `BuildLog`, `EngineInfo`). Tests in `Tests/FF7LauncherPlusKitTests/`, with a fake engine
+  and fake scripts (`GameBuilderTests.swift`).
+- `Sources/FF7LauncherPlus/BuildModel.swift` and `BuildCard.swift` the build's state on `AppModel` and its card on the Play page.
+  `build.sh` copies `engine/patches` to `Contents/Resources/engine-patches`.
 - `engine/` our patches to the pinned engine (`engine/README.md`).
 - `docs/` the brief (`BRIEF.md`), stories (`STORIES.md`), words (`GLOSSARY.md`) and research (`research/engine.md`).
 - Shared kits: `AppShellKit`, `LauncherKit`, `LogKit`, `ProcessKit`, `ArchiveKit`, `DownloadKit`, `FileKit`,
@@ -35,5 +40,7 @@ Shared rules for how every project is laid out and named:
 ## Checks specific to this app
 
 - Never test against the real data in `~/Library/Application Support/FF7LauncherPlus/`.
+- A real build is env-gated: `APP_SELFTEST_BUILD=1 FF7_INSTALL_PATH=<a scratch copy of FF7> APP_STORE=/tmp/x.store FF7LauncherPlus --selftest`
+  (10 to 20 minutes, about 7 GB in the test data). Never point it at a CrossOver bottle. `APP_SELFTEST_TOOLS=1` only downloads the tools.
 - Run `swift test --scratch-path ~/Library/Developer/FF7LauncherPlus/test-build`, `./build.sh`, `tools/selftest.sh`,
   `tools/l10n-check.sh`, `tools/grid-lint.sh`, `tools/snap.sh`, and `swift tools/check-layout.swift /tmp/FF7LauncherPlus-shots/*-layout.json`.

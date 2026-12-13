@@ -1,6 +1,7 @@
 import AppKit
 import AppTestKit
 import FF7LauncherPlusKit
+import ProcessKit
 import SwiftUI
 
 enum Snapshot {
@@ -50,6 +51,46 @@ enum Snapshot {
                 model.forgetCopy()
                 await model.choose(FixtureHome.chosen.appending(path: "valid/" + name, directoryHint: .isDirectory))
             })
+            // S-004: the build's states, on the chosen copy
+            let valid = FixtureHome.chosen.appending(path: "valid/" + name, directoryHint: .isDirectory)
+            let started = Date(timeIntervalSince1970: 1_800_000_000)
+            @MainActor func show(_ state: BuildState, engine: EngineInfo? = nil, page: SidebarItem = .play, step: BuildStep = .shaders) async {
+                model.sidebar = page
+                model.forgetCopy()
+                await model.choose(valid)
+                model.engine = engine
+                model.build = state
+                model.buildStep = step
+                model.buildStepStarted = started
+                model.frozenNow = started.addingTimeInterval(50)
+            }
+            @MainActor func reset() async {
+                model.build = .idle
+                model.engine = nil
+                model.frozenNow = nil
+                model.showBuildLog = false
+                model.buildLogSeed = nil
+            }
+            let sha = FF7Fixture.sha1(of: FF7Fixture.exe())
+            let built = EngineInfo(recipeVersion: BuildRecipe.current.version, exeSHA1: sha, built: started)
+            await run.shoot("build-start", in: "states", show: { await show(.idle) }, hide: { await reset() })
+            await run.shoot("build-building", in: "states", show: { await show(.building) }, hide: { await reset() })
+            await run.shoot("build-building-tools", in: "states", show: { await show(.building, step: .tools) }, hide: { await reset() })
+            await run.shoot("build-building-sidebar", in: "states", show: { await show(.building, page: .mods) }, hide: { await reset() })
+            await run.shoot("build-canceled", in: "states", show: { await show(.canceled) }, hide: { await reset() })
+            await run.shoot("build-failed", in: "states", show: { await show(.failed(BuildFailure(kind: .step(.compiling), detail: ""))) }, hide: { await reset() })
+            await run.shoot("build-failed-keeps-game", in: "states", show: { await show(.failed(BuildFailure(kind: .patch("03-fullscreen"), detail: "")), engine: built) }, hide: { await reset() })
+            await run.shoot("build-tools-missing", in: "states", show: { await show(.toolsMissing) }, hide: { await reset() })
+            await run.shoot("build-no-space", in: "states", show: { await show(.notEnoughSpace(needed: 15_000_000_000, available: 6_400_000_000)) }, hide: { await reset() })
+            await run.shoot("build-done", in: "states", show: { await show(.idle, engine: built) }, hide: { await reset() })
+            await run.shoot("build-another-copy", in: "states", show: {
+                await show(.idle, engine: EngineInfo(recipeVersion: BuildRecipe.current.version, exeSHA1: String(repeating: "0", count: 40), built: started))
+            }, hide: { await reset() })
+            await run.shoot("build-log", in: "states", window: { WindowShot.mainWindow()?.attachedSheet }, show: {
+                await show(.failed(BuildFailure(kind: .step(.compiling), detail: "")))
+                model.buildLogSeed = "[app] Recipe \(BuildRecipe.current.version)\n== 7/8 compiling the app (the first time takes a while)\nFAILED: macos/CMakeFiles/ff7.dir/main.mm.o\nmain.mm:42:9: error: use of undeclared identifier 'frobnicate'\n[app] failed: The build stopped in compiling"
+                model.showBuildLog = true
+            }, hide: { await reset() })
             model.forgetCopy()
             await model.findCopies()
 

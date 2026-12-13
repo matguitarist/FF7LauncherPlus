@@ -31,6 +31,16 @@
         }
       }
     },
+    "A patch doesn’t fit this version of the engine (%@).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un correctif ne s’applique pas à cette version du moteur (%@)."
+          }
+        }
+      }
+    },
     "A profile is a set of mods and settings with its own saves.": {
       "localizations": {
         "fr": {
@@ -41,12 +51,42 @@
         }
       }
     },
+    "A step failed: %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une étape a échoué : %@."
+          }
+        }
+      }
+    },
     "About %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "À propos de %@"
+          }
+        }
+      }
+    },
+    "About %lld min left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ %lld min restantes"
+          }
+        }
+      }
+    },
+    "About 15 minutes · 15 GB of free space needed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ 15 minutes · 15 Go d’espace libre requis"
           }
         }
       }
@@ -77,6 +117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toutes les versions"
+          }
+        }
+      }
+    },
+    "Another build is already running.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une compilation est déjà en cours."
           }
         }
       }
@@ -121,12 +171,142 @@
         }
       }
     },
+    "Build Game": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compiler le jeu"
+          }
+        }
+      }
+    },
+    "Build Log": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journal de compilation"
+          }
+        }
+      }
+    },
+    "Build canceled": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilation annulée"
+          }
+        }
+      }
+    },
+    "Build the game": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compiler le jeu"
+          }
+        }
+      }
+    },
+    "Build the game again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compiler à nouveau le jeu"
+          }
+        }
+      }
+    },
+    "Building needs %@ of free space, and only %@ is free. Make some room, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La compilation demande %@ d’espace libre, et il n’en reste que %@. Libérez de la place, puis réessayez."
+          }
+        }
+      }
+    },
+    "Building the game": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilation du jeu"
+          }
+        }
+      }
+    },
+    "Building the game on this Mac. You can use other pages meanwhile.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu est en cours de compilation sur ce Mac. Vous pouvez utiliser les autres pages pendant ce temps."
+          }
+        }
+      }
+    },
+    "Building the movie player": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilation du lecteur de vidéos"
+          }
+        }
+      }
+    },
+    "Building the shaders": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilation des shaders"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Annuler"
+          }
+        }
+      }
+    },
+    "Cancel Build": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler la compilation"
+          }
+        }
+      }
+    },
+    "Cancel Build and Quit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler la compilation et quitter"
+          }
+        }
+      }
+    },
+    "Cancel the build?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler la compilation ?"
           }
         }
       }
@@ -141,22 +321,12 @@
         }
       }
     },
-    "Check for updates automatically": {
+    "Check Again": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher les mises à jour automatiquement"
-          }
-        }
-      }
-    },
-    "Check for Updates…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rechercher des mises à jour…"
+            "value": "Vérifier à nouveau"
           }
         }
       }
@@ -171,12 +341,42 @@
         }
       }
     },
+    "Check for Updates…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher des mises à jour…"
+          }
+        }
+      }
+    },
+    "Check for updates automatically": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher les mises à jour automatiquement"
+          }
+        }
+      }
+    },
     "Check that the drive is connected and that you can open the folder in Finder.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Vérifiez que le disque est connecté et que vous pouvez ouvrir le dossier dans le Finder."
+          }
+        }
+      }
+    },
+    "Checking the result": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification du résultat"
           }
         }
       }
@@ -201,22 +401,22 @@
         }
       }
     },
-    "Choose the folder named “FINAL FANTASY VII Steam Edition”, or drop it on this page.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez le dossier nommé « FINAL FANTASY VII Steam Edition », ou déposez-le sur cette page."
-          }
-        }
-      }
-    },
     "Choose Your Copy of FF7": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez votre copie de FF7"
+          }
+        }
+      }
+    },
+    "Choose the folder named “FINAL FANTASY VII Steam Edition”, or drop it on this page.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez le dossier nommé « FINAL FANTASY VII Steam Edition », ou déposez-le sur cette page."
           }
         }
       }
@@ -241,6 +441,16 @@
         }
       }
     },
+    "Done": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
     "FF7 Launcher Plus": {
       "localizations": {
         "fr": {
@@ -257,6 +467,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "FF7 Launcher Plus ne peut pas lire ce dossier."
+          }
+        }
+      }
+    },
+    "FF7 Launcher Plus makes the game on this Mac from your copy of FF7. Nothing leaves your Mac.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FF7 Launcher Plus crée le jeu sur ce Mac à partir de votre copie de FF7. Rien ne quitte votre Mac."
+          }
+        }
+      }
+    },
+    "Fetching the engine": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récupération du moteur"
+          }
+        }
+      }
+    },
+    "Fetching the libraries": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récupération des bibliothèques"
           }
         }
       }
@@ -301,6 +541,16 @@
         }
       }
     },
+    "Getting the build tools": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récupération des outils de compilation"
+          }
+        }
+      }
+    },
     "In Steam, install FINAL FANTASY VII (2026), then look again.": {
       "localizations": {
         "fr": {
@@ -321,12 +571,42 @@
         }
       }
     },
+    "Install": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer"
+          }
+        }
+      }
+    },
+    "Install Apple’s Command Line Tools": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer les outils de ligne de commande d’Apple"
+          }
+        }
+      }
+    },
     "Install FF7 from Steam (the 2026 release), or choose the folder that holds it.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Installez FF7 depuis Steam (l’édition 2026), ou choisissez le dossier qui la contient."
+          }
+        }
+      }
+    },
+    "Keep Building": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer la compilation"
           }
         }
       }
@@ -347,6 +627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Langues"
+          }
+        }
+      }
+    },
+    "Less than a minute left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moins d’une minute restante"
           }
         }
       }
@@ -461,6 +751,26 @@
         }
       }
     },
+    "Not enough free space": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas assez d’espace libre"
+          }
+        }
+      }
+    },
+    "Nothing was changed. Build Game picks up where it stopped.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n’a été modifié. Compiler le jeu reprend là où il s’était arrêté."
+          }
+        }
+      }
+    },
     "Play": {
       "localizations": {
         "fr": {
@@ -491,6 +801,16 @@
         }
       }
     },
+    "Preparing the toolkits": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparation des outils"
+          }
+        }
+      }
+    },
     "Preview of the accent color": {
       "localizations": {
         "fr": {
@@ -507,6 +827,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profils"
+          }
+        }
+      }
+    },
+    "Quit and cancel the build?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter et annuler la compilation ?"
+          }
+        }
+      }
+    },
+    "Reading your game files": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture des fichiers de votre jeu"
+          }
+        }
+      }
+    },
+    "Ready to play": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt à jouer"
+          }
+        }
+      }
+    },
+    "Recipe %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recette %@"
           }
         }
       }
@@ -541,12 +901,42 @@
         }
       }
     },
+    "Saving the game": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrement du jeu"
+          }
+        }
+      }
+    },
     "Show Log": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Afficher le journal"
+          }
+        }
+      }
+    },
+    "Show Log…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le journal…"
+          }
+        }
+      }
+    },
+    "Show in Finder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans le Finder"
           }
         }
       }
@@ -561,6 +951,16 @@
         }
       }
     },
+    "Something went wrong. The log has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une erreur s’est produite. Le journal donne les détails."
+          }
+        }
+      }
+    },
     "System (%@)": {
       "localizations": {
         "fr": {
@@ -571,12 +971,112 @@
         }
       }
     },
+    "The build didn’t finish": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La compilation ne s’est pas terminée"
+          }
+        }
+      }
+    },
+    "The build needs them. Click Install, follow Apple’s steps, then come back and click Check Again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La compilation en a besoin. Cliquez sur Installer, suivez les étapes d’Apple, puis revenez cliquer sur Vérifier à nouveau."
+          }
+        }
+      }
+    },
+    "The build tools couldn’t be downloaded or checked. Check your internet connection, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les outils de compilation n’ont pas pu être téléchargés ou vérifiés. Vérifiez votre connexion à Internet, puis réessayez."
+          }
+        }
+      }
+    },
     "The catalog of mods to download will be here.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Le catalogue des mods à télécharger sera ici."
+          }
+        }
+      }
+    },
+    "The engine couldn’t be downloaded. Check your internet connection, then try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le moteur n’a pas pu être téléchargé. Vérifiez votre connexion à Internet, puis réessayez."
+          }
+        }
+      }
+    },
+    "The game couldn’t be saved on this Mac.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu n’a pas pu être enregistré sur ce Mac."
+          }
+        }
+      }
+    },
+    "The game is still being built. If you quit now, the build stops and picks up where it left off the next time.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu est encore en cours de compilation. Si vous quittez maintenant, la compilation s’arrête et reprendra là où elle s’était arrêtée."
+          }
+        }
+      }
+    },
+    "The game isn’t finished. Build Game picks up where it stopped.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu n’est pas terminé. Compiler le jeu reprendra là où il s’était arrêté."
+          }
+        }
+      }
+    },
+    "The game that was built didn’t pass its checks, so it wasn’t kept.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu compilé n’a pas passé ses vérifications ; il n’a donc pas été conservé."
+          }
+        }
+      }
+    },
+    "The game was built on %@ from your copy of FF7.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu a été compilé le %@ à partir de votre copie de FF7."
+          }
+        }
+      }
+    },
+    "The log is empty.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le journal est vide."
           }
         }
       }
@@ -601,12 +1101,42 @@
         }
       }
     },
+    "This game was built from another copy of FF7. Build it again to play your new copy.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jeu a été compilé à partir d’une autre copie de FF7. Compilez-le à nouveau pour jouer avec votre nouvelle copie."
+          }
+        }
+      }
+    },
     "This is a different version of FF7. You need the 2026 Steam release.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ceci est une autre version de FF7. Il vous faut l’édition Steam de 2026."
+          }
+        }
+      }
+    },
+    "Translating the game’s code": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduction du code du jeu"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
           }
         }
       }
@@ -711,6 +1241,16 @@
         }
       }
     },
+    "Your copy of FF7 can’t be used any more. Choose it again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre copie de FF7 n’est plus utilisable. Choisissez-la à nouveau."
+          }
+        }
+      }
+    },
     "Your copy of FF7 has moved or been deleted. Choose it again.": {
       "localizations": {
         "fr": {
@@ -727,6 +1267,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre copie de FF7 est prête"
+          }
+        }
+      }
+    },
+    "Your last working game wasn’t changed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre dernier jeu fonctionnel n’a pas été modifié."
           }
         }
       }
