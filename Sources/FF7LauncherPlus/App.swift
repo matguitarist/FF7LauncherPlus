@@ -36,6 +36,17 @@ struct FF7LauncherPlusApp: App {
             SidebarCommands()
             ToolbarCommands()
             PageCommands(pages: SidebarItem.allCases, title: \.title) { model.sidebar = $0 }
+            CommandMenu("Game") {
+                Button("Play") { model.sidebar = .play; Task { await model.play() } }
+                    .keyboardShortcut("r", modifiers: .command)
+                    .disabled(!model.canPlay)
+                Button("Stop") { model.showStopConfirm = true; model.sidebar = .play }
+                    .keyboardShortcut(".", modifiers: .command)
+                    .disabled(!model.isPlaying)
+                Divider()
+                Button("Show Game Log…") { model.sidebar = .play; model.showGameLog = true }
+                    .disabled(model.currentProfile == nil)
+            }
             StandardCommands(
                 app: "FF7 Launcher Plus",
                 repository: "matguitarist/FF7LauncherPlus",
@@ -103,6 +114,19 @@ final class AppModel {
     var isChanging = false
     var chosenProblem: ChosenProblem?
     var showChooser = false
+
+    /// Playing (PlayModel.swift).
+    var profiles: [Profile] = []
+    var playState = PlayState.idle
+    var playNotice: PlayNotice?
+    var showStopConfirm = false
+    var showGameLog = false
+    var runRecord: RunRecord?
+    /// A game from before this launcher was opened: nothing to wait on, so it is watched by its record.
+    @ObservationIgnored var watcher: Task<Void, Never>?
+    /// Test runs only: variables EngineLaunch passes on (FF7_QUICKBOOT, FF7_PERF), and a quicker Stop.
+    @ObservationIgnored var testEnvironment: [String: String] = [:]
+    @ObservationIgnored var stopTiming = GameStop.Timing()
 
     /// The build (BuildModel.swift).
     var build = BuildState.idle

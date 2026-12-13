@@ -34,9 +34,8 @@ struct BuildCard: View {
                     Button("Try Again") { model.startBuild() }.buttonStyle(.borderedProminent).controlSize(.large)
                 }
             case .idle:
-                if let engine = model.readyEngine {
-                    ReadyView(engine: engine)
-                } else {
+                // A game that is ready is the Play card's business.
+                if model.readyEngine == nil {
                     StartView(anotherCopy: model.engineIsFromAnotherCopy)
                 }
             }
@@ -145,32 +144,6 @@ private struct BuildingView: View {
     private func timeLeft(_ seconds: Double) -> String {
         let minutes = Int((seconds / 60).rounded(.up))
         return minutes <= 1 ? String(localized: "Less than a minute left") : String(localized: "About \(minutes) min left")
-    }
-}
-
-/// "Ready to play": the game is built from this copy. Playing is the next story.
-private struct ReadyView: View {
-    let engine: EngineInfo
-
-    var body: some View {
-        HStack(alignment: .top, spacing: Space.md) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(.title2)
-                .foregroundStyle(.green)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text("Ready to play").font(.headline)
-                Text("The game was built on \(engine.built.formatted(date: .abbreviated, time: .shortened)) from your copy of FF7.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: Space.sm)
-            Tag(text: String(localized: "Recipe \(engine.recipeVersion)"), symbol: "shippingbox")
-        }
-        .padding(Space.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardBackground(Radius.banner)
-        .accessibilityElement(children: .combine)
     }
 }
 

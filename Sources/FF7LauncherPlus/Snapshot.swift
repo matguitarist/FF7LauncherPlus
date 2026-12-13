@@ -87,6 +87,24 @@ enum Snapshot {
             await run.shoot("build-another-copy", in: "states", show: {
                 await show(.idle, engine: EngineInfo(recipeVersion: BuildRecipe.current.version, exeSHA1: String(repeating: "0", count: 40), built: started))
             }, hide: { await reset() })
+            // S-005: Play, with a game ready
+            let played = Profile(name: String(localized: "My Game"), lastPlayed: started, playTime: 5 * 3600 + 20 * 60)
+            @MainActor func ready(state: PlayState = .idle, notice: PlayNotice? = nil, profile: Profile? = played) async {
+                await show(.idle, engine: built)
+                model.profiles = profile.map { [$0] } ?? []
+                model.playState = state
+                model.playNotice = notice            }
+            @MainActor func unready() async {
+                model.profiles = []
+                model.playState = .idle
+                model.playNotice = nil
+                await reset()
+            }
+            await run.shoot("play-ready", in: "states", show: { await ready() }, hide: { await unready() })
+            await run.shoot("play-first", in: "states", show: { await ready(profile: nil) }, hide: { await unready() })
+            await run.shoot("play-playing", in: "states", show: { await ready(state: .playing(since: started)) }, hide: { await unready() })
+            await run.shoot("play-stopped-unexpectedly", in: "states", show: { await ready(notice: .stoppedUnexpectedly(.signal(11))) }, hide: { await unready() })
+            await run.shoot("play-drive-missing", in: "states", show: { await ready(notice: .copyMissing(valid.path)) }, hide: { await unready() })
             await run.shoot("build-log", in: "states", window: { WindowShot.mainWindow()?.attachedSheet }, show: {
                 await show(.failed(BuildFailure(kind: .step(.compiling), detail: "")))
                 model.buildLogSeed = "[app] Recipe \(BuildRecipe.current.version)\n== 7/8 compiling the app (the first time takes a while)\nFAILED: macos/CMakeFiles/ff7.dir/main.mm.o\nmain.mm:42:9: error: use of undeclared identifier 'frobnicate'\n[app] failed: The build stopped in compiling"

@@ -481,12 +481,62 @@
         }
       }
     },
+    "FF7 Launcher Plus couldn’t prepare this profile’s folder. The Log page has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FF7 Launcher Plus n’a pas pu préparer le dossier de ce profil. La page Journal contient les détails."
+          }
+        }
+      }
+    },
     "FF7 Launcher Plus makes the game on this Mac from your copy of FF7. Nothing leaves your Mac.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "FF7 Launcher Plus crée le jeu sur ce Mac à partir de votre copie de FF7. Rien ne quitte votre Mac."
+          }
+        }
+      }
+    },
+    "FF7 can’t be found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FF7 est introuvable"
+          }
+        }
+      }
+    },
+    "FF7 couldn’t start": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FF7 n’a pas pu démarrer"
+          }
+        }
+      }
+    },
+    "FF7 is running": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FF7 est en cours"
+          }
+        }
+      }
+    },
+    "FF7 stopped unexpectedly": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FF7 s’est arrêté de façon inattendue"
           }
         }
       }
@@ -537,6 +587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trouvée dans la bouteille CrossOver « %@ »"
+          }
+        }
+      }
+    },
+    "Game": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeu"
           }
         }
       }
@@ -621,6 +681,16 @@
         }
       }
     },
+    "Keep Playing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer à jouer"
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "fr": {
@@ -637,6 +707,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Langues"
+          }
+        }
+      }
+    },
+    "Last played %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière partie : %@"
           }
         }
       }
@@ -721,6 +801,16 @@
         }
       }
     },
+    "My Game": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ma partie"
+          }
+        }
+      }
+    },
     "No Activity Yet": {
       "localizations": {
         "fr": {
@@ -771,6 +861,16 @@
         }
       }
     },
+    "Not played yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore joué"
+          }
+        }
+      }
+    },
     "Nothing was changed. Build Game picks up where it stopped.": {
       "localizations": {
         "fr": {
@@ -791,6 +891,16 @@
         }
       }
     },
+    "Play (⌘R)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouer (⌘R)"
+          }
+        }
+      }
+    },
     "Play builds the game on this Mac from the copy of FF7 you own. Your files are only read, never changed.": {
       "localizations": {
         "fr": {
@@ -807,6 +917,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jouer lance le jeu à partir de la copie de FF7 que vous possédez. Choisissez-la une fois, et FF7 Launcher Plus compile le jeu sur ce Mac."
+          }
+        }
+      }
+    },
+    "Play time %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temps de jeu : %@"
           }
         }
       }
@@ -837,6 +957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profils"
+          }
+        }
+      }
+    },
+    "Progress since your last save will be lost.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La progression depuis votre dernière sauvegarde sera perdue."
           }
         }
       }
@@ -931,6 +1061,16 @@
         }
       }
     },
+    "Show Game Log…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le journal du jeu…"
+          }
+        }
+      }
+    },
     "Show Log": {
       "localizations": {
         "fr": {
@@ -977,6 +1117,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Une erreur s’est produite. Le journal donne les détails."
+          }
+        }
+      }
+    },
+    "Started at %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarré à %@"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter"
+          }
+        }
+      }
+    },
+    "Stop FF7?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter FF7 ?"
+          }
+        }
+      }
+    },
+    "Stopping FF7…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêt de FF7…"
           }
         }
       }
@@ -1061,6 +1241,16 @@
         }
       }
     },
+    "The game ended without finishing. The log may say why. Your saves are kept.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu s’est terminé sans aller au bout. Le journal en explique peut-être la raison. Vos sauvegardes sont conservées."
+          }
+        }
+      }
+    },
     "The game is still being built. If you quit now, the build stops and picks up where it left off the next time.": {
       "localizations": {
         "fr": {
@@ -1081,6 +1271,16 @@
         }
       }
     },
+    "The game needs to be built again": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu doit être compilé de nouveau"
+          }
+        }
+      }
+    },
     "The game that was built didn’t pass its checks, so it wasn’t kept.": {
       "localizations": {
         "fr": {
@@ -1097,6 +1297,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le jeu a été compilé le %@ à partir de votre copie de FF7."
+          }
+        }
+      }
+    },
+    "The game was built on this Mac from your copy of FF7.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu a été compilé sur ce Mac à partir de votre copie de FF7."
+          }
+        }
+      }
+    },
+    "The game’s files are missing. Build the game again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers du jeu sont introuvables. Compilez le jeu de nouveau."
+          }
+        }
+      }
+    },
+    "The game’s program wouldn’t open. The Log page has the details.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le programme du jeu ne s’est pas ouvert. La page Journal contient les détails."
           }
         }
       }
@@ -1281,6 +1511,16 @@
         }
       }
     },
+    "Your copy of FF7 has changed since the game was built. Build the game again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre copie de FF7 a changé depuis la compilation du jeu. Compilez le jeu de nouveau."
+          }
+        }
+      }
+    },
     "Your copy of FF7 has moved or been deleted. Choose it again.": {
       "localizations": {
         "fr": {
@@ -1301,12 +1541,32 @@
         }
       }
     },
+    "Your copy of FF7 isn’t where it was. If it is on an external drive, connect the drive, then press Play again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre copie de FF7 n’est plus là où elle était. Si elle se trouve sur un disque externe, branchez le disque, puis appuyez de nouveau sur Jouer."
+          }
+        }
+      }
+    },
     "Your last working game wasn’t changed.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Votre dernier jeu fonctionnel n’a pas été modifié."
+          }
+        }
+      }
+    },
+    "less than a minute": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "moins d’une minute"
           }
         }
       }

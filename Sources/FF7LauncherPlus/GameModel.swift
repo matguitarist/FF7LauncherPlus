@@ -41,6 +41,7 @@ extension AppModel {
             if savedCopyState != .usable { log.post(.warning, "The saved copy of FF7 is not usable: \(String(describing: savedCopyState))", source: "Game") }
         }
         loadEngine()
+        startPlay()
         await findCopies()
     }
 

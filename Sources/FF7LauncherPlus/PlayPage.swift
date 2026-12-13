@@ -1,4 +1,5 @@
 import FF7LauncherPlusKit
+import LauncherKitUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -11,6 +12,9 @@ struct PlayPage: View {
         model.gameSource == nil || model.isChanging || model.savedCopyState != .usable
     }
 
+    /// A game is built from the chosen copy: the page is about playing it.
+    private var isReady: Bool { model.readyEngine != nil }
+
     var body: some View {
         @Bindable var model = model
         ScrollView {
@@ -18,8 +22,10 @@ struct PlayPage: View {
                 VStack(alignment: .leading, spacing: Space.lg) {
                     PageHeader(
                         symbol: "play.fill",
-                        title: String(localized: "Your Copy of FF7"),
-                        summary: String(localized: "Play builds the game on this Mac from the copy of FF7 you own. Your files are only read, never changed.")
+                        title: isReady ? model.shownProfile.name : String(localized: "Your Copy of FF7"),
+                        summary: isReady
+                            ? String(localized: "The game was built on this Mac from your copy of FF7.")
+                            : String(localized: "Play builds the game on this Mac from the copy of FF7 you own. Your files are only read, never changed.")
                     ) {}
                     .gridProbe("play-header", area: "play-page", edge: "leading")
 
@@ -27,10 +33,21 @@ struct PlayPage: View {
                         .gridProbe("play-divider", area: "play-page", edge: "leading")
 
                     if let source = model.gameSource, model.savedCopyState == .usable, !model.isChanging {
-                        ChosenCopyCard(source: source)
-                            .gridProbe("play-chosen", area: "play-page", edge: "leading")
-                        BuildCard()
-                            .gridProbe("play-build", area: "play-page", edge: "leading")
+                        if isReady {
+                            PlayCard()
+                                .gridProbe("play-card", area: "play-page", edge: "leading")
+                            if model.build != .idle {
+                                BuildCard()
+                                    .gridProbe("play-build", area: "play-page", edge: "leading")
+                            }
+                            CompactCopyCard(source: source)
+                                .gridProbe("play-chosen", area: "play-page", edge: "leading")
+                        } else {
+                            ChosenCopyCard(source: source)
+                                .gridProbe("play-chosen", area: "play-page", edge: "leading")
+                            BuildCard()
+                                .gridProbe("play-build", area: "play-page", edge: "leading")
+                        }
                     } else {
                         if let source = model.gameSource, model.savedCopyState != .usable {
                             SavedCopyProblem(source: source, state: model.savedCopyState)
@@ -66,6 +83,9 @@ struct PlayPage: View {
             Task { await model.choose(url) }
             return true
         } isTargeted: { dropTargeted = $0 }
+        .sheet(isPresented: $model.showGameLog) {
+            GameLogSheet(log: model.gameLogURL, profileName: model.shownProfile.name)
+        }
         .navigationTitle(SidebarItem.play.title)
         .fileImporter(isPresented: $model.showChooser, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result { Task { await model.choose(url) } }

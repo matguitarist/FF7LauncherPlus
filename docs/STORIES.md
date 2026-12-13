@@ -89,7 +89,7 @@ UX:
 - States: ready; playing with Stop; "FF7 stopped unexpectedly" with Show Log
 - Words: "Play" / « Jouer », "Stop" / « Arrêter »
 - Access: ⌘R plays
-Status: todo
+Status: done
 
 ### S-006 Profiles with their own saves
 As the player, I keep profiles with separate saves, and my saves are backed up.

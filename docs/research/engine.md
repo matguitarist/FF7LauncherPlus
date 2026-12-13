@@ -60,11 +60,32 @@ Layout: `<home>/game/` (`ff7_en.exe`, `data` link, `FFNx.toml`, `shaders/`, `sav
 
 `FFNx.toml` `game_language`: 1 en, 2 fr, 3 de, 4 es.
 `profile.xml`: `<Profile Language="en"><Mod Path="..." Enabled="false"><Option ID="x" Value="1"/></Mod></Profile>`.
-The first mod wins; a mod's own load-order rules can move it.
+The first mod wins; a mod's own load-order rules can move it. A relative `Path` is relative to the folder of
+`profile.xml`; a folder with no `mod.xml` is a mod whose files all apply. `mods/fixes` (relative path `fixes`) is our font fix,
+always the last entry. [V] the log says `[mods] 1 mod(s), 4 game paths replaced`.
+
+How the app runs it (S-005, `EngineLaunch`) [V] 2026-12-12, M4, on a scratch copy of the 2026 Steam release:
+- It runs `Contents/MacOS/GJ Materia` directly, from `<profile>/game/`, with only the variables above plus HOME, TMPDIR, LANG,
+  USER and PATH. `FFNx.toml` is the template in `Contents/Resources/ffnx` with our keys set; the engine reads it from its own folder.
+- `external_music_volume` and `external_sfx_volume` take 0 to 100 (template); the template's own value is -1 ("find it out").
+  We set 25 as asked; GJ Materia's own launcher defaults to 100.
+- The engine writes `ff7.log` beside `game/` itself and keeps the run before as `ff7.prev.log`; its output needs no pipe.
+- Windowed, `FF7_QUICKBOOT=newgame`: the Midgar station scene after about 15 s, the first dialogue after about 40 s. In English
+  it reads "Follow me." with its space; in French the box reads "Viens par ici, le nouveau. Suis-moi.". Full screen works the same
+  (`FF7_FULLSCREEN=1`), with the introduction logo first. 60 FPS, about 25% of a core.
+- Nothing in your copy of FF7 is written: no file there was newer after six runs (two sessions).
+- How a run ends: killed from outside, the process ends by signal 9. Asked to quit (`NSRunningApplication.terminate()`, which is what
+  Cmd-Q does), it ends with status 0 after about a second, with or without `game exited (0)` in its log. The app calls a run
+  unexpected when it ends by a signal we didn't send, with a status other than 0, or within 10 s without a clean line in the log.
+  A fault in the engine itself ends with status 128 + signal (`ff7_crash.c`).
+- Gatekeeper and codesign raised no objection to the kept game, which is built here and signed by the linker (ad hoc).
 
 ## Known defects
-- [V] This release gives m, M, w and W a width of 8 pixels in `window.bin` where the font draws 11, so some letters overlap ("Followme") without a font mod. GJ Materia's `FontFix` (`src/mac/launcher/Core.swift`) writes a fixed
-  `lang-*/kernel/window.bin` as a last mod called `fixes`; we need our own.
+- [V] This release gives m, M, w and W a width of 8 pixels in `window.bin` where the font draws 11, so some letters overlap ("Followme") without a font mod. We
+  write a fixed `lang-*/kernel/window.bin` as a last mod called `fixes` (`FontFix`, after GJ Materia's own in `src/mac/launcher/Core.swift`, GPL-3.0). [V] "Follow me." reads correctly with it.
+- [V] Asking the game to quit while it draws (`NSApp terminate`) can make its game thread fault in `Renderer::show` ("pointer being freed
+  was not allocated") while the process is exiting. The log then ends with a `FAULT` dump and the process still ends with status 0. Seen in
+  three of the four quits we looked at. It did no harm that we saw, but Show Log after a Stop can show it.
 - [K] The snowboard crash, fixed upstream in `b4afca96c271a32c91d19f34c356ddc7b87912ab`: `thiscall_va_of` in
   `src/ffnx_bridge/guest_abi.h` and a changed hook in FFNx's `ff7_opengl.cpp`.
 

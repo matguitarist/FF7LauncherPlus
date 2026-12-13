@@ -27,14 +27,33 @@ public struct Profile: Codable, Sendable, Hashable, Identifiable {
     public var lastPlayed: Date?
     /// Seconds played with this profile.
     public var playTime: Double
+    /// Starts the game in full screen. Off by default; the setting itself comes with S-007.
+    public var fullScreen: Bool
 
     public init(id: UUID = UUID(), name: String, gameLanguage: GameLanguage = .en, mods: [ModEntry] = [],
-                lastPlayed: Date? = nil, playTime: Double = 0) {
+                lastPlayed: Date? = nil, playTime: Double = 0, fullScreen: Bool = false) {
         self.id = id
         self.name = name
         self.gameLanguage = gameLanguage
         self.mods = mods
         self.lastPlayed = lastPlayed
         self.playTime = playTime
+        self.fullScreen = fullScreen
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, gameLanguage, mods, lastPlayed, playTime, fullScreen
+    }
+
+    /// A profile saved before a field existed still decodes.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        gameLanguage = try values.decode(GameLanguage.self, forKey: .gameLanguage)
+        mods = try values.decode([ModEntry].self, forKey: .mods)
+        lastPlayed = try values.decodeIfPresent(Date.self, forKey: .lastPlayed)
+        playTime = try values.decode(Double.self, forKey: .playTime)
+        fullScreen = try values.decodeIfPresent(Bool.self, forKey: .fullScreen) ?? false
     }
 }

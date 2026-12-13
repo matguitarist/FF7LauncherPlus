@@ -18,7 +18,11 @@ Shared rules for how every project is laid out and named:
   checks, the swap into `<data>/Engine/<version>/`), `BuildProgress.swift` (steps, weights, parsing build_mac.sh's output),
   `BuildFiles.swift` (`SafeRemove`, `BuildLog`, `EngineInfo`). Tests in `Tests/FF7LauncherPlusKitTests/`, with a fake engine
   and fake scripts (`GameBuilderTests.swift`).
+- `EngineLaunch.swift` (the only file that knows the engine's variables and folder layout: prepares `<data>/Profiles/<id>/`, writes
+  `FFNx.toml` with `FFNxConfig`, `mods/profile.xml` with `ModList`, starts the game), `FontFix.swift` (the font-width fix and its gzip),
+  `GameProcess.swift` (`ProcessIdentity`, `RunRecord` in `running.json`, `GameStop`, `RunEnding`) in the Kit.
 - `Sources/FF7LauncherPlus/BuildModel.swift` and `BuildCard.swift` the build's state on `AppModel` and its card on the Play page.
+  `PlayModel.swift` (Play, Stop, the run's end, the default profile) and `PlayCard.swift` (Play button, running, notices, the compact copy card).
   `build.sh` copies `engine/patches` to `Contents/Resources/engine-patches`.
 - `engine/` our patches to the pinned engine (`engine/README.md`).
 - `docs/` the brief (`BRIEF.md`), stories (`STORIES.md`), words (`GLOSSARY.md`) and research (`research/engine.md`).
@@ -42,5 +46,7 @@ Shared rules for how every project is laid out and named:
 - Never test against the real data in `~/Library/Application Support/FF7LauncherPlus/`.
 - A real build is env-gated: `APP_SELFTEST_BUILD=1 FF7_INSTALL_PATH=<a scratch copy of FF7> APP_STORE=/tmp/x.store FF7LauncherPlus --selftest`
   (10 to 20 minutes, about 7 GB in the test data). Never point it at a CrossOver bottle. `APP_SELFTEST_TOOLS=1` only downloads the tools.
+- The real game on screen is env-gated: `APP_SELFTEST_PLAY=1 FF7_INSTALL_PATH=<scratch copy> FF7_ENGINE_PATH=<folder with GJ Materia.app and engine.json> LIVE_SHOTS=<folder outside the repo> APP_STORE=/tmp/x.store FF7LauncherPlus --selftest`
+  (a window opens; three runs of under a minute; captures are only looked at, never committed). Without it the self-test plays a fake game.
 - Run `swift test --scratch-path ~/Library/Developer/FF7LauncherPlus/test-build`, `./build.sh`, `tools/selftest.sh`,
   `tools/l10n-check.sh`, `tools/grid-lint.sh`, `tools/snap.sh`, and `swift tools/check-layout.swift /tmp/FF7LauncherPlus-shots/*-layout.json`.
