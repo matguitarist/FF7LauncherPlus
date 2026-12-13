@@ -139,6 +139,12 @@ Acceptance:
 - [unit] Reads mod.xml, name, version and picture from an .iro, with stored, LZS and LZMA files.
 - [unit] Archives can't write outside their folder; the same mod again updates it.
 - [snap] Empty, one mod, many mods.
+UX:
+- Flow: Add Mod… (⌘O, toolbar +), or drop files anywhere in the window → progress in the list → the mod appears, selected, off in every profile but the current one, where it is on
+- Surface: the Mods page, a list with an inspector for the selected mod
+- States: empty "No Mods Yet" with Add Mod… and Browse; adding; "This file isn't a FF7 mod." and why; an update keeps order, on or off, and options
+- Words: "Add Mod…" / « Ajouter un mod… », "Remove Mod" / « Retirer le mod »
+- Access: ⌘O adds, ⌘⌫ removes after asking, the file goes to the Trash
 Status: todo
 
 ### S-011 Turn mods on and order them
@@ -149,6 +155,12 @@ Acceptance:
 - [unit] The list becomes `profile.xml` in order, the higher mod first.
 - [unit] Order rules and conflicts in mod.xml are shown before Play.
 - [live] NinoStyle Chibi, NinoStyle Battle and Enhanced Stock UI play together.
+UX:
+- Flow: switch in the row → on for this profile; drag a row, or ⌥⌘↑ and ⌥⌘↓ → new order → used at the next Play
+- Surface: inline in the Mods list, with the profile's name and picker above it
+- States: a problem shows in the row ("Needs X", "Doesn't work with X", "Must be above X") and Play says how many, without blocking
+- Words: "Higher mods win" / « Les mods du haut l'emportent », "Fix Order" / « Corriger l'ordre »
+- Access: Space switches the selected mod; every move is announced and can be undone
 Status: todo
 
 ### S-012 Choose a mod's options
@@ -158,6 +170,12 @@ Depends: S-011
 Acceptance:
 - [unit] Values are kept per profile; options that depend on another follow it.
 - [unit] A mod's `FFNxConfig` changes settings only while it is on, and never the player's own choice on disk.
+UX:
+- Flow: select a mod → its options in the inspector → change → saved at once, used at the next Play
+- Surface: inspector of the Mods page
+- States: no options; an option that another one turns off is dimmed and says which; "Takes effect the next time you play" while the game runs
+- Words: "Options" / « Options », "Use Defaults" / « Valeurs par défaut »; a mod's own names and descriptions stay as its author wrote them
+- Access: switches and pickers, with the description read as help; a preview picture has the choice's name as its label
 Status: todo
 
 ### S-013 Browse the 7th Heaven catalog
