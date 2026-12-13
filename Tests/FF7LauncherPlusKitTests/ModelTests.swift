@@ -28,6 +28,27 @@ struct ModelTests {
         #expect(try JSONDecoder().decode(Profile.self, from: data) == profile)
     }
 
+    @Test("A Profile from before display and sound settings gets their defaults, and the default volume is GJ Materia's 100")
+    func profileDefaults() throws {
+        let json = """
+        {"id":"7D1E8F52-2C0B-4C7B-9D5A-0F6C1E2A3B4C","name":"Old","gameLanguage":"en","mods":[],"playTime":0}
+        """
+        let profile = try JSONDecoder().decode(Profile.self, from: Data(json.utf8))
+        #expect(profile.musicVolume == 100 && profile.effectsVolume == 100 && Profile.defaultVolume == 100)
+        #expect(profile.shape == .sixteenNine && profile.frameRate == .sixty && profile.resolutionScale == 0 && !profile.fullScreen)
+    }
+
+    @Test("Values out of range in a hand-edited profile are clamped, and unknown ones fall back")
+    func profileClamped() throws {
+        let json = """
+        {"id":"7D1E8F52-2C0B-4C7B-9D5A-0F6C1E2A3B4C","name":"Edited","gameLanguage":"fr","mods":[],"playTime":0,
+         "musicVolume":900,"effectsVolume":-5,"resolutionScale":40,"shape":7,"frameRate":"fast"}
+        """
+        let profile = try JSONDecoder().decode(Profile.self, from: Data(json.utf8))
+        #expect(profile.musicVolume == 100 && profile.effectsVolume == 0 && profile.resolutionScale == 4)
+        #expect(profile.shape == .sixteenNine && profile.frameRate == .sixty)
+    }
+
     @Test("A Profile without its optional fields decodes")
     func profileWithoutOptionals() throws {
         let json = """

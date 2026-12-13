@@ -31,6 +31,56 @@
         }
       }
     },
+    "16:10": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "16:10"
+          }
+        }
+      }
+    },
+    "16:9": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "16:9"
+          }
+        }
+      }
+    },
+    "21:9": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "21:9"
+          }
+        }
+      }
+    },
+    "4:3 (original)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4:3 (d’origine)"
+          }
+        }
+      }
+    },
+    "60 FPS": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "60 IPS"
+          }
+        }
+      }
+    },
     "A backup of the saves and savestates is made before you play, when they changed. The newest 20 are kept.": {
       "localizations": {
         "fr": {
@@ -181,6 +231,16 @@
         }
       }
     },
+    "Automatic": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatique"
+          }
+        }
+      }
+    },
     "Automatic Updates": {
       "localizations": {
         "fr": {
@@ -197,6 +257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sauvegarde de secours créée : %@."
+          }
+        }
+      }
+    },
+    "Battles at 30 FPS": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combats à 30 IPS"
           }
         }
       }
@@ -531,6 +601,16 @@
         }
       }
     },
+    "Display": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affichage"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "fr": {
@@ -681,12 +761,42 @@
         }
       }
     },
+    "Frame Rate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fréquence d’images"
+          }
+        }
+      }
+    },
+    "Full Screen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plein écran"
+          }
+        }
+      }
+    },
     "Game": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Jeu"
+          }
+        }
+      }
+    },
+    "Game Language": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langue du jeu"
           }
         }
       }
@@ -921,6 +1031,16 @@
         }
       }
     },
+    "Music": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musique"
+          }
+        }
+      }
+    },
     "My Game": {
       "localizations": {
         "fr": {
@@ -1037,6 +1157,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rien n’a été modifié. Compiler le jeu reprend là où il s’était arrêté."
+          }
+        }
+      }
+    },
+    "Only the languages your copy of FF7 has are offered.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seules les langues de votre copie de FF7 sont proposées."
+          }
+        }
+      }
+    },
+    "Original": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
           }
         }
       }
@@ -1221,6 +1361,16 @@
         }
       }
     },
+    "Resolution": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résolution"
+          }
+        }
+      }
+    },
     "Restart Now": {
       "localizations": {
         "fr": {
@@ -1291,6 +1441,26 @@
         }
       }
     },
+    "Screen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran"
+          }
+        }
+      }
+    },
+    "Shape": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
+          }
+        }
+      }
+    },
     "Show Game Log…": {
       "localizations": {
         "fr": {
@@ -1351,6 +1521,36 @@
         }
       }
     },
+    "Sound": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son"
+          }
+        }
+      }
+    },
+    "Sound Effects": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effets sonores"
+          }
+        }
+      }
+    },
+    "Standard": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        }
+      }
+    },
     "Started at %@": {
       "localizations": {
         "fr": {
@@ -1397,6 +1597,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Système (%@)"
+          }
+        }
+      }
+    },
+    "Takes effect the next time you play": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pris en compte à la prochaine partie"
           }
         }
       }
@@ -1631,6 +1841,16 @@
         }
       }
     },
+    "These settings change “%@” only. Each profile has its own.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces réglages ne changent que « %@ ». Chaque profil a les siens."
+          }
+        }
+      }
+    },
     "This folder doesn’t look like FF7.": {
       "localizations": {
         "fr": {
@@ -1737,6 +1957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version %@"
+          }
+        }
+      }
+    },
+    "Volume": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume"
           }
         }
       }

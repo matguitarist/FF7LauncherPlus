@@ -11,4 +11,6 @@
 | Load order | Which mod wins when two change the same thing: the higher one | priority | Ordre de chargement |
 | Option | A choice a mod offers | config, setting | Option |
 | Save backup | A dated zip of a profile's saves and savestates, made before Play when they changed | snapshot, archive | Sauvegarde de secours |
+| Shape | The picture's proportions: 4:3, 16:9, 16:10 or 21:9 | aspect ratio, stretch | Format |
+| Game Language | The language the game's text is in, set per profile | locale | Langue du jeu |
 | Savestate | A copy of the game's exact moment, kept in the profile's `savestates` folder | quick save | Sauvegarde instantanée |

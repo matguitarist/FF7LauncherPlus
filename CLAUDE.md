@@ -25,6 +25,9 @@ Shared rules for how every project is laid out and named:
   `ProfileLibrary` (duplicate with `ProfileFiles`, move to the Trash) and `RunRecovery` (play time of a game that ended while the launcher was closed).
   `ProfilesModel.swift` (profiles on `AppModel`: the one Play uses, new, rename, duplicate, delete, backups) and `ProfilesPage.swift` (LauncherKitUI's
   `ProfilesTable`, the Profile menu, the dialogs and `SaveBackupsSheet`). A profile's backups are in its own folder (`Backups/`), so they go to the Trash with it.
+- Display, sound and language are fields of `Profile` (full screen, shape, resolution, frame rate, volumes 0 to 100, language). `EngineLaunch.ffnxEdits`
+  turns them into key edits of `FFNx.toml` (and `FF7_ASPECT`) at Play; every other key stays as the template has it. Settings tabs Display and Sound
+  (`ProfileSettings.swift`) change the profile Play uses. The default volume is 100, as in GJ Materia's own launcher; only the live test uses 25.
 - `Sources/FF7LauncherPlus/BuildModel.swift` and `BuildCard.swift` the build's state on `AppModel` and its card on the Play page.
   `PlayModel.swift` (Play, Stop, the run's end, the default profile) and `PlayCard.swift` (Play button, running, notices, the compact copy card).
   `build.sh` copies `engine/patches` to `Contents/Resources/engine-patches`.
@@ -52,6 +55,6 @@ Shared rules for how every project is laid out and named:
 - A real build is env-gated: `APP_SELFTEST_BUILD=1 FF7_INSTALL_PATH=<a scratch copy of FF7> APP_STORE=/tmp/x.store FF7LauncherPlus --selftest`
   (10 to 20 minutes, about 7 GB in the test data). Never point it at a CrossOver bottle. `APP_SELFTEST_TOOLS=1` only downloads the tools.
 - The real game on screen is env-gated: `APP_SELFTEST_PLAY=1 FF7_INSTALL_PATH=<scratch copy> FF7_ENGINE_PATH=<folder with GJ Materia.app and engine.json> LIVE_SHOTS=<folder outside the repo> APP_STORE=/tmp/x.store FF7LauncherPlus --selftest`
-  (a window opens; three runs of under a minute; captures are only looked at, never committed). Without it the self-test plays a fake game.
+  (a window opens; three runs of under a minute: 16:9 full screen in French with profile "Wide", 4:3 windowed in English with profile "Classic", and a kill; captures are only looked at, never committed). Without it the self-test plays a fake game.
 - Run `swift test --scratch-path ~/Library/Developer/FF7LauncherPlus/test-build`, `./build.sh`, `tools/selftest.sh`,
   `tools/l10n-check.sh`, `tools/grid-lint.sh`, `tools/snap.sh`, and `swift tools/check-layout.swift /tmp/FF7LauncherPlus-shots/*-layout.json`.

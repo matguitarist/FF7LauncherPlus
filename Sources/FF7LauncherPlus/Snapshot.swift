@@ -116,8 +116,8 @@ enum Snapshot {
             var tablePlayed = played
             tablePlayed.lastPlayed = Date().addingTimeInterval(-86400)
             let chibi = Profile(name: "Chibi run", gameLanguage: .fr, mods: [.init(modID: "chibi"), .init(modID: "battle"), .init(modID: "ui", isOn: false)],
-                                lastPlayed: Date().addingTimeInterval(-3 * 86400), playTime: 12 * 3600 + 5 * 60)
-            let wide = Profile(name: "Widescreen test", mods: [.init(modID: "ui")])
+                                lastPlayed: Date().addingTimeInterval(-3 * 86400), playTime: 12 * 3600 + 5 * 60, shape: .sixteenTen)
+            let wide = Profile(name: "Widescreen test", mods: [.init(modID: "ui")], shape: .twentyOneNine)
             let several = [tablePlayed, chibi, wide]
             @MainActor func profilesPage(selected: Int = 0, message: ProfileMessage? = nil) async {
                 await ready(profile: nil)

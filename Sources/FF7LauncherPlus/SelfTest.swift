@@ -257,6 +257,7 @@ extension SelfTest {
         model.createProfile(named: "  Chibi   run ")
         let second = model.profiles[1]
         check("New Profile cleans the name and selects it", second.name == "Chibi run" && model.currentProfile?.id == second.id)
+        check("a new profile has the default volumes and shape", second.musicVolume == 100 && second.effectsVolume == 100 && second.shape == .sixteenNine)
         check("the profile Play uses is saved", (try? Store.stateFile.load())?.selectedProfile == second.id)
         let reopened = restarted(from: model)
         check("the selected profile is remembered after a restart", reopened.currentProfile?.id == second.id && reopened.profiles.count == 2)
@@ -376,6 +377,25 @@ extension SelfTest {
         model.profiles = later.profiles
         model.saveProfiles()
 
+        // S-007: what Play writes for the profile's settings
+        let sounds = model.setting(\.musicVolume, fallback: 100)
+        sounds.wrappedValue = 40
+        model.setting(\.effectsVolume, fallback: 100).wrappedValue = 0
+        model.setting(\.shape, fallback: .sixteenNine).wrappedValue = .twentyOneNine
+        model.setting(\.gameLanguage, fallback: .en).wrappedValue = .fr
+        check("a setting changes the profile Play uses and is saved", model.currentProfile?.musicVolume == 40 && (try? Store.profilesFile.load())?.first?.musicVolume == 40)
+        check("the picker offers only the copy's languages", model.languagesOffered(including: .fr) == [.en, .fr] && model.languagesOffered(including: .de) == [.en, .fr, .de])
+        check("Play applies them", await play(model) && {
+            let toml = (try? String(contentsOf: gameFile(a, "game/FFNx.toml"), encoding: .utf8)) ?? ""
+            return toml.contains("external_music_volume = 40\n") && toml.contains("external_sfx_volume = 0\n") && toml.contains("aspect_ratio = 4\n")
+                && toml.contains("game_language = 2\n") && toml.contains("fullscreen = false\n")
+        }())
+        model.select(b.id)
+        check("another profile keeps the default volumes", await play(model) && {
+            let toml = (try? String(contentsOf: gameFile(b, "game/FFNx.toml"), encoding: .utf8)) ?? ""
+            return toml.contains("external_music_volume = 100\n") && toml.contains("external_sfx_volume = 100\n") && toml.contains("aspect_ratio = 2\n")
+        }())
+
         check("no game of ours is left running", EngineLaunch.runningGames(in: Store.folder).isEmpty)
         model.profiles = []
         model.selectedProfileID = nil
@@ -421,7 +441,11 @@ extension SelfTest {
         check("the kept game is ready for the scratch copy", model.readyEngine != nil, "\(String(describing: model.engine)) \(model.gameSource?.exeSHA1 ?? "")")
         guard model.readyEngine != nil else { return }
         model.testEnvironment = ["FF7_QUICKBOOT": "newgame", "FF7_PERF": "1"]
-        model.profiles = [Profile(name: String(localized: "My Game"), gameLanguage: .en)]
+        // 25 is the test volume of these runs, so a person watching isn't deafened; the app's default is 100.
+        let wide = Profile(name: "Wide", gameLanguage: .fr, fullScreen: true, shape: .sixteenNine, musicVolume: 25, effectsVolume: 25)
+        let classic = Profile(name: "Classic", gameLanguage: .en, fullScreen: false, shape: .fourThree, musicVolume: 25, effectsVolume: 25)
+        model.profiles = [wide, classic]
+        model.selectedProfileID = wide.id
         try? Store.profilesFile.save(model.profiles)
 
         func capture(_ name: String, pid: Int32) async -> Bool {
@@ -430,48 +454,63 @@ extension SelfTest {
                                               options: Shell.Options(timeout: .seconds(20)))
             return output?.succeeded == true
         }
-        func logLines() -> String {
-            let home = EngineLaunch.home(for: model.shownProfile, in: Store.folder)
-            return RunEnding.logTail(EngineLaunch.log(in: home))
+        func logLines(_ profile: Profile) -> String {
+            RunEnding.logTail(EngineLaunch.log(in: EngineLaunch.home(for: profile, in: Store.folder)))
         }
+        func toml(_ profile: Profile) -> String {
+            (try? String(contentsOf: gameFile(profile, "game/FFNx.toml"), encoding: .utf8)) ?? ""
+        }
+        var captured = 0
 
-        // 1. In a window, then a quit by the player (not our Stop)
+        // 1. 16:9, full screen, French, ended with Stop
+        let started1 = Date()
         await model.play()
         let first = model.runRecord
-        check("the real game starts in a window", first != nil && model.playNotice == nil, "\(String(describing: model.playNotice))")
+        check("the real game starts in full screen, 16:9, in French", first != nil && model.playNotice == nil, "\(String(describing: model.playNotice))")
         guard let first else { return }
-        var captured = 0
-        for second in stride(from: 6, through: 54, by: 4) {
-            try? await Task.sleep(for: .seconds(4))
+        let settings1 = toml(wide)
+        check("FFNx.toml has 16:9, uncrop, French and the test volumes", settings1.contains("aspect_ratio = 2\n") && settings1.contains("enable_uncrop = true\n")
+              && settings1.contains("game_language = 2\n") && settings1.contains("external_music_volume = 25\n"))
+        for step in 1...9 {
+            try? await Task.sleep(for: .seconds(5))
             guard first.identity.isRunning else { break }
-            if await capture("window-\(String(format: "%02d", second))", pid: first.identity.pid) { captured += 1 }
+            if await capture("wide-fullscreen-\(String(format: "%02d", step * 5))", pid: first.identity.pid) { captured += 1 }
         }
-        check("the game was still running and its window was captured", first.identity.isRunning && captured > 0, "\(captured) pictures in \(shots.path)")
-        print("LIVE log after the window run:\n" + logLines().split(separator: "\n").suffix(14).joined(separator: "\n"))
-        NSRunningApplication(processIdentifier: first.identity.pid)?.terminate()
-        let quit = await wait(20) { model.playState == .idle }
-        check("a quit by the player ends the run", quit)
-        print("LIVE normal quit: notice \(String(describing: model.playNotice))\n" + logLines().split(separator: "\n").suffix(5).joined(separator: "\n"))
-        check("a normal quit is not reported as a crash", model.playNotice == nil, "\(String(describing: model.playNotice))")
-        check("play time is counted", (model.profiles.first?.playTime ?? 0) > 20, "\(model.profiles.first?.playTime ?? 0) s")
+        check("the full screen game was still running and was captured", first.identity.isRunning && captured > 0, "\(captured) pictures in \(shots.path)")
+        print("LIVE full screen run after \(Int(Date().timeIntervalSince(started1))) s, log:\n" + logLines(wide).split(separator: "\n").suffix(8).joined(separator: "\n"))
+        await model.stopGame()
+        let stopped = await wait(25) { model.playState == .idle }
+        check("Stop ends the full screen game", stopped && !first.identity.isRunning)
+        check("a game we stopped is not reported as a crash", model.playNotice == nil, "\(String(describing: model.playNotice))")
+        try? "marker of Wide".write(to: gameFile(wide, "game/save/marker.ff7"), atomically: true, encoding: .utf8)
 
-        // 2. Full screen, in French, ended with Stop
-        model.profiles[0].fullScreen = true
-        model.profiles[0].gameLanguage = .fr
+        // 2. 4:3, in a window, English, ended by the player's own quit
+        model.select(classic.id)
+        let started2 = Date()
         await model.play()
         let second = model.runRecord
-        check("the real game starts in full screen", second != nil && model.playNotice == nil, "\(String(describing: model.playNotice))")
+        check("the real game starts in a window, 4:3, in English", second != nil && model.playNotice == nil, "\(String(describing: model.playNotice))")
         if let second {
-            for step in 1...4 {
+            let settings2 = toml(classic)
+            check("FFNx.toml has 4:3, no uncrop, English and the test volumes", settings2.contains("aspect_ratio = 0\n") && settings2.contains("enable_uncrop = false\n")
+                  && settings2.contains("game_language = 1\n") && settings2.contains("external_sfx_volume = 25\n"))
+            for step in 1...9 {
                 try? await Task.sleep(for: .seconds(5))
-                if await capture("fullscreen-\(step)", pid: second.identity.pid) { captured += 1 }
+                guard second.identity.isRunning else { break }
+                if await capture("classic-window-\(String(format: "%02d", step * 5))", pid: second.identity.pid) { captured += 1 }
             }
-            await model.stopGame()
-            let stopped = await wait(25) { model.playState == .idle }
-            check("Stop ends the full screen game", stopped && !second.identity.isRunning)
-            check("a game we stopped is not reported as a crash", model.playNotice == nil, "\(String(describing: model.playNotice))")
+            check("the windowed game was still running", second.identity.isRunning)
+            print("LIVE window run after \(Int(Date().timeIntervalSince(started2))) s, log:\n" + logLines(classic).split(separator: "\n").suffix(8).joined(separator: "\n"))
+            NSRunningApplication(processIdentifier: second.identity.pid)?.terminate()
+            let quit = await wait(20) { model.playState == .idle }
+            check("a quit by the player ends the run, and is not reported as a crash", quit && model.playNotice == nil, "\(String(describing: model.playNotice))")
         }
-        model.profiles[0].fullScreen = false
+        check("play time is counted", (model.profiles.first { $0.id == classic.id }?.playTime ?? 0) > 20)
+
+        // Two profiles, two save folders
+        let wideSaves = (try? FileManager.default.contentsOfDirectory(atPath: gameFile(wide, "game/save").path)) ?? []
+        let classicSaves = (try? FileManager.default.contentsOfDirectory(atPath: gameFile(classic, "game/save").path)) ?? []
+        check("the two profiles' runs kept separate save folders", wideSaves.contains("marker.ff7") && !classicSaves.contains("marker.ff7"), "\(wideSaves) \(classicSaves)")
 
         // 3. Killed from outside
         await model.play()

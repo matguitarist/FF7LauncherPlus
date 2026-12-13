@@ -118,7 +118,8 @@ Depends: S-005
 Acceptance:
 - [unit] Settings change only their own keys in `FFNx.toml`; everything else in the file stays.
 - [unit] English, French, German and Spanish map to 1 to 4; a language missing from the copy is not offered.
-- [live] Full screen, 16:9 and French work in the game.
+- [unit] Music and effects volume default to 100 (GJ Materia's launcher), old profile JSON gets the defaults, and values out of range are clamped.
+- [live] Full screen, 16:9 and French work in the game; so do 4:3 in a window and English; two profiles keep separate save folders.
 - [snap] Both tabs, light and dark.
 UX:
 - Flow: Settings › Display → change → used at the next Play
@@ -126,7 +127,7 @@ UX:
 - States: "Takes effect the next time you play" while the game runs
 - Words: "Game Language" / « Langue du jeu », "Full Screen" / « Plein écran »
 - Access: standard form controls
-Status: todo
+Status: done
 
 ## M2 Mods (0.2.0)
 

@@ -89,33 +89,35 @@ public enum EngineLaunch {
     }
 
     /// The keys we set in the engine's own template; the rest of it stays as it is.
-    static func ffnxEdits(language: Profile.GameLanguage) -> [(key: String, value: String)] {
+    static func ffnxEdits(profile: Profile, language: Profile.GameLanguage) -> [(key: String, value: String)] {
         [
             ("fullscreen", "false"),  // The window is the Mac side's job (FF7_FULLSCREEN).
             ("show_version", "false"),
             ("show_renderer_backend", "false"),
             ("show_fps", "false"),
-            ("ff7_fps_limiter", "3"),
-            ("aspect_ratio", "2"),
-            ("enable_uncrop", "true"),
+            ("ff7_fps_limiter", String(profile.frameRate.rawValue)),
+            ("aspect_ratio", String(profile.shape.rawValue)),
+            // Every shape but 4:3 needs the picture uncropped, as GJ Materia's own launcher does.
+            ("enable_uncrop", profile.shape == .fourThree ? "false" : "true"),
+            ("internal_resolution_scale", String(Profile.clamp(profile.resolutionScale, Profile.resolutionScaleRange))),
             ("enable_vsync", "true"),
             // The template documents 0 to 100, and -1 for "find it out" (it reads a file Steam's game keeps).
-            ("external_music_volume", "25"),
-            ("external_sfx_volume", "25"),
+            ("external_music_volume", String(Profile.clamp(profile.musicVolume, Profile.volumeRange))),
+            ("external_sfx_volume", String(Profile.clamp(profile.effectsVolume, Profile.volumeRange))),
             ("enable_steam_achievements", "false"),
             ("game_language", String(FFNxConfig.gameLanguage(language))),
         ]
     }
 
     /// The environment of the game: ours and a few of the system's, never what the launcher was started with.
-    public static func environment(home: URL, game: URL, fullScreen: Bool, test: [String: String] = [:],
+    public static func environment(home: URL, game: URL, fullScreen: Bool, shape: Profile.Shape = .sixteenNine, test: [String: String] = [:],
                                    system: [String: String] = ProcessInfo.processInfo.environment) -> [String: String] {
         var environment: [String: String] = [
             "FF7_GAME_DIR": game.path,
             "FF7_HOME": home.path,
             "FF7_ICLOUD_DRIVE": home.appending(path: "icloud").path,
             "FF7_NO_LAUNCHER": "1",
-            "FF7_ASPECT": "2",
+            "FF7_ASPECT": String(shape.rawValue),
             "HOME": system["HOME"] ?? NSHomeDirectory(),
             "TMPDIR": system["TMPDIR"] ?? NSTemporaryDirectory(),
             "LANG": system["LANG"] ?? "en_US.UTF-8",
@@ -150,7 +152,7 @@ public enum EngineLaunch {
             try placeExe(from: exeURL(source), sha: sha, in: game)
             try linkData(to: dataURL(source), in: game)
             try placeResources(from: resources.appending(path: "ffnx", directoryHint: .isDirectory), engine: engine, in: game)
-            try writeConfig(template: resources.appending(path: "ffnx/FFNx.toml"), language: language, in: game)
+            try writeConfig(template: resources.appending(path: "ffnx/FFNx.toml"), profile: profile, language: language, in: game)
             let variables = resources.appending(path: "7thHeaven.var")
             if fm.fileExists(atPath: variables.path) { try copyIfDifferent(variables, to: mods.appending(path: "7thHeaven.var")) }
             try writeFontFix(source: source, in: mods)
@@ -164,7 +166,7 @@ public enum EngineLaunch {
             throw .write(error.localizedDescription)
         }
         return Prepared(home: home, game: game, executable: executable,
-                        environment: environment(home: home, game: game, fullScreen: profile.fullScreen, test: test),
+                        environment: environment(home: home, game: game, fullScreen: profile.fullScreen, shape: profile.shape, test: test),
                         log: log(in: home))
     }
 
@@ -221,9 +223,9 @@ public enum EngineLaunch {
     }
 
     /// `FFNx.toml`: the engine's template with our keys set.
-    private static func writeConfig(template: URL, language: Profile.GameLanguage, in game: URL) throws {
+    private static func writeConfig(template: URL, profile: Profile, language: Profile.GameLanguage, in game: URL) throws {
         guard let text = try? String(contentsOf: template, encoding: .utf8) else { throw Failure.engineMissing }
-        let config = FFNxConfig.set(text, ffnxEdits(language: language))
+        let config = FFNxConfig.set(text, ffnxEdits(profile: profile, language: language))
         let destination = game.appending(path: "FFNx.toml")
         if (try? String(contentsOf: destination, encoding: .utf8)) != config {
             try Data(config.utf8).write(to: destination, options: .atomic)

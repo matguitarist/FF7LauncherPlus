@@ -301,4 +301,17 @@ extension AppModel {
         }
         saveProfiles()
     }
+
+    // MARK: Settings
+
+    /// A binding to one setting of the current profile; a change is saved at once.
+    func setting<Value>(_ keyPath: WritableKeyPath<Profile, Value>, fallback: Value) -> Binding<Value> {
+        Binding(
+            get: { self.currentProfile?[keyPath: keyPath] ?? fallback },
+            set: { value in
+                guard let id = self.currentProfile?.id, let index = self.profiles.firstIndex(where: { $0.id == id }) else { return }
+                self.profiles[index][keyPath: keyPath] = value
+                self.saveProfiles()
+            })
+    }
 }

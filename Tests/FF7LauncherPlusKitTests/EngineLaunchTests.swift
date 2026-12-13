@@ -24,6 +24,7 @@ struct EngineLaunchTests {
     show_fps = true
     ff7_fps_limiter = 1
     enable_uncrop = false
+    internal_resolution_scale = 0
     enable_vsync = false
     external_music_volume = -1
     external_sfx_volume = -1
@@ -114,11 +115,51 @@ struct EngineLaunchTests {
             .replacingOccurrences(of: "ff7_fps_limiter = 1", with: "ff7_fps_limiter = 3")
             .replacingOccurrences(of: "enable_uncrop = false", with: "enable_uncrop = true")
             .replacingOccurrences(of: "enable_vsync = false", with: "enable_vsync = true")
-            .replacingOccurrences(of: "external_music_volume = -1", with: "external_music_volume = 25")
-            .replacingOccurrences(of: "external_sfx_volume = -1", with: "external_sfx_volume = 25")
+            .replacingOccurrences(of: "external_music_volume = -1", with: "external_music_volume = 100")
+            .replacingOccurrences(of: "external_sfx_volume = -1", with: "external_sfx_volume = 100")
             .replacingOccurrences(of: "enable_steam_achievements = true", with: "enable_steam_achievements = false")
             .replacingOccurrences(of: "game_language = 0", with: "game_language = 2")
         #expect(text == expected)
+    }
+
+    @Test("Display and sound settings change only their own keys; a volume out of range is clamped")
+    func settings() throws {
+        let w = try Self.world()
+        var profile = w.profile
+        profile.shape = .fourThree
+        profile.resolutionScale = 3
+        profile.frameRate = .battles30
+        profile.musicVolume = 40
+        profile.effectsVolume = 0
+        var p = try prepare(w, profile: profile)
+        var text = try String(contentsOf: p.game.appending(path: "FFNx.toml"), encoding: .utf8)
+        let expected = Self.template
+            .replacingOccurrences(of: "fullscreen = true", with: "fullscreen = false")
+            .replacingOccurrences(of: "show_version = true", with: "show_version = false")
+            .replacingOccurrences(of: "show_renderer_backend = true", with: "show_renderer_backend = false")
+            .replacingOccurrences(of: "show_fps = true", with: "show_fps = false")
+            .replacingOccurrences(of: "ff7_fps_limiter = 1", with: "ff7_fps_limiter = 2")
+            .replacingOccurrences(of: "internal_resolution_scale = 0", with: "internal_resolution_scale = 3")
+            .replacingOccurrences(of: "enable_vsync = false", with: "enable_vsync = true")
+            .replacingOccurrences(of: "external_music_volume = -1", with: "external_music_volume = 40")
+            .replacingOccurrences(of: "external_sfx_volume = -1", with: "external_sfx_volume = 0")
+            .replacingOccurrences(of: "enable_steam_achievements = true", with: "enable_steam_achievements = false")
+            .replacingOccurrences(of: "game_language = 0", with: "game_language = 1")
+        #expect(text == expected)
+        #expect(p.environment["FF7_ASPECT"] == "0")
+        for (shape, aspect, uncrop) in [(Profile.Shape.sixteenNine, "2", "true"), (.sixteenTen, "3", "true"), (.twentyOneNine, "4", "true")] {
+            profile.shape = shape
+            p = try prepare(w, profile: profile)
+            text = try String(contentsOf: p.game.appending(path: "FFNx.toml"), encoding: .utf8)
+            #expect(text.contains("aspect_ratio = \(aspect)\n") && text.contains("enable_uncrop = \(uncrop)\n"))
+            #expect(p.environment["FF7_ASPECT"] == aspect)
+        }
+        profile.musicVolume = 250
+        profile.effectsVolume = -9
+        profile.resolutionScale = 99
+        _ = try prepare(w, profile: profile)
+        text = try String(contentsOf: p.game.appending(path: "FFNx.toml"), encoding: .utf8)
+        #expect(text.contains("external_music_volume = 100\n") && text.contains("external_sfx_volume = 0\n") && text.contains("internal_resolution_scale = 4\n"))
     }
 
     @Test("The language is the profile's when the copy has it, else English")

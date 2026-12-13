@@ -68,7 +68,7 @@ How the app runs it (S-005, `EngineLaunch`) [V] 2026-12-12, M4, on a scratch cop
 - It runs `Contents/MacOS/GJ Materia` directly, from `<profile>/game/`, with only the variables above plus HOME, TMPDIR, LANG,
   USER and PATH. `FFNx.toml` is the template in `Contents/Resources/ffnx` with our keys set; the engine reads it from its own folder.
 - `external_music_volume` and `external_sfx_volume` take 0 to 100 (template); the template's own value is -1 ("find it out").
-  We set 25 as asked; GJ Materia's own launcher defaults to 100.
+  GJ Materia's own launcher defaults both to 100, so does a profile (S-007). 25 was a test value; only the live test sets it.
 - The engine writes `ff7.log` beside `game/` itself and keeps the run before as `ff7.prev.log`; its output needs no pipe.
 - Windowed, `FF7_QUICKBOOT=newgame`: the Midgar station scene after about 15 s, the first dialogue after about 40 s. In English
   it reads "Follow me." with its space; in French the box reads "Viens par ici, le nouveau. Suis-moi.". Full screen works the same
@@ -79,6 +79,19 @@ How the app runs it (S-005, `EngineLaunch`) [V] 2026-12-12, M4, on a scratch cop
   unexpected when it ends by a signal we didn't send, with a status other than 0, or within 10 s without a clean line in the log.
   A fault in the engine itself ends with status 128 + signal (`ff7_crash.c`).
 - Gatekeeper and codesign raised no objection to the kept game, which is built here and signed by the linker (ad hoc).
+
+## Display and sound keys (S-007)
+[K] from the template's comments and GJ Materia's launcher (`src/mac/launcher/Core.swift`, `Views.swift`); [V] 2026-12-13 live on a scratch copy.
+| Setting | FFNx.toml / environment |
+| --- | --- |
+| Shape 4:3, 16:9, 16:10, 21:9 | `aspect_ratio` 0, 2, 3, 4 and `FF7_ASPECT` the same; `enable_uncrop` false for 4:3, true for the others. "Stretched" (1) is left out. 21:9 also has `ff7r_wide_width`, which the template lacks; GJ Materia's launcher writes 1138 and we leave it alone [U] |
+| Resolution | `internal_resolution_scale`: 0 automatic, then multiples of 640 by 480; we offer 1 to 4 as GJ Materia's launcher does |
+| Frame rate | `ff7_fps_limiter`: 0 original, 1 standard (fixes the pacing bugs), 2 battles at 30, 3 60. GJ Materia's launcher also has 4 (120, experimental); the template doesn't list it, so we don't offer it |
+| Full screen | `FF7_FULLSCREEN=1`; `fullscreen` in the file stays false |
+| Volumes | `external_music_volume`, `external_sfx_volume`, 0 to 100, clamped |
+| Language | `game_language` 1 to 4; only a language the copy has |
+- [V] Windowed 4:3 in English ("C'mon newcomer. Follow me.") and full screen 16:9 in French (« Viens par ici, le nouveau. Suis-moi. ») from two profiles run one after the other:
+  each had its own `game/save`, and nothing in your copy was written. Each run was captured at 5 s steps for 45 s.
 
 ## Profiles and saves
 [V] 2026-12-13, self-test on a fake game and a fake copy of FF7 (unit tests for the files):
