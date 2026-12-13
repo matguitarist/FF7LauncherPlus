@@ -33,6 +33,9 @@ nonisolated enum Store {
     /// The profiles, in one JSON file. Their folders are `Profiles/<id>/` (EngineLaunch).
     static var profilesFile: JSONFile<[Profile]> { JSONFile(folder.appending(path: "profiles.json")) }
 
+    /// What the launcher remembers besides the profiles: the one Play uses.
+    static var stateFile: JSONFile<LauncherState> { JSONFile(folder.appending(path: "state.json")) }
+
     /// Where the finder looks. A test run (APP_STORE in /tmp) looks in a fake home inside the test data, never the real one.
     static var finder: GameFinder {
         isOverridden ? GameFinder(home: fixtureHome) : GameFinder()

@@ -10,3 +10,5 @@
 | Catalog | The list of mods to download | repository, subscription | Catalogue |
 | Load order | Which mod wins when two change the same thing: the higher one | priority | Ordre de chargement |
 | Option | A choice a mod offers | config, setting | Option |
+| Save backup | A dated zip of a profile's saves and savestates, made before Play when they changed | snapshot, archive | Sauvegarde de secours |
+| Savestate | A copy of the game's exact moment, kept in the profile's `savestates` folder | quick save | Sauvegarde instantanée |

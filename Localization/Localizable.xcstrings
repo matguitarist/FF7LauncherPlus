@@ -31,6 +31,16 @@
         }
       }
     },
+    "A backup of the saves and savestates is made before you play, when they changed. The newest 20 are kept.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une copie de vos sauvegardes et de vos sauvegardes instantanées est faite avant de jouer, quand elles ont changé. Les 20 plus récentes sont gardées."
+          }
+        }
+      }
+    },
     "A file the build needs is damaged, so it wasn’t used. Try again.": {
       "localizations": {
         "fr": {
@@ -57,6 +67,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un profil est un ensemble de mods et de réglages, avec ses propres sauvegardes."
+          }
+        }
+      }
+    },
+    "A profile is a set of mods and settings with its own saves. Make one with New Profile.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un profil est un ensemble de mods et de réglages avec ses propres sauvegardes. Créez-en un avec Nouveau profil."
           }
         }
       }
@@ -141,6 +161,16 @@
         }
       }
     },
+    "Another profile is being copied. Try again in a moment.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre profil est en cours de copie. Réessayez dans un instant."
+          }
+        }
+      }
+    },
     "Appearance": {
       "localizations": {
         "fr": {
@@ -157,6 +187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mises à jour automatiques"
+          }
+        }
+      }
+    },
+    "Backed up as %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde de secours créée : %@."
           }
         }
       }
@@ -451,12 +491,62 @@
         }
       }
     },
+    "Copy": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "copie"
+          }
+        }
+      }
+    },
+    "Create": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer"
+          }
+        }
+      }
+    },
+    "Delete “%@”?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer « %@ » ?"
+          }
+        }
+      }
+    },
+    "Delete…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer…"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        }
+      }
+    },
+    "Duplicate": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dupliquer"
           }
         }
       }
@@ -671,6 +761,16 @@
         }
       }
     },
+    "It starts with its own saves and the game’s default settings.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il démarre avec ses propres sauvegardes et les réglages par défaut du jeu."
+          }
+        }
+      }
+    },
     "Keep Building": {
       "localizations": {
         "fr": {
@@ -791,6 +891,16 @@
         }
       }
     },
+    "Mods On": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mods actifs"
+          }
+        }
+      }
+    },
     "Mods that change the game will be listed here. You turn them on, set their options, and choose their load order.": {
       "localizations": {
         "fr": {
@@ -801,12 +911,62 @@
         }
       }
     },
+    "Move to Trash": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à la corbeille"
+          }
+        }
+      }
+    },
     "My Game": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ma partie"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
+          }
+        }
+      }
+    },
+    "New Profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau profil"
+          }
+        }
+      }
+    },
+    "New Profile (⌘N)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau profil (⌘N)"
+          }
+        }
+      }
+    },
+    "New Profile…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau profil…"
           }
         }
       }
@@ -901,6 +1061,16 @@
         }
       }
     },
+    "Play Anyway": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouer quand même"
+          }
+        }
+      }
+    },
     "Play builds the game on this Mac from the copy of FF7 you own. Your files are only read, never changed.": {
       "localizations": {
         "fr": {
@@ -947,6 +1117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aperçu de la couleur d’accentuation"
+          }
+        }
+      }
+    },
+    "Profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil"
           }
         }
       }
@@ -1021,6 +1201,16 @@
         }
       }
     },
+    "Rename…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renommer…"
+          }
+        }
+      }
+    },
     "Report a Problem…": {
       "localizations": {
         "fr": {
@@ -1041,12 +1231,52 @@
         }
       }
     },
+    "Restored %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauration terminée : %@."
+          }
+        }
+      }
+    },
+    "Restored %@. The saves from before are in the list, marked “before restore”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauration terminée : %@. Les sauvegardes d’avant sont dans la liste, marquées « avant restauration »."
+          }
+        }
+      }
+    },
     "SHA-1 %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "SHA-1 %@"
+          }
+        }
+      }
+    },
+    "Save Backups…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegardes de secours…"
+          }
+        }
+      }
+    },
+    "Saves can’t be restored while the game is running. Stop the game first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sauvegardes ne peuvent pas être restaurées pendant que le jeu tourne. Arrêtez d’abord le jeu."
           }
         }
       }
@@ -1167,6 +1397,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Système (%@)"
+          }
+        }
+      }
+    },
+    "The backup could not be finished: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sauvegarde de secours n’a pas pu être terminée : %@"
+          }
+        }
+      }
+    },
+    "The backup could not be finished: the disk is full.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sauvegarde de secours n’a pas pu être terminée : le disque est plein."
           }
         }
       }
@@ -1311,6 +1561,16 @@
         }
       }
     },
+    "The game was not started. %@ Play Anyway starts it without a backup.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu n’a pas été lancé. %@ « Jouer quand même » le lance sans sauvegarde de secours."
+          }
+        }
+      }
+    },
     "The game’s files are missing. Build the game again.": {
       "localizations": {
         "fr": {
@@ -1351,6 +1611,26 @@
         }
       }
     },
+    "The profile’s folder, with its saves, savestates and backups, goes to the Trash. You can put it back from there.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier du profil, avec ses sauvegardes, ses sauvegardes instantanées et ses copies de secours, va à la corbeille. Vous pourrez le remettre depuis la corbeille."
+          }
+        }
+      }
+    },
+    "There is always one profile. Make another before deleting “%@”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il y a toujours au moins un profil. Créez-en un autre avant de supprimer « %@ »."
+          }
+        }
+      }
+    },
     "This folder doesn’t look like FF7.": {
       "localizations": {
         "fr": {
@@ -1377,6 +1657,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ceci est une autre version de FF7. Il vous faut l’édition Steam de 2026."
+          }
+        }
+      }
+    },
+    "This profile has no saves yet. Play and save once, then back up.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce profil n’a pas encore de sauvegardes. Jouez et sauvegardez une fois, puis faites une copie de secours."
+          }
+        }
+      }
+    },
+    "This zip has no FF7 saves in it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce zip ne contient aucune sauvegarde de FF7."
           }
         }
       }
@@ -1561,12 +1861,92 @@
         }
       }
     },
+    "Your saves couldn’t be backed up": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sauvegarde de secours a échoué"
+          }
+        }
+      }
+    },
+    "before play": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avant de jouer"
+          }
+        }
+      }
+    },
+    "before restore": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avant restauration"
+          }
+        }
+      }
+    },
     "less than a minute": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "moins d’une minute"
+          }
+        }
+      }
+    },
+    "“%@” can’t be deleted while its game is running. Stop the game first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » ne peut pas être supprimé pendant que son jeu tourne. Arrêtez d’abord le jeu."
+          }
+        }
+      }
+    },
+    "“%@” can’t be duplicated while its game is running. Stop the game first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » ne peut pas être dupliqué pendant que son jeu tourne. Arrêtez d’abord le jeu."
+          }
+        }
+      }
+    },
+    "“%@” can’t be renamed while its game is running. Stop the game first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » ne peut pas être renommé pendant que son jeu tourne. Arrêtez d’abord le jeu."
+          }
+        }
+      }
+    },
+    "“%@” could not be duplicated. %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » n’a pas pu être dupliqué. %@"
+          }
+        }
+      }
+    },
+    "“%@” could not be moved to the Trash. %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » n’a pas pu être mis à la corbeille. %@"
           }
         }
       }

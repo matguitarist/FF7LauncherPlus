@@ -98,7 +98,10 @@ Depends: S-005
 Acceptance:
 - [unit] Create, rename, duplicate and delete; a deleted profile goes to the Trash.
 - [unit] A dated backup is made before each Play when saves changed; restoring backs up the current saves first.
+- [unit] Duplicating copies saves, savestates, settings and the mods list, and copies `game/data` as a link; deleting and duplicating never follow it.
+- [unit] Backups keep the newest 20; none is made without saves or when nothing changed; a game that ended while the launcher was closed adds its time up to its log's last write.
 - [self] Two profiles never share a save folder.
+- [self] Rename, duplicate, delete and restore are refused while that profile's game runs; a backup that fails stops Play and offers Play Anyway.
 - [snap] The Profiles page and the Save Backups sheet.
 UX:
 - Flow: Profiles → New Profile (⌘N) → name → Return → selected on the Play page
@@ -106,7 +109,7 @@ UX:
 - States: one profile at first, "My Game"; no backups yet
 - Words: "New Profile" / « Nouveau profil », "Save Backups…" / « Sauvegardes de secours… »
 - Access: Return renames, ⌘D duplicates, ⌘⌫ deletes
-Status: todo
+Status: done
 
 ### S-007 Display, sound and language
 As the player, I choose full screen, shape, resolution, volumes and the game's language for a profile.

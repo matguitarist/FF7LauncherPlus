@@ -21,11 +21,11 @@ nonisolated enum PlayNotice: Equatable, Sendable {
     case copyChanged
     case couldNotPrepare(String)
     case couldNotStart(String)
+    /// The backup before Play failed: the game was not started. Play Anyway starts it without one.
+    case backupFailed(String)
 }
 
 extension AppModel {
-    var currentProfile: Profile? { profiles.first }
-
     /// What the page shows before the first Play has made the default profile.
     var shownProfile: Profile {
         currentProfile ?? Profile(name: String(localized: "My Game"), gameLanguage: Self.defaultLanguage(for: gameSource))
@@ -51,6 +51,9 @@ extension AppModel {
         } catch {
             log.post(.warning, "The profiles could not be read: \(error.localizedDescription)", source: "Play")
         }
+        loadState()
+        recoverPlayTime()
+        if gameSource != nil { ensureProfile() }
         guard let running = EngineLaunch.runningGames(in: Store.folder).first else { return }
         runRecord = running.record
         playState = .playing(since: running.record.launched)
@@ -58,24 +61,27 @@ extension AppModel {
         watch(running.record, home: running.home)
     }
 
-    private func saveProfiles() {
+    func saveProfiles() {
         do { try Store.profilesFile.save(profiles) } catch {
             log.post(.error, "Could not save the profiles: \(error.localizedDescription)", source: "Play")
         }
     }
 
     /// The first Play makes "My Game".
-    private func ensureProfile() -> Profile {
+    @discardableResult
+    func ensureProfile() -> Profile {
         if let profile = currentProfile { return profile }
         let profile = Profile(name: String(localized: "My Game"), gameLanguage: Self.defaultLanguage(for: gameSource))
         profiles = [profile]
+        selectedProfileID = profile.id
         saveProfiles()
+        saveState()
         log.post(.info, "Made the profile “\(profile.name)” (\(profile.gameLanguage.rawValue))", source: "Play")
         return profile
     }
 
     /// Play (⌘R). One game at a time: asked again while one runs, it does nothing.
-    func play() async {
+    func play(backUpFirst: Bool = true) async {
         guard playState == .idle else {
             log.post(.info, "Play refused: a game is already running", source: "Play")
             return
@@ -98,6 +104,14 @@ extension AppModel {
             return
         }
         let profile = ensureProfile()
+        startingProfileID = profile.id
+        if backUpFirst, let failure = await backUpBeforePlay(profile) {
+            playState = .idle
+            startingProfileID = nil
+            playNotice = .backupFailed(failure)
+            log.post(.error, "The saves of “\(profile.name)” could not be backed up; Play stopped: \(failure)", source: "Play")
+            return
+        }
         let app = EngineInfo.app(in: Store.folder, version: engine.recipeVersion)
         let data = Store.folder
         let test = Store.isOverridden ? testEnvironment : [:]
@@ -108,6 +122,7 @@ extension AppModel {
         switch prepared {
         case .failure(let failure):
             playState = .idle
+            startingProfileID = nil
             switch failure {
             case .installMissing, .dataMissing: playNotice = .copyMissing(source.folderPath)
             case .engineMissing: playNotice = .engineMissing
@@ -134,6 +149,7 @@ extension AppModel {
             log.post(.info, "Started FF7 for “\(profile.name)” (process \(record.identity.pid))\(profile.fullScreen ? ", full screen" : "")", source: "Play")
         } catch {
             playState = .idle
+            startingProfileID = nil
             playNotice = .couldNotStart("\(error)")
             log.post(.error, "FF7 could not be started: \(error)", source: "Play")
         }
@@ -177,6 +193,7 @@ extension AppModel {
         RunRecord.remove(in: home)
         runRecord = nil
         playState = .idle
+        startingProfileID = nil
         if let index = profiles.firstIndex(where: { $0.id == record.profileID }) {
             profiles[index].playTime += seconds
             profiles[index].lastPlayed = Date()

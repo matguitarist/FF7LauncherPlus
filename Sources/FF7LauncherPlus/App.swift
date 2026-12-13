@@ -2,6 +2,7 @@ import AppKit
 import AppShellUpdates
 import AppTestKit
 import FF7LauncherPlusKit
+import LauncherKitUI
 import LogKit
 import LogKitUI
 import ProcessKit
@@ -27,6 +28,7 @@ struct FF7LauncherPlusApp: App {
                 .environment(model)
                 .whatsNew(app: "FF7 Launcher Plus", repository: "matguitarist/FF7LauncherPlus")
                 .themed()
+                .showsActive()
                 .overlay { if GridOverlay.enabled { GridOverlay() } }
                 .frame(minWidth: 820, minHeight: 520)
         }
@@ -36,6 +38,7 @@ struct FF7LauncherPlusApp: App {
             SidebarCommands()
             ToolbarCommands()
             PageCommands(pages: SidebarItem.allCases, title: \.title) { model.sidebar = $0 }
+            ProfileCommands(model: model)
             CommandMenu("Game") {
                 Button("Play") { model.sidebar = .play; Task { await model.play() } }
                     .keyboardShortcut("r", modifiers: .command)
@@ -60,8 +63,22 @@ struct FF7LauncherPlusApp: App {
             SettingsView()
                 .environment(model)
                 .themed()
+                .showsActive()
         }
         .windowResizability(.contentSize)
+    }
+}
+
+extension View {
+    /// Snapshots show the window as the active one, so the Play button isn't grey. The window itself is activated too
+    /// (AppTestKit), but a window the system hasn't made key yet still reports itself inactive to SwiftUI.
+    @ViewBuilder
+    func showsActive() -> some View {
+        if ProcessInfo.processInfo.environment["APP_SNAPSHOT"] != nil {
+            environment(\.controlActiveState, .key)
+        } else {
+            self
+        }
     }
 }
 
@@ -127,6 +144,21 @@ final class AppModel {
     /// Test runs only: variables EngineLaunch passes on (FF7_QUICKBOOT, FF7_PERF), and a quicker Stop.
     @ObservationIgnored var testEnvironment: [String: String] = [:]
     @ObservationIgnored var stopTiming = GameStop.Timing()
+
+    /// Profiles and their saves (ProfilesModel.swift).
+    var selectedProfileID: UUID?
+    var profileMessage: ProfileMessage?
+    var renameTarget: ProfileRow?
+    var deleteTarget: Profile?
+    var showNewProfile = false
+    var newProfileName = ""
+    var backupsFor: UUID?
+    var isBackingUp = false
+    var isDuplicating = false
+    var backupMessage: String?
+    var backupError: String?
+    /// The profile Play is starting, until the game's record exists.
+    @ObservationIgnored var startingProfileID: UUID?
 
     /// The build (BuildModel.swift).
     var build = BuildState.idle

@@ -35,8 +35,45 @@ private struct ReadyRow: View {
 
     var body: some View {
         let profile = model.shownProfile
-        HStack(alignment: .center, spacing: Space.xl) {
-            Button { Task { await model.play() } } label: {
+        VStack(alignment: .leading, spacing: Space.md) {
+            if model.profiles.count > 1 {
+                HStack(spacing: Space.sm) {
+                    Text("Profile").foregroundStyle(.secondary)
+                    Picker("Profile", selection: Binding(get: { profile.id }, set: { model.select($0) })) {
+                        ForEach(model.profiles) { Text($0.name).tag($0.id) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                    .tint(Palette.accentText)
+                    .disabled(model.playState == .starting)
+                    Spacer(minLength: 0)
+                }
+            }
+            HStack(alignment: .center, spacing: Space.xl) {
+                playButton
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text(profile.lastPlayed.map { String(localized: "Last played \($0.formatted(date: .abbreviated, time: .shortened))") }
+                         ?? String(localized: "Not played yet"))
+                    Text("Play time \(Self.duration(profile.playTime))")
+                    if let current = model.currentProfile {
+                        Button("Save Backups…") { model.showBackups(current) }
+                            .buttonStyle(.link)
+                            .foregroundStyle(Palette.accentText)
+                            .tint(Palette.accentText)
+                    }
+                }
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(Space.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardBackground(Radius.banner)
+    }
+
+    private var playButton: some View {
+        Button { Task { await model.play() } } label: {
                 HStack(spacing: Space.sm) {
                     if model.playState == .starting { ProgressView().controlSize(.small) } else { Image(systemName: "play.fill") }
                     Text("Play")
@@ -49,18 +86,6 @@ private struct ReadyRow: View {
             .keyboardShortcut(.defaultAction)
             .disabled(!model.canPlay)
             .help("Play (⌘R)")
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text(profile.lastPlayed.map { String(localized: "Last played \($0.formatted(date: .abbreviated, time: .shortened))") }
-                     ?? String(localized: "Not played yet"))
-                Text("Play time \(Self.duration(profile.playTime))")
-            }
-            .font(.callout)
-            .foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-        }
-        .padding(Space.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardBackground(Radius.banner)
     }
 
     static func duration(_ seconds: Double) -> String {
@@ -130,6 +155,16 @@ private struct NoticeCard: View {
             if case .stoppedUnexpectedly = notice {
                 Button("Show Log…") { model.showGameLog = true }.tint(Palette.accentText)
             }
+            if case .backupFailed = notice {
+                HStack(spacing: Space.md) {
+                    Button("Play Anyway") { Task { await model.play(backUpFirst: false) } }
+                        .tint(Palette.accentText)
+                        .disabled(!model.canPlay)
+                    if let profile = model.currentProfile {
+                        Button("Save Backups…") { model.showBackups(profile) }.tint(Palette.accentText)
+                    }
+                }
+            }
         }
         .padding(Space.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -150,6 +185,7 @@ private struct NoticeCard: View {
         case .copyMissing: String(localized: "FF7 can’t be found")
         case .engineMissing, .copyChanged: String(localized: "The game needs to be built again")
         case .couldNotPrepare, .couldNotStart: String(localized: "FF7 couldn’t start")
+        case .backupFailed: String(localized: "Your saves couldn’t be backed up")
         }
     }
 
@@ -167,6 +203,8 @@ private struct NoticeCard: View {
             String(localized: "FF7 Launcher Plus couldn’t prepare this profile’s folder. The Log page has the details.")
         case .couldNotStart:
             String(localized: "The game’s program wouldn’t open. The Log page has the details.")
+        case .backupFailed(let reason):
+            String(localized: "The game was not started. \(reason) Play Anyway starts it without a backup.")
         }
     }
 }

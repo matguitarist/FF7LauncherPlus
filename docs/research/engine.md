@@ -80,6 +80,14 @@ How the app runs it (S-005, `EngineLaunch`) [V] 2026-12-12, M4, on a scratch cop
   A fault in the engine itself ends with status 128 + signal (`ff7_crash.c`).
 - Gatekeeper and codesign raised no objection to the kept game, which is built here and signed by the linker (ad hoc).
 
+## Profiles and saves
+[V] 2026-12-13, self-test on a fake game and a fake copy of FF7 (unit tests for the files):
+- The game's own state is `<profile>/game/save/` and `<profile>/savestates/`; a backup is a zip with those two folders at its root. [U] whether the engine keeps
+  anything else worth backing up (`keymap.txt` comes with S-020).
+- `game/data` is a symbolic link into your copy of FF7. `FileManager.copyItem` copies it as a link, and `trashItem` moves the folder with the link inside,
+  so duplicating and deleting a profile never reach your copy (checked by listing every file's date before and after).
+- A game that ended while the launcher was closed leaves `running.json`; its play time is taken up to the last write of `ff7.log` or `game/FFNx.log`.
+
 ## Known defects
 - [V] This release gives m, M, w and W a width of 8 pixels in `window.bin` where the font draws 11, so some letters overlap ("Followme") without a font mod. We
   write a fixed `lang-*/kernel/window.bin` as a last mod called `fixes` (`FontFix`, after GJ Materia's own in `src/mac/launcher/Core.swift`, GPL-3.0). [V] "Follow me." reads correctly with it.

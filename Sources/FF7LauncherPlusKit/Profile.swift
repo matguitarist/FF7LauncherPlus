@@ -57,3 +57,13 @@ public struct Profile: Codable, Sendable, Hashable, Identifiable {
         fullScreen = try values.decodeIfPresent(Bool.self, forKey: .fullScreen) ?? false
     }
 }
+
+/// What the launcher remembers besides the profiles themselves.
+public struct LauncherState: Codable, Sendable, Equatable {
+    /// The profile Play uses.
+    public var selectedProfile: UUID?
+
+    public init(selectedProfile: UUID? = nil) {
+        self.selectedProfile = selectedProfile
+    }
+}

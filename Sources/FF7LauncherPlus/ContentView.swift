@@ -46,15 +46,12 @@ struct ContentView: View {
                     title: "Browse the Catalog",
                     message: "The catalog of mods to download will be here.")
             case .profiles:
-                EmptyPage(
-                    page: .profiles,
-                    symbol: SidebarItem.profiles.symbol,
-                    title: "No Profiles Yet",
-                    message: "A profile is a set of mods and settings with its own saves.")
+                ProfilesPage()
             case .log: LogPage()
             }
         }
         .noInitialFocus()
+        .modifier(ProfileDialogs())
         .task {
             model.load()
             SeedData.addIfRequested(model: model)

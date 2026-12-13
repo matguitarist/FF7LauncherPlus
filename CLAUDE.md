@@ -21,6 +21,10 @@ Shared rules for how every project is laid out and named:
 - `EngineLaunch.swift` (the only file that knows the engine's variables and folder layout: prepares `<data>/Profiles/<id>/`, writes
   `FFNx.toml` with `FFNxConfig`, `mods/profile.xml` with `ModList`, starts the game), `FontFix.swift` (the font-width fix and its gzip),
   `GameProcess.swift` (`ProcessIdentity`, `RunRecord` in `running.json`, `GameStop`, `RunEnding`) in the Kit.
+- `ProfileSaves.swift` in the Kit: `ProfileSaves` (backups of `game/save` and `savestates`, restore, keep 20, built on LauncherKit's `SaveBackup`),
+  `ProfileLibrary` (duplicate with `ProfileFiles`, move to the Trash) and `RunRecovery` (play time of a game that ended while the launcher was closed).
+  `ProfilesModel.swift` (profiles on `AppModel`: the one Play uses, new, rename, duplicate, delete, backups) and `ProfilesPage.swift` (LauncherKitUI's
+  `ProfilesTable`, the Profile menu, the dialogs and `SaveBackupsSheet`). A profile's backups are in its own folder (`Backups/`), so they go to the Trash with it.
 - `Sources/FF7LauncherPlus/BuildModel.swift` and `BuildCard.swift` the build's state on `AppModel` and its card on the Play page.
   `PlayModel.swift` (Play, Stop, the run's end, the default profile) and `PlayCard.swift` (Play button, running, notices, the compact copy card).
   `build.sh` copies `engine/patches` to `Contents/Resources/engine-patches`.
@@ -37,7 +41,8 @@ Shared rules for how every project is laid out and named:
 - The engine is GJ Materia, pinned to a commit (`docs/research/engine.md`). We patch it a little; we don't rewrite it.
 - Only a type called `EngineLaunch` may know the engine's environment variables. They are test hooks, not a promise.
 - Never commit, copy out or upload `ff7_en.exe`, the game's data, or anything the build generates.
-- Never write inside the player's FF7 folder. Read it in place.
+- Never write inside the player's FF7 folder. Read it in place. `game/data` in a profile is a link into it: copy it as a link, never follow it (duplicate, delete, backup, restore).
+- Rename, duplicate, delete and restore are refused while that profile's game runs. A test run's "Trash" is `<data>/Trash`, never the real one.
 - Words come from `docs/GLOSSARY.md`, in English and French.
 - GPL-3.0, like the engine.
 

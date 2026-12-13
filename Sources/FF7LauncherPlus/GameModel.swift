@@ -113,6 +113,7 @@ extension AppModel {
         chosenProblem = nil
         isChanging = false
         loadEngine()
+        ensureProfile()
         log.post(.info, "Using the copy of FF7 in \(copy.folder.path)", source: "Game")
     }
 

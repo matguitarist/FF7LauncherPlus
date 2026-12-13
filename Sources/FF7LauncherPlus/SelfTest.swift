@@ -3,6 +3,7 @@ import CoreGraphics
 import AppTestKit
 import FF7LauncherPlusKit
 import Foundation
+import LauncherKit
 import LogKit
 import ProcessKit
 
@@ -199,6 +200,191 @@ extension SelfTest {
         try? Store.profilesFile.remove()
         model.forgetCopy()
         try? FileManager.default.removeItem(at: EngineInfo.folder(in: Store.folder, version: info.recipeVersion))
+        model.engine = nil
+    }
+
+
+    /// A second launcher on the same data folder, as after a restart. The running app's model stays the current one.
+    @MainActor static func restarted(from model: AppModel) -> AppModel {
+        let again = AppModel()
+        AppModel.current = model
+        again.gameSource = model.gameSource
+        again.engine = model.engine
+        again.startPlay()
+        return again
+    }
+
+    static func gameFile(_ profile: Profile, _ path: String) -> URL {
+        EngineLaunch.home(for: profile, in: Store.folder).appending(path: path)
+    }
+
+    static func play(_ model: AppModel, then stop: Bool = true) async -> Bool {
+        await model.play()
+        guard case .playing = model.playState else { return false }
+        guard stop else { return true }
+        await model.stopGame()
+        return await wait { model.playState == .idle }
+    }
+
+    static func backupCount(_ profile: Profile) -> Int {
+        SaveBackup(ProfileSaves.archiveLayout).list(in: ProfileSaves.backups(home: EngineLaunch.home(for: profile, in: Store.folder))).count
+    }
+
+    /// Profiles, their saves and backups, and the settings Play applies, on a fake game. Never opens a window.
+    static func profileChecks(model: AppModel) async {
+        let fm = FileManager.default
+        let valid = FixtureHome.chosen.appending(path: "valid", directoryHint: .isDirectory)
+        model.forgetCopy()
+        await model.choose(valid)
+        guard let source = model.gameSource, let sha = source.exeSHA1, let info = try? fakeEngine(sha: sha) else {
+            check("a fake game is made for the profile checks", false)
+            return
+        }
+        model.loadEngine()
+        model.profiles = []
+        model.selectedProfileID = nil
+        try? Store.profilesFile.remove()
+        try? Store.stateFile.remove()
+        model.stopTiming = GameStop.Timing(termAfter: .milliseconds(300), killAfter: .seconds(3), poll: .milliseconds(50))
+        let copyBefore = listing(of: FixtureHome.chosen)
+
+        // S-006: one profile at first, then more
+        let first = model.ensureProfile()
+        check("there is one profile at first, called My Game", model.profiles.count == 1 && first.name == String(localized: "My Game"))
+        model.deleteCurrent()
+        check("the last profile can't be deleted, and it says why", model.deleteTarget == nil && model.profileMessage != nil)
+        model.profileMessage = nil
+        model.createProfile(named: "  Chibi   run ")
+        let second = model.profiles[1]
+        check("New Profile cleans the name and selects it", second.name == "Chibi run" && model.currentProfile?.id == second.id)
+        check("the profile Play uses is saved", (try? Store.stateFile.load())?.selectedProfile == second.id)
+        let reopened = restarted(from: model)
+        check("the selected profile is remembered after a restart", reopened.currentProfile?.id == second.id && reopened.profiles.count == 2)
+        model.rename(ProfileRow(second), to: "Chibi run 2")
+        check("Rename changes the name and saves it", model.profiles[1].name == "Chibi run 2" && (try? Store.profilesFile.load())?[1].name == "Chibi run 2")
+        model.rename(ProfileRow(model.profiles[1]), to: "Chibi run")
+
+        // Two profiles never share a save folder
+        model.select(first.id)
+        let a = model.profiles[0], b = model.profiles[1]
+        let saveA = gameFile(a, "game/save"), saveB = gameFile(b, "game/save")
+        check("two profiles have two save folders", saveA != saveB && !saveB.path.hasPrefix(saveA.path + "/") && !saveA.path.hasPrefix(saveB.path + "/")
+              && gameFile(a, "savestates") != gameFile(b, "savestates"))
+        check("Play with no saves makes no backup", await play(model) && backupCount(a) == 0)
+        try? "save A".write(to: saveA.appending(path: "save00.ff7"), atomically: true, encoding: .utf8)
+        try? "state A".write(to: gameFile(a, "savestates/one.state"), atomically: true, encoding: .utf8)
+        check("Play with saves makes a backup first", await play(model) && backupCount(a) == 1)
+        check("a second Play, with nothing changed, makes none", await play(model) && backupCount(a) == 1)
+        try? fm.setAttributes([.modificationDate: Date().addingTimeInterval(5)], ofItemAtPath: saveA.appending(path: "save00.ff7").path)
+        check("a save written since the last backup makes a new one", await play(model) && backupCount(a) == 2)
+        model.select(b.id)
+        check("the other profile's Play leaves A's saves alone and starts with none",
+              await play(model) && (try? String(contentsOf: saveA.appending(path: "save00.ff7"), encoding: .utf8)) == "save A"
+                  && ((try? fm.contentsOfDirectory(atPath: saveB.path)) ?? ["x"]).isEmpty && backupCount(b) == 0 && backupCount(a) == 2)
+        check("the game link in each profile points at your copy, which isn't written",
+              ["game/data"].allSatisfy { (try? fm.destinationOfSymbolicLink(atPath: gameFile(a, $0).path)) == (try? fm.destinationOfSymbolicLink(atPath: gameFile(b, $0).path)) }
+                  && listing(of: FixtureHome.chosen) == copyBefore)
+
+        // A backup that fails says so, and Play Anyway plays
+        model.select(a.id)
+        try? fm.setAttributes([.modificationDate: Date().addingTimeInterval(8)], ofItemAtPath: saveA.appending(path: "save00.ff7").path)
+        let backups = ProfileSaves.backups(home: EngineLaunch.home(for: a, in: Store.folder))
+        let aside = backups.deletingLastPathComponent().appending(path: "Backups-aside")
+        try? fm.moveItem(at: backups, to: aside)
+        try? "not a folder".write(to: backups, atomically: true, encoding: .utf8)
+        await model.play()
+        var failed = false
+        if case .backupFailed? = model.playNotice { failed = true }
+        check("a backup that fails stops Play and says so", failed && model.playState == .idle && model.runRecord == nil, "\(String(describing: model.playNotice))")
+        check("Play Anyway starts the game without it", await {
+            await model.play(backUpFirst: false)
+            guard case .playing = model.playState, model.playNotice == nil else { return false }
+            await model.stopGame()
+            return await wait { model.playState == .idle }
+        }())
+        try? fm.removeItem(at: backups)
+        try? fm.moveItem(at: aside, to: backups)
+
+        // While A's game runs: rename, duplicate, delete and restore are refused, with a reason
+        let zip = SaveBackup(ProfileSaves.archiveLayout).list(in: backups).last?.url
+        await model.play()
+        check("A's game is running", model.isRunning(a) && !model.isRunning(b))
+        model.renameCurrent()
+        check("Rename is refused while the game runs", model.renameTarget == nil && model.refusal(a, .rename) != nil && model.profileMessage != nil)
+        model.profileMessage = nil
+        let refusedCopy = await model.duplicate(a)
+        check("Duplicate is refused while the game runs", refusedCopy == nil && model.profiles.count == 2 && model.profileMessage != nil)
+        model.profileMessage = nil
+        model.deleteCurrent()
+        check("Delete is refused while the game runs", model.deleteTarget == nil && model.profileMessage != nil)
+        model.profileMessage = nil
+        let before = try? String(contentsOf: saveA.appending(path: "save00.ff7"), encoding: .utf8)
+        let restoredWhilePlaying = await model.restoreSaves(a, from: zip ?? URL(fileURLWithPath: "/nonexistent.zip"))
+        check("Restore is refused while the game runs, and the saves stay", !restoredWhilePlaying && model.backupError != nil
+              && (try? String(contentsOf: saveA.appending(path: "save00.ff7"), encoding: .utf8)) == before)
+        check("the other profile can still be changed", model.refusal(b, .rename) == nil && model.refusal(b, .delete) == nil)
+        await model.stopGame()
+        _ = await wait { model.playState == .idle }
+
+        // Duplicate copies the saves and the game link as a link; Delete moves the folder to the Trash, never following it
+        model.profileMessage = nil
+        let copy = await model.duplicate(a)
+        let copyHome = copy.map { EngineLaunch.home(for: $0, in: Store.folder) }
+        check("Duplicate makes a profile with the same saves, settings and mods list", copy != nil && copy?.name == "\(a.name) \(String(localized: "Copy"))"
+              && copyHome.flatMap { try? String(contentsOf: $0.appending(path: "game/save/save00.ff7"), encoding: .utf8) } == before
+              && copyHome.map { fm.fileExists(atPath: $0.appending(path: "game/FFNx.toml").path) && fm.fileExists(atPath: $0.appending(path: "mods/profile.xml").path)
+                  && fm.fileExists(atPath: $0.appending(path: "savestates/one.state").path) } == true)
+        let target = try? fm.destinationOfSymbolicLink(atPath: gameFile(a, "game/data").path)
+        check("Duplicate copies the game link as a link to the same place, and writes nothing in your copy",
+              copyHome.flatMap { try? fm.destinationOfSymbolicLink(atPath: $0.appending(path: "game/data").path) } == target && target != nil
+                  && listing(of: FixtureHome.chosen) == copyBefore)
+        check("the copy is selected, and its saves are its own", copy.map { model.currentProfile?.id == $0.id } == true
+              && ((try? fm.contentsOfDirectory(atPath: copyHome!.appending(path: "Backups").path)) ?? []).isEmpty)
+        if let copy {
+            await model.delete(copy)
+            check("Delete moves the profile's folder to the Trash and drops it from the list",
+                  !fm.fileExists(atPath: copyHome!.path) && !model.profiles.contains { $0.id == copy.id } && model.currentProfile != nil)
+            let bin = Store.folder.appending(path: "Trash", directoryHint: .isDirectory)
+            let moved = ((try? fm.contentsOfDirectory(atPath: bin.path)) ?? []).first { $0.hasPrefix(copy.id.uuidString) }
+            check("the Trash holds the whole folder, with its game link still a link, and your copy is untouched",
+                  moved.flatMap { try? fm.destinationOfSymbolicLink(atPath: bin.appending(path: "\($0)/game/data").path) } == target
+                      && listing(of: FixtureHome.chosen) == copyBefore)
+        }
+
+        // Restore backs the current saves up first, then replaces them
+        model.select(a.id)
+        try? "newer".write(to: saveA.appending(path: "save00.ff7"), atomically: true, encoding: .utf8)
+        let countBefore = backupCount(a)
+        var restored = false
+        if let zip { restored = await model.restoreSaves(a, from: zip) }
+        check("Restore backs up the current saves first, then puts the backup back", restored && backupCount(a) == countBefore + 1
+              && SaveBackup(ProfileSaves.archiveLayout).list(in: backups).contains { $0.name.hasSuffix("(\(String(localized: "before restore")))") }
+              && (try? String(contentsOf: saveA.appending(path: "save00.ff7"), encoding: .utf8)) == "save A", model.backupError ?? "")
+
+        // Play time of a game that ended while the launcher was closed
+        let launched = Date().addingTimeInterval(-3600)
+        let gone = ProcessIdentity(pid: 99_999, executable: "/nowhere", started: 1)
+        let homeB = EngineLaunch.home(for: b, in: Store.folder)
+        try? RunRecord(identity: gone, profileID: b.id, launched: launched).save(in: homeB)
+        try? "[ff7] frame".write(to: homeB.appending(path: "ff7.log"), atomically: true, encoding: .utf8)
+        try? fm.setAttributes([.modificationDate: launched.addingTimeInterval(1200)], ofItemAtPath: homeB.appending(path: "ff7.log").path)
+        let timeBefore = model.profiles.first { $0.id == b.id }?.playTime ?? 0
+        let later = restarted(from: model)
+        let added = (later.profiles.first { $0.id == b.id }?.playTime ?? 0) - timeBefore
+        check("after a restart, a game that ended while the launcher was closed adds time up to its log's last write", abs(added - 1200) < 1, "\(added)")
+        check("and its record is cleared", RunRecord.load(in: homeB) == nil)
+        model.profiles = later.profiles
+        model.saveProfiles()
+
+        check("no game of ours is left running", EngineLaunch.runningGames(in: Store.folder).isEmpty)
+        model.profiles = []
+        model.selectedProfileID = nil
+        try? Store.profilesFile.remove()
+        try? Store.stateFile.remove()
+        try? fm.removeItem(at: Store.folder.appending(path: "Profiles"))
+        try? fm.removeItem(at: Store.folder.appending(path: "Trash"))
+        model.forgetCopy()
+        try? fm.removeItem(at: EngineInfo.folder(in: Store.folder, version: info.recipeVersion))
         model.engine = nil
     }
 
@@ -404,6 +590,9 @@ extension SelfTest {
 
             // S-005: Play, with a fake engine (caffeinate stands in for the game: it runs until it is stopped)
             await playChecks(model: model)
+
+            // S-006, S-007: profiles, saves and backups, and the settings Play writes
+            await profileChecks(model: model)
 
             // S-005: the real game on screen, when APP_SELFTEST_PLAY=1 (a window opens; each run lasts under a minute)
             if ProcessInfo.processInfo.environment["APP_SELFTEST_PLAY"] == "1",
