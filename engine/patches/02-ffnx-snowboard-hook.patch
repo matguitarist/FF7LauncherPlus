@@ -1,0 +1,17 @@
+--- a/src/ff7_opengl.cpp	2026-12-12 22:37:21
++++ b/src/ff7_opengl.cpp	2026-12-12 22:37:21
+@@ -712,7 +712,14 @@
+ 	//######################
+ 	// snowboard .P model vertices limit fix + allow float vertex data type
+ 	//######################
++#ifdef FFNX_ANDROID
++	ffnx_recomp::replace_function_va(ff7_externals.snowboard_parse_model_vertices_732159,
++		guest::thiscall_va_of(+[](snowboard_this *self, const matrix *m, int current_obj, int obj_type, int unk) {
++			ff7_snowboard_parse_model_vertices(self, nullptr, m, current_obj, obj_type, unk);
++		}), "replace_function (thiscall)");   // FF7Recomp (#59)
++#else
+ 	replace_function(ff7_externals.snowboard_parse_model_vertices_732159, ff7_snowboard_parse_model_vertices);
++#endif
+ 
+ 	// Multilanguage patch support for 2026 edition
+ 	if(ff7_2026_rerelease && !ff7_japanese_edition) ff7::multilanguage::init();

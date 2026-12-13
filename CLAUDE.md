@@ -1,0 +1,37 @@
+# FF7 Launcher Plus (`FF7LauncherPlus`)
+
+A native Apple silicon Mac launcher in SwiftUI that builds Final Fantasy VII's native port, GJ Materia, on the player's
+own Mac from their own copy of the game, then plays it with their mods and profiles. Unofficial.
+
+Shared rules for my Mac apps (build and check, design rules, skills, git):
+@~/.claude/mac-app-conventions.md
+
+Shared rules for how every project is laid out and named:
+@~/.claude/project-layout.md
+
+## Layout
+
+- `Sources/FF7LauncherPlus/` the app. `App.swift` has the window, menus and `AppModel`; `Store.swift` has the data folder and the log.
+- `Sources/FF7LauncherPlusKit/` the logic with no SwiftUI: `Profile` and `GameSource`. Tests in `Tests/FF7LauncherPlusKitTests/`.
+- `engine/` our patches to the pinned engine (`engine/README.md`).
+- `docs/` the brief (`BRIEF.md`), stories (`STORIES.md`), words (`GLOSSARY.md`) and research (`research/engine.md`).
+- Shared kits: `AppShellKit`, `LauncherKit`, `LogKit`, `ProcessKit`, `ArchiveKit`, `DownloadKit`, `FileKit`,
+  `AppTestKit`, `SteamKit`, and `Sparkle`.
+- `Package.swift` a Swift package. There is no Xcode project.
+- `build.sh` builds, signs, and installs `~/Applications/FF7LauncherPlus.app`.
+- Release: `tools/release.sh <version>` (settings in `release.conf`, version in `Info.plist.in`). Use the `mac-release` skill.
+
+## App rules
+
+- The engine is GJ Materia, pinned to a commit (`docs/research/engine.md`). We patch it a little; we don't rewrite it.
+- Only a type called `EngineLaunch` may know the engine's environment variables. They are test hooks, not a promise.
+- Never commit, copy out or upload `ff7_en.exe`, the game's data, or anything the build generates.
+- Never write inside the player's FF7 folder. Read it in place.
+- Words come from `docs/GLOSSARY.md`, in English and French.
+- GPL-3.0, like the engine.
+
+## Checks specific to this app
+
+- Never test against the real data in `~/Library/Application Support/FF7LauncherPlus/`.
+- Run `swift test --scratch-path ~/Library/Developer/FF7LauncherPlus/test-build`, `./build.sh`, `tools/selftest.sh`,
+  `tools/l10n-check.sh`, `tools/grid-lint.sh`, `tools/snap.sh`, and `swift tools/check-layout.swift /tmp/FF7LauncherPlus-shots/*-layout.json`.

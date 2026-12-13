@@ -1,0 +1,14 @@
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/
+xcuserdata/
+.DS_Store
+.env*
+*.local.*
+/shots/
+dist/
+*.exe
+*.iro
+*.lgp
+*.7z

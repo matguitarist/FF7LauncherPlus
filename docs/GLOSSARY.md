@@ -1,0 +1,12 @@
+# Glossary
+
+| Term | Means | Not | French |
+| --- | --- | --- | --- |
+| Your copy of FF7 | The game files the player owns | source, install, ROM | Votre copie de FF7 |
+| Build | Making the game on this Mac from your copy | compile, recompile, lift | Compiler |
+| Game | What the build makes and Play starts | engine, port, binary | Jeu |
+| Profile | A set of mods and settings with its own saves | instance, slot | Profil |
+| Mod | Something that changes the game | IRO, package | Mod |
+| Catalog | The list of mods to download | repository, subscription | Catalogue |
+| Load order | Which mod wins when two change the same thing: the higher one | priority | Ordre de chargement |
+| Option | A choice a mod offers | config, setting | Option |

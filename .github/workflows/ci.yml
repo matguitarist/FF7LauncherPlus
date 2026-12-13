@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - name: Swift version
+        run: swift --version
+      - name: Unit tests
+        run: swift test
+      - name: Build the app
+        run: swift build -c release
+      - name: Check scripts
+        run: |
+          for f in tools/*.sh build.sh; do [ -f "$f" ] && zsh -n "$f"; done
+          for f in tools/*.py; do [ -f "$f" ] && python3 -m py_compile "$f"; done
