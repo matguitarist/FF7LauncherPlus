@@ -25,9 +25,21 @@ Every dependency is pinned by its scripts except `nfsu2-recompiled` (follows `ma
 `AF3DN.P`. On a Mac it is usually inside a CrossOver bottle's Steam. Older releases aren't supported [U].
 
 ## Building
-- [V] Needs clang, git, python3 with capstone 5.0.7, pefile, CMake and Ninja.
-- [U] Whether Apple's Command Line Tools alone are enough (tested with Xcode), and whether their older python3 works.
-- [K] It runs a prebuilt `genie` from bx, and FFmpeg's configure needs a path without spaces (the script links around it).
+Tested from nothing on 2026-12-12 with Apple's Command Line Tools only, our pinned tools, and no Homebrew. [V]
+- Command Line Tools are enough, without Xcode. Their python3 (3.9.6) works, in a venv with capstone 5.0.7's wheel.
+  The scripts fetch pefile themselves.
+- PATH is our venv, Ninja and CMake, then `/usr/bin:/bin:/usr/sbin:/sbin`. `DEVELOPER_DIR` was the Command Line Tools.
+- The steps, in order: clone at the pin; patches 00, 01, 03; `tools/fetch_deps_mac.sh`; `tools/setup_mac.sh`; patch 02 in
+  `external/FFNx`; write `external/.setup-mac-done`; `tools/build_mac.sh <install>`.
+  The marker is `cat tools/setup_mac.sh patches/*/*.patch tools/ffnx_edit_mac.py | shasum | cut -c1-16`. Without the
+  right one, `build_mac.sh` runs the setup again and undoes patch 02.
+- Time: libraries 40 s, toolkits 5 min 30, translating, FFmpeg and shaders 5 min 20, compiling 6 min 20. 18 min in all,
+  with another build running on the Mac.
+- The result links only macOS libraries. The 513 MB app holds FFNx's settings files and shaders in
+  `Contents/Resources/ffnx`, so the 6.1 GB source folder can go. It also holds `ff7_en.sha1`, the SHA-1 of the exe it was
+  made from, and `7thHeaven.var`. Its `.dSYM` (in `Contents/MacOS`) isn't needed to play.
+- [K] The scripts run a prebuilt `genie` from bx. The build path can't hold a space or a colon: with a space the
+  script makes a `~/.gjmateria` link, so we build in `~/Library/Caches/FF7LauncherPlus`.
 
 ## Running it
 Layout: `<home>/game/` (`ff7_en.exe`, `data` link, `FFNx.toml`, `shaders/`, `save/`), and beside it
@@ -36,7 +48,8 @@ Layout: `<home>/game/` (`ff7_en.exe`, `data` link, `FFNx.toml`, `shaders/`, `sav
 | Variable | Does |
 | --- | --- |
 | `FF7_GAME_DIR`, `FF7_HOME` | the game folder, and the folder above it |
-| `FF7_NO_LAUNCHER=1` | skips its launcher. This path hardcodes a window: full screen needs a patch to `src/mac/ff7_mac_main.mm` |
+| `FF7_NO_LAUNCHER=1` | skips its launcher. The game never reopens its launcher in this mode |
+| `FF7_FULLSCREEN=1` | starts in full screen. Ours, from patch 03 [V] |
 | `FF7_ASPECT` | 0 4:3, 1 stretched, 2 16:9, 3 16:10, 4 21:9 |
 | `FF7_ICLOUD_DRIVE` | its iCloud folder; always point it inside our data so it never touches the player's |
 | `FF7_QUICKBOOT`, `FF7_TEST_INPUT`, `FF7_PERF` | tests only: start a new game, press buttons, log the frame rate |
@@ -46,7 +59,7 @@ Layout: `<home>/game/` (`ff7_en.exe`, `data` link, `FFNx.toml`, `shaders/`, `sav
 The first mod wins; a mod's own load-order rules can move it.
 
 ## Known defects
-- [V] Some letters overlap ("Followme") without a font mod. Its launcher writes a fixed
+- [V] This release gives m, M, w and W a width of 8 pixels in `window.bin` where the font draws 11, so some letters overlap ("Followme") without a font mod. GJ Materia's `FontFix` (`src/mac/launcher/Core.swift`) writes a fixed
   `lang-*/kernel/window.bin` as a last mod called `fixes`; we need our own.
 - [K] The snowboard crash, fixed upstream in `b4afca96c271a32c91d19f34c356ddc7b87912ab`: `thiscall_va_of` in
   `src/ffnx_bridge/guest_abi.h` and a changed hook in FFNx's `ff7_opengl.cpp`.

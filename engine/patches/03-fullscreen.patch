@@ -1,0 +1,12 @@
+--- a/src/mac/ff7_mac_main.mm	2026-12-12 22:37:48
++++ b/src/mac/ff7_mac_main.mm	2026-12-12 22:37:48
+@@ -577,7 +577,8 @@
+ @implementation FF7AppDelegate
+ - (void)applicationDidFinishLaunching:(NSNotification *)n {
+     // The launcher first (settings, mods); FF7_QUICKBOOT or FF7_NO_LAUNCHER (tests) go straight in.
+-    if (getenv("FF7_QUICKBOOT") || getenv("FF7_NO_LAUNCHER")) [self startGameAspect:(getenv("FF7_ASPECT") ? atoi(getenv("FF7_ASPECT")) : 0) fullscreen:NO];
++    if (getenv("FF7_QUICKBOOT") || getenv("FF7_NO_LAUNCHER")) [self startGameAspect:(getenv("FF7_ASPECT") ? atoi(getenv("FF7_ASPECT")) : 0)
++                                                                          fullscreen:(getenv("FF7_FULLSCREEN") && atoi(getenv("FF7_FULLSCREEN")) != 0)];   // FF7 Launcher Plus
+     else ff7_launcher_show();
+     [NSApp activateIgnoringOtherApps:YES];
+ }
