@@ -62,6 +62,7 @@ let package = Package(
                 .product(name: "ArchiveKit", package: "ArchiveKit"),
                 .product(name: "ProcessKit", package: "ProcessKit"),
                 .product(name: "DownloadKit", package: "DownloadKit"),
+                .product(name: "SteamKit", package: "SteamKit"),
             ]
         ),
     ]

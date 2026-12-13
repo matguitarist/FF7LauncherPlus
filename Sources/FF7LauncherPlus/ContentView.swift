@@ -21,11 +21,7 @@ struct ContentView: View {
         } detail: {
             switch model.sidebar ?? .play {
             case .play:
-                EmptyPage(
-                    page: .play,
-                    symbol: SidebarItem.play.symbol,
-                    title: "Choose Your Copy of FF7",
-                    message: "Play starts the game from the copy of FF7 you own. Choose it once, and FF7 Launcher Plus builds the game on this Mac.")
+                PlayPage()
             case .mods:
                 EmptyPage(
                     page: .mods,
@@ -51,6 +47,8 @@ struct ContentView: View {
         .task {
             model.load()
             SeedData.addIfRequested(model: model)
+            if TestRun.isSeeded() { FixtureHome.build() }
+            await model.startGame()
             SelfTest.runIfRequested(model: model)
             Snapshot.runIfRequested(model: model, openSettings: openSettings)
         }

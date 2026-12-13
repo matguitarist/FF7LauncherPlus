@@ -35,7 +35,7 @@ UX:
 - States: looking; found; none found; "This is a different version of FF7. You need the 2026 Steam release."
 - Words: "Choose Folder…" / « Choisir un dossier… », "Use This Copy" / « Utiliser cette copie »
 - Access: Return uses the selected copy; drop a folder anywhere on the page
-Status: todo
+Status: done
 
 ### S-003 Get the build tools
 As the player, the app gets everything the build needs, so I never install Homebrew or Python packages.

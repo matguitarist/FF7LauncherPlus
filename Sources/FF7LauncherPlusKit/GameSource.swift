@@ -19,14 +19,17 @@ public struct GameSource: Codable, Sendable, Hashable, Identifiable {
     /// SHA-1 of the game's exe, once checked.
     public var exeSHA1: String?
     public var checked: Date?
+    /// The game languages in the copy.
+    public var languages: [Profile.GameLanguage]
 
     public init(id: UUID = UUID(), folderPath: String, bookmarkData: Data? = nil, found: Found,
-                exeSHA1: String? = nil, checked: Date? = nil) {
+                exeSHA1: String? = nil, checked: Date? = nil, languages: [Profile.GameLanguage] = []) {
         self.id = id
         self.folderPath = folderPath
         self.bookmarkData = bookmarkData
         self.found = found
         self.exeSHA1 = exeSHA1
         self.checked = checked
+        self.languages = languages
     }
 }

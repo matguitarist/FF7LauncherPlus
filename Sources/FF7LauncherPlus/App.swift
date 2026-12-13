@@ -74,6 +74,18 @@ final class AppModel {
         didSet { AppUpdater.shared.automaticallyChecks = checksForUpdates }
     }
 
+    /// The copy of FF7 the player chose, and how the Play page looks for it (GameModel.swift).
+    var gameSource: GameSource?
+    var savedCopyState = SavedCopyState.usable
+    var copies: [FoundCopy] = []
+    var selectedCopy: String?
+    var isLooking = false
+    var showsLooking = false
+    var isChecking = false
+    var isChanging = false
+    var chosenProblem: ChosenProblem?
+    var showChooser = false
+
     let log = Store.log
     let logViewer: LogViewerModel
 

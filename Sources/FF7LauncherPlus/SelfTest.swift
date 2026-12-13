@@ -5,6 +5,21 @@ import Foundation
 import LogKit
 
 extension SelfTest {
+    /// Every file and folder under the folder, with its size and modification date.
+    static func listing(of folder: URL) -> [String] {
+        let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
+        let items = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: keys)?.allObjects as? [URL] ?? []
+        return ([folder] + items).map { url in
+            let values = try? url.resourceValues(forKeys: Set(keys))
+            return "\(url.path) \(values?.contentModificationDate?.timeIntervalSince1970 ?? 0) \(values?.fileSize ?? -1)"
+        }.sorted()
+    }
+
+    static func problem(_ folder: URL) -> GameProblem? {
+        if case .failure(let problem) = GameCheck.check(folder) { return problem }
+        return nil
+    }
+
     static func runIfRequested(model: AppModel) {
         run {
             // The store and the /tmp guard
@@ -44,6 +59,43 @@ extension SelfTest {
             try? await Task.sleep(for: .milliseconds(200))
             check("the log receives a written line",
                   model.log.entries.contains { $0.source == "SelfTest" && $0.message == marker })
+
+            // S-002: finding and choosing a copy of FF7, on a fake home in /tmp
+            check("the finder looks in a fake home inside the test data",
+                  Store.fixtureHome.path.hasPrefix("/tmp/") && Store.finder.macSteam.path.hasPrefix(Store.fixtureHome.path))
+            check("the fixture is built", FixtureHome.build())
+            model.forgetCopy()
+            await model.findCopies()
+            check("finds the Steam copy and the bottle copy",
+                  model.copies.map(\.candidate.found) == [.steam, .crossover(bottle: "Steam")], "\(model.copies.map(\.candidate.found))")
+            check("both found copies are usable", model.copies.allSatisfy { $0.copy != nil })
+
+            let valid = FixtureHome.chosen.appending(path: "valid", directoryHint: .isDirectory)
+            let before = Self.listing(of: FixtureHome.chosen)
+            await model.choose(valid)
+            check("choosing a folder keeps it as the copy",
+                  model.gameSource?.found == .chosen && model.gameSource?.folderPath.hasSuffix("FINAL FANTASY VII Steam Edition") == true,
+                  model.gameSource?.folderPath ?? "none")
+            let saved = try? Store.gameSourceFile.load()
+            check("the choice is saved in the data folder as JSON",
+                  saved == model.gameSource && Store.gameSourceFile.url.path.hasPrefix(Store.folder.path) && saved?.exeSHA1?.count == 40)
+            check("nothing in the chosen folder was written (files and dates)", Self.listing(of: FixtureHome.chosen) == before)
+
+            await model.choose(FixtureHome.chosen.appending(path: "old", directoryHint: .isDirectory))
+            check("an older release is named as the wrong version", model.chosenProblem?.problem == .wrongVersion)
+            check("a folder that fails leaves the saved copy alone", model.gameSource == saved)
+            check("a folder with missing data names it", {
+                if case .missingData(let names)? = Self.problem(FixtureHome.chosen.appending(path: "gap")) { return names == ["movies", "lang-en/kernel"] }
+                return false
+            }())
+            check("nothing was written by those checks either", Self.listing(of: FixtureHome.chosen) == before)
+
+            let gone = GameSource(folderPath: "/tmp/FF7LauncherPlus-gone-\(UUID().uuidString)", found: .chosen)
+            try? Store.gameSourceFile.save(gone)
+            await model.startGame()
+            check("a saved copy that is gone shows as missing", model.savedCopyState == .missing && model.gameSource == gone)
+            model.forgetCopy()
+            check("forgetting removes the saved file", !Store.gameSourceFile.exists)
 
             // The sidebar
             check("the sidebar lists Play, Mods, Browse, Profiles and Log",

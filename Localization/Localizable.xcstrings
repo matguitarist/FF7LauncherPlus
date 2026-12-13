@@ -121,12 +121,32 @@
         }
       }
     },
-    "Check Now": {
+    "Cancel": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifier maintenant"
+            "value": "Annuler"
+          }
+        }
+      }
+    },
+    "Change…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer…"
+          }
+        }
+      }
+    },
+    "Check for updates automatically": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher les mises à jour automatiquement"
           }
         }
       }
@@ -141,12 +161,52 @@
         }
       }
     },
-    "Check for updates automatically": {
+    "Check Now": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher les mises à jour automatiquement"
+            "value": "Vérifier maintenant"
+          }
+        }
+      }
+    },
+    "Check that the drive is connected and that you can open the folder in Finder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez que le disque est connecté et que vous pouvez ouvrir le dossier dans le Finder."
+          }
+        }
+      }
+    },
+    "Checking…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification…"
+          }
+        }
+      }
+    },
+    "Choose Folder…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un dossier…"
+          }
+        }
+      }
+    },
+    "Choose the folder named “FINAL FANTASY VII Steam Edition”, or drop it on this page.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez le dossier nommé « FINAL FANTASY VII Steam Edition », ou déposez-le sur cette page."
           }
         }
       }
@@ -171,12 +231,32 @@
         }
       }
     },
+    "Copies Found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copies trouvées"
+          }
+        }
+      }
+    },
     "FF7 Launcher Plus": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "FF7 Launcher Plus"
+          }
+        }
+      }
+    },
+    "FF7 Launcher Plus can’t read this folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FF7 Launcher Plus ne peut pas lire ce dossier."
           }
         }
       }
@@ -191,12 +271,42 @@
         }
       }
     },
+    "Found in Steam on this Mac": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouvée dans Steam sur ce Mac"
+          }
+        }
+      }
+    },
+    "Found in the CrossOver bottle “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouvée dans la bouteille CrossOver « %@ »"
+          }
+        }
+      }
+    },
     "General": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Général"
+          }
+        }
+      }
+    },
+    "In Steam, install FINAL FANTASY VII (2026), then look again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans Steam, installez FINAL FANTASY VII (2026), puis relancez la recherche."
           }
         }
       }
@@ -211,6 +321,16 @@
         }
       }
     },
+    "Install FF7 from Steam (the 2026 release), or choose the folder that holds it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installez FF7 depuis Steam (l’édition 2026), ou choisissez le dossier qui la contient."
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "fr": {
@@ -221,12 +341,32 @@
         }
       }
     },
+    "Languages": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langues"
+          }
+        }
+      }
+    },
     "Log": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Journal"
+          }
+        }
+      }
+    },
+    "Looking for FF7…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche de FF7…"
           }
         }
       }
@@ -247,6 +387,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérifie une fois par jour s’il existe une nouvelle version sur GitHub. Dernière vérification %@."
+          }
+        }
+      }
+    },
+    "Missing: %@. In Steam, verify the game’s files, then choose the folder again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manquant : %@. Dans Steam, vérifiez l’intégrité des fichiers du jeu, puis choisissez à nouveau le dossier."
           }
         }
       }
@@ -281,6 +431,16 @@
         }
       }
     },
+    "No Copy of FF7 Found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune copie de FF7 trouvée"
+          }
+        }
+      }
+    },
     "No Mods Yet": {
       "localizations": {
         "fr": {
@@ -307,6 +467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jouer"
+          }
+        }
+      }
+    },
+    "Play builds the game on this Mac from the copy of FF7 you own. Your files are only read, never changed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouer compile le jeu sur ce Mac à partir de la copie de FF7 que vous possédez. Vos fichiers sont seulement lus, jamais modifiés."
           }
         }
       }
@@ -361,12 +531,32 @@
         }
       }
     },
+    "SHA-1 %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SHA-1 %@"
+          }
+        }
+      }
+    },
     "Show Log": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Afficher le journal"
+          }
+        }
+      }
+    },
+    "Some of the game’s data is missing.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il manque des données du jeu."
           }
         }
       }
@@ -401,6 +591,26 @@
         }
       }
     },
+    "This folder doesn’t look like FF7.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce dossier ne ressemble pas à FF7."
+          }
+        }
+      }
+    },
+    "This is a different version of FF7. You need the 2026 Steam release.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceci est une autre version de FF7. Il vous faut l’édition Steam de 2026."
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "fr": {
@@ -417,6 +627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les mises à jour sont désactivées dans cette compilation."
+          }
+        }
+      }
+    },
+    "Use This Copy": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser cette copie"
           }
         }
       }
@@ -457,6 +677,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nouveautés dans %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "You can also drop the folder anywhere on this page.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez aussi déposer le dossier n’importe où sur cette page."
+          }
+        }
+      }
+    },
+    "You chose this folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez choisi ce dossier"
+          }
+        }
+      }
+    },
+    "Your Copy of FF7": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre copie de FF7"
+          }
+        }
+      }
+    },
+    "Your copy of FF7 has moved or been deleted. Choose it again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre copie de FF7 a été déplacée ou supprimée. Choisissez-la à nouveau."
+          }
+        }
+      }
+    },
+    "Your copy of FF7 is ready": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre copie de FF7 est prête"
           }
         }
       }
