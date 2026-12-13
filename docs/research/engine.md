@@ -28,6 +28,9 @@ Every dependency is pinned by its scripts except `nfsu2-recompiled` (follows `ma
 Tested from nothing on 2026-12-12 with Apple's Command Line Tools only, our pinned tools, and no Homebrew. [V]
 - Command Line Tools are enough, without Xcode. Their python3 (3.9.6) works, in a venv with capstone 5.0.7's wheel.
   The scripts fetch pefile themselves.
+- The app's `BuildTools` does this itself (2026-12-12, [V] with `APP_SELFTEST_TOOLS=1`): CMake and Ninja unpacked from their pinned
+  archives, capstone installed with `pip --no-index --no-deps` from the checked wheel, all run under a from-scratch environment
+  (HOME, TMPDIR, LANG, PATH, DEVELOPER_DIR, CMAKE_IGNORE_PREFIX_PATH). Command Line Tools alone are enough.
 - PATH is our venv, Ninja and CMake, then `/usr/bin:/bin:/usr/sbin:/sbin`. `DEVELOPER_DIR` was the Command Line Tools.
 - The steps, in order: clone at the pin; patches 00, 01, 03; `tools/fetch_deps_mac.sh`; `tools/setup_mac.sh`; patch 02 in
   `external/FFNx`; write `external/.setup-mac-done`; `tools/build_mac.sh <install>`.

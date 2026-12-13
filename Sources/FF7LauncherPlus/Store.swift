@@ -38,5 +38,13 @@ nonisolated enum Store {
     /// The fake home a test run searches (SeedData and the self-test fill it).
     static var fixtureHome: URL { folder.appending(path: "fixture-home", directoryHint: .isDirectory) }
 
+    /// Where tools and the build go: `~/Library/Caches/FF7LauncherPlus`, a folder in the private temporary folder when that
+    /// path has a space or a colon, and `Caches` in the test data in a test run.
+    static var buildRoot: URL {
+        if isOverridden { return folder.appending(path: "Caches", directoryHint: .isDirectory) }
+        return BuildTools.root(caches: URL.cachesDirectory.appending(path: "FF7LauncherPlus", directoryHint: .isDirectory),
+                               temporary: FileManager.default.temporaryDirectory)
+    }
+
     @MainActor static let log = LogStore(fileURL: logURL)
 }

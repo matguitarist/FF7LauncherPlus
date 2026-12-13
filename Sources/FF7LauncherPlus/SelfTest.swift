@@ -3,6 +3,7 @@ import AppTestKit
 import FF7LauncherPlusKit
 import Foundation
 import LogKit
+import ProcessKit
 
 extension SelfTest {
     /// Every file and folder under the folder, with its size and modification date.
@@ -18,6 +19,34 @@ extension SelfTest {
     static func problem(_ folder: URL) -> GameProblem? {
         if case .failure(let problem) = GameCheck.check(folder) { return problem }
         return nil
+    }
+
+    /// Gets the tools with the real recipe and runs each one under the build's own environment.
+    static func liveTools() async {
+        guard let clt = try? CommandLineTools.find() else { check("Command Line Tools are installed", false); return }
+        check("the build folder is in the test data", Store.buildRoot.path.hasPrefix("/tmp/") || Store.buildRoot.path.hasPrefix("/private/tmp/"), Store.buildRoot.path)
+        let folder = BuildTools.tools(in: Store.buildRoot)
+        do {
+            let started = Date()
+            let tools = try await BuildTools.prepare(recipe: .current, clt: clt, folder: folder)
+            check("the tools are ready, each checked by SHA-256", true, String(format: "%.0f s", Date().timeIntervalSince(started)))
+            func run(_ tool: URL, _ arguments: [String]) async -> String {
+                let output = try? await Shell.run(tool.path, arguments, options: tools.options(directory: folder, cancel: nil, timeout: .seconds(60)))
+                return output?.succeeded == true ? (output?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines) : "failed"
+            }
+            let cmake = await run(tools.cmake, ["--version"])
+            check("CMake 4.5.1 runs", cmake.hasPrefix("cmake version 4.5.1"), cmake.components(separatedBy: "\n").first ?? "")
+            let ninja = await run(tools.ninja, ["--version"])
+            check("Ninja 1.13.2 runs", ninja == "1.13.2", ninja)
+            let capstone = await run(tools.venvBin.appending(path: "python3"), ["-c", "import capstone; print(capstone.__version__)"])
+            check("capstone 5.0.7 imports in our venv", capstone == "5.0.7", capstone)
+            let clang = await run(URL(fileURLWithPath: "/usr/bin/xcrun"), ["--find", "clang"])
+            check("clang is found with only our PATH and DEVELOPER_DIR", clang.hasPrefix(clt.developerDir.path), clang)
+            let again = try await BuildTools.prepare(recipe: .current, clt: clt, folder: folder)
+            check("a second run reuses what is there", again == tools)
+        } catch {
+            check("the build tools are ready", false, "\(error)")
+        }
     }
 
     static func runIfRequested(model: AppModel) {
@@ -100,6 +129,13 @@ extension SelfTest {
             // The sidebar
             check("the sidebar lists Play, Mods, Browse, Profiles and Log",
                   SidebarItem.allCases.map(\.rawValue) == ["play", "mods", "browse", "profiles", "log"])
+
+            // S-003: the build tools, for real, when APP_SELFTEST_TOOLS=1 (downloads about 60 MB into the test data)
+            if ProcessInfo.processInfo.environment["APP_SELFTEST_TOOLS"] == "1" {
+                await liveTools()
+            } else {
+                skip("the build tools download and run (set APP_SELFTEST_TOOLS=1)")
+            }
         }
     }
 }

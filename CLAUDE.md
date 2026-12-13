@@ -12,7 +12,9 @@ Shared rules for how every project is laid out and named:
 ## Layout
 
 - `Sources/FF7LauncherPlus/` the app. `App.swift` has the window, menus and `AppModel`; `Store.swift` has the data folder and the log.
-- `Sources/FF7LauncherPlusKit/` the logic with no SwiftUI: `Profile` and `GameSource`. Tests in `Tests/FF7LauncherPlusKitTests/`.
+- `Sources/FF7LauncherPlusKit/` the logic with no SwiftUI: `Profile`, `GameSource`, `GameCheck`, `GameFinder`, and the build:
+  `BuildRecipe.swift` (pins, patches, fingerprint; bump `version` with any change), `BuildTools.swift` (Command Line Tools,
+  CMake, Ninja, capstone venv, the child's PATH and environment). Tests in `Tests/FF7LauncherPlusKitTests/`.
 - `engine/` our patches to the pinned engine (`engine/README.md`).
 - `docs/` the brief (`BRIEF.md`), stories (`STORIES.md`), words (`GLOSSARY.md`) and research (`research/engine.md`).
 - Shared kits: `AppShellKit`, `LauncherKit`, `LogKit`, `ProcessKit`, `ArchiveKit`, `DownloadKit`, `FileKit`,

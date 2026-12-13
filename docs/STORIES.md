@@ -42,7 +42,7 @@ As the player, the app gets everything the build needs, so I never install Homeb
 Screens: build
 Depends: S-001
 Acceptance:
-- [unit] CMake, Ninja, capstone and pefile are pinned and checked by SHA-256; a wrong file is refused.
+- [unit] CMake, Ninja and capstone are pinned and checked by SHA-256; a wrong file is refused. (pefile has no tool of its own: the engine's scripts fetch a pinned one.)
 - [unit] Missing Command Line Tools gives an error that says how to install them.
 - [unit] The build's PATH has our tools and the system, never Homebrew.
 - [live] The tools download and run on this Mac; record in the research whether Command Line Tools alone are enough.
@@ -52,7 +52,7 @@ UX:
 - States: Command Line Tools missing → "Install Apple's Command Line Tools" with Install
 - Words: "Getting the build tools" / « Récupération des outils de compilation »
 - Access: the step is read out by VoiceOver when it changes
-Status: todo
+Status: done
 
 ### S-004 Build the game on my Mac
 As the player, I click Build Game, follow its progress, and get a game ready to play.
