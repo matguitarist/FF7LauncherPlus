@@ -50,9 +50,12 @@ private extension BuildFailure {
     var headline: String {
         switch kind {
         case .patch(let name): String(localized: "A patch doesn’t fit this version of the engine (\(name)).")
-        case .fetch: String(localized: "The engine couldn’t be downloaded. Check your internet connection, then try again.")
+        case .fetch: String(localized: "The engine couldn’t be downloaded. Check your internet connection, and that a firewall such as LuLu or Little Snitch isn’t blocking FF7 Launcher Plus, then try again.")
+        case .toolsDownload: String(localized: "The build tools couldn’t be downloaded. Check your internet connection, and that a firewall such as LuLu or Little Snitch isn’t blocking FF7 Launcher Plus, then try again.")
+        case .damaged: String(localized: "A file the build needs is damaged, so it wasn’t used. Try again.")
+        case .python: String(localized: "Python couldn’t be set up for the build. The log has the details.")
         case .step(let step): String(localized: "A step failed: \(step.title).")
-        case .tools: String(localized: "The build tools couldn’t be downloaded or checked. Check your internet connection, then try again.")
+        case .tools: String(localized: "The build tools couldn’t be set up. The log has the details.")
         case .rejected: String(localized: "The game that was built didn’t pass its checks, so it wasn’t kept.")
         case .copy: String(localized: "Your copy of FF7 can’t be used any more. Choose it again.")
         case .install: String(localized: "The game couldn’t be saved on this Mac.")

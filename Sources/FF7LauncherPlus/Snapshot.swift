@@ -79,6 +79,7 @@ enum Snapshot {
             await run.shoot("build-building-sidebar", in: "states", show: { await show(.building, page: .mods) }, hide: { await reset() })
             await run.shoot("build-canceled", in: "states", show: { await show(.canceled) }, hide: { await reset() })
             await run.shoot("build-failed", in: "states", show: { await show(.failed(BuildFailure(kind: .step(.compiling), detail: ""))) }, hide: { await reset() })
+            await run.shoot("build-failed-download", in: "states", show: { await show(.failed(BuildFailure(kind: .toolsDownload, detail: ""))) }, hide: { await reset() })
             await run.shoot("build-failed-keeps-game", in: "states", show: { await show(.failed(BuildFailure(kind: .patch("03-fullscreen"), detail: "")), engine: built) }, hide: { await reset() })
             await run.shoot("build-tools-missing", in: "states", show: { await show(.toolsMissing) }, hide: { await reset() })
             await run.shoot("build-no-space", in: "states", show: { await show(.notEnoughSpace(needed: 15_000_000_000, available: 6_400_000_000)) }, hide: { await reset() })

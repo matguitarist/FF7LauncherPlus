@@ -40,6 +40,7 @@ extension AppModel {
             savedCopyState = await Task.detached { Self.state(of: source) }.value
             if savedCopyState != .usable { log.post(.warning, "The saved copy of FF7 is not usable: \(String(describing: savedCopyState))", source: "Game") }
         }
+        loadEngine()
         await findCopies()
     }
 
@@ -110,6 +111,7 @@ extension AppModel {
         savedCopyState = .usable
         chosenProblem = nil
         isChanging = false
+        loadEngine()
         log.post(.info, "Using the copy of FF7 in \(copy.folder.path)", source: "Game")
     }
 

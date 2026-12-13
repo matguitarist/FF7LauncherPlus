@@ -20,6 +20,11 @@ nonisolated struct BuildFailure: Equatable, Sendable {
     enum Kind: Equatable, Sendable {
         case patch(String)
         case fetch
+        /// The tools couldn’t be downloaded.
+        case toolsDownload
+        /// A file doesn’t match the recipe.
+        case damaged
+        case python
         case step(BuildStep)
         case tools
         case rejected
@@ -37,8 +42,12 @@ nonisolated struct BuildFailure: Equatable, Sendable {
         detail = failure.summary
         switch failure {
         case .patch(let name): kind = .patch(name)
-        case .fetch, .wrongCommit: kind = .fetch
+        case .fetch: kind = .fetch
+        case .wrongCommit: kind = .damaged
         case .command(let step, _): kind = .step(step)
+        case .tools(.download): kind = .toolsDownload
+        case .tools(.damaged): kind = .damaged
+        case .tools(.python): kind = .python
         case .tools: kind = .tools
         case .rejected: kind = .rejected
         case .copy, .copyChanged: kind = .copy
@@ -75,7 +84,7 @@ extension BuildStep {
 extension AppModel {
     /// At launch: the game built for this recipe, when it is there.
     func loadEngine() {
-        engine = EngineInfo.load(in: Store.folder, version: BuildRecipe.current.version)
+        engine = EngineInfo.load(in: Store.folder, version: BuildRecipe.current.version, exeSHA1: gameSource?.exeSHA1)
     }
 
     var isBuilding: Bool { build == .building }

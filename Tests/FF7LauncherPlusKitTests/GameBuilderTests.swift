@@ -434,6 +434,30 @@ struct GameBuilderTests {
         #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "last.txt").path))
     }
 
+    @Test("An older recipe's game is found when it was built from the chosen copy; staging folders are ignored")
+    func olderEngine() throws {
+        let data = try temporary()
+        func put(_ version: String, sha: String, built: Double) throws {
+            let info = EngineInfo(recipeVersion: version, exeSHA1: sha, built: Date(timeIntervalSince1970: built))
+            try GameBuilder.install(app: try app(in: try temporary()), engine: info, in: data)
+        }
+        try put("9998.1", sha: "aaa", built: 1_700_000_000)
+        try put("9998.2", sha: "aaa", built: 1_750_000_000)
+        try put("9998.3", sha: "bbb", built: 1_790_000_000)
+        // A half-written folder that looks complete.
+        let staging = data.appending(path: "Engine/.staging-1")
+        try FileManager.default.copyItem(at: EngineInfo.folder(in: data, version: "9998.3"), to: staging)
+        try Data(#"{"recipeVersion":"9998.3","exeSHA1":"aaa","built":"2030-01-01T00:00:00Z"}"#.utf8).write(to: staging.appending(path: "engine.json"))
+        #expect(EngineInfo.load(in: data, version: "9999.1", exeSHA1: "aaa")?.recipeVersion == "9998.2")
+        #expect(EngineInfo.load(in: data, version: "9999.1", exeSHA1: "bbb")?.recipeVersion == "9998.3")
+        #expect(EngineInfo.load(in: data, version: "9999.1", exeSHA1: "ccc") == nil)
+        #expect(EngineInfo.load(in: data, version: "9999.1", exeSHA1: nil) == nil)
+        // The current recipe wins when it is there.
+        try put("9999.1", sha: "ccc", built: 1_600_000_000)
+        #expect(EngineInfo.load(in: data, version: "9999.1", exeSHA1: "aaa")?.recipeVersion == "9999.1")
+        #expect(EngineInfo.load(in: data, version: "9999.9", exeSHA1: "ccc")?.recipeVersion == "9999.1")
+    }
+
     // MARK: Deleting
 
     @Test("Deleting the build tree removes the link into the player's install and never follows it")

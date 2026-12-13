@@ -89,14 +89,29 @@ public struct EngineInfo: Codable, Equatable, Sendable {
         folder(in: data, version: version).appending(path: appName, directoryHint: .isDirectory)
     }
 
-    /// The built game for this recipe version, when it is there.
+    /// The built game for exactly this recipe version, when it is there.
     public static func load(in data: URL, version: String) -> EngineInfo? {
         let folder = folder(in: data, version: version)
         guard FileManager.default.fileExists(atPath: app(in: data, version: version).path),
               let bytes = try? Data(contentsOf: folder.appending(path: "engine.json")) else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return try? decoder.decode(EngineInfo.self, from: bytes)
+        guard let info = try? decoder.decode(EngineInfo.self, from: bytes) else { return nil }
+        // The folder is the version: a file that says otherwise is not trusted.
+        return info.recipeVersion == version ? info : nil
+    }
+
+    /// The game for this recipe version, else the newest game from an older recipe that was built from the chosen copy
+    /// (`exeSHA1`), so a recipe bump doesn't hide a working game. Folders being written (`.staging-*`) are ignored.
+    public static func load(in data: URL, version: String, exeSHA1: String?) -> EngineInfo? {
+        if let current = load(in: data, version: version) { return current }
+        guard let exeSHA1 else { return nil }
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: data.appending(path: "Engine").path)) ?? []
+        return names
+            .filter { !$0.hasPrefix(".") && $0 != version }
+            .compactMap { load(in: data, version: $0) }
+            .filter { $0.exeSHA1 == exeSHA1 }
+            .max { $0.built < $1.built }
     }
 
     func write(to folder: URL) throws {
