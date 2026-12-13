@@ -22,21 +22,25 @@ struct ContentView: View {
             switch model.sidebar ?? .play {
             case .play:
                 EmptyPage(
+                    page: .play,
                     symbol: SidebarItem.play.symbol,
                     title: "Choose Your Copy of FF7",
                     message: "Play starts the game from the copy of FF7 you own. Choose it once, and FF7 Launcher Plus builds the game on this Mac.")
             case .mods:
                 EmptyPage(
+                    page: .mods,
                     symbol: SidebarItem.mods.symbol,
                     title: "No Mods Yet",
                     message: "Mods that change the game will be listed here. You turn them on, set their options, and choose their load order.")
             case .browse:
                 EmptyPage(
+                    page: .browse,
                     symbol: SidebarItem.browse.symbol,
                     title: "Browse the Catalog",
                     message: "The catalog of mods to download will be here.")
             case .profiles:
                 EmptyPage(
+                    page: .profiles,
                     symbol: SidebarItem.profiles.symbol,
                     title: "No Profiles Yet",
                     message: "A profile is a set of mods and settings with its own saves.")
@@ -85,6 +89,8 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
 /// A page with nothing on it yet: what it is for.
 struct EmptyPage: View {
+    /// The page's name, for the window and toolbar title.
+    let page: SidebarItem
     let symbol: String
     let title: LocalizedStringKey
     let message: LocalizedStringKey
@@ -92,7 +98,7 @@ struct EmptyPage: View {
     var body: some View {
         ContentUnavailableView(title, systemImage: symbol, description: Text(message))
             .gridArea("empty-page")
-            .navigationTitle(title)
+            .navigationTitle(page.title)
     }
 }
 

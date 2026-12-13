@@ -68,6 +68,8 @@ struct GeneralSettings: View {
                     Text(verbatim: language.name).tag(language)
                 }
             }
+            // The menu's value is accent text: the readable shade, not the fill.
+            .tint(Palette.accentText)
             if model.language != AppLanguage.atLaunch {
                 HStack {
                     Text("The new language applies after a restart.")
@@ -75,6 +77,7 @@ struct GeneralSettings: View {
                         .foregroundStyle(.secondary)
                     Spacer()
                     Button("Restart Now") { AppLanguage.relaunch() }
+                        .tint(Palette.accentText)
                 }
             }
         }
@@ -94,6 +97,7 @@ struct UpdateSettings: View {
             .disabled(!AppUpdater.shared.isAvailable)
             LabeledContent("Version \(Self.version)") {
                 Button("Check Now") { AppUpdater.shared.checkForUpdates() }
+                    .tint(Palette.accentText)
                     .disabled(!AppUpdater.shared.isAvailable)
             }
         }
