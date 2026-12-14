@@ -240,11 +240,23 @@ Status: done
 ## M3 Comfort (0.3.0)
 
 ### S-020 Controls
-As the player, I set the keyboard and controller buttons for a profile.
+As the player, I set the keyboard keys and the controller's rumble for a profile.
+The engine has no file for the controller's buttons: they are changed in the game, under Config > Controller, and the tab says so.
 Screens: settings-controls
 Depends: S-007
 Acceptance:
-- [unit] Reads and writes the engine's `keymap.txt`.
+- [unit] Reads and writes the engine's `keymap.txt`; the standard keys write no file, and a key belongs to one button only.
+- [unit] A profile saved before this story still opens, with the standard keys; duplicating a profile keeps its keys.
+- [self] Changing a key writes it at the next Play, for that profile only; Reset puts the standard keys back.
+- [live] The game logs that it read the changed keys.
+- [manual] The owner plays with a changed key, and feels the rumble on a controller.
+UX:
+- Flow: Settings → Controls → Change on a button's row → "Press a key…" → the key is set. Add gives a second key; Reset to Standard puts all back
+- Surface: a Settings tab, Controls, after Sound, with the same profile header
+- Sections: Move (Up, Down, Left, Right); Buttons (OK ○, Cancel ×, Menu △, Square □, L1, R1, L2, R2, L3, R3, Select, Start); Controller (Rumble: Off, Light, Strong)
+- States: standard; changed (the row has its own reset); waiting for a key; a key moved from another button ("K was OK. OK still has Return."); a button left with no key (said in orange on its row); a key that can't be used (Esc, F1, or with ⌘); while the game runs, "Takes effect the next time you play"
+- Words: "Controls" / « Commandes », "Change" / « Modifier », "Add" / « Ajouter », "Reset to Standard" / « Rétablir les touches standard », "Rumble" / « Vibrations », "Press a key…" / « Appuyez sur une touche… »
+- Access: key names follow the Mac's keyboard layout (a key is a place on the keyboard, and its letter differs on a French one); VoiceOver reads "OK, Return or K"; Esc stops waiting; waiting ends when the tab or window closes
 Status: todo
 
 ### S-021 Rebuild when there's a better recipe
@@ -311,6 +323,7 @@ Acceptance:
 Status: todo
 
 ## Later
+- Walk and run with the controller's stick (the engine's analogue controls).
 - Import saves from a PlayStation memory card; find the Steam release's own saves by itself (where the 2026 release keeps them is unknown).
 - `iros://` links from the web open in the app.
 - Boosters (speed, no encounters) and save states from the app.
