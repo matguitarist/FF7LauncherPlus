@@ -17,6 +17,12 @@ struct ContentView: View {
                 ForEach(SidebarItem.allCases) { item in
                     HStack {
                         Label(item.title, systemImage: item.symbol)
+                        if item == .browse, model.downloadCount > 0 {
+                            Spacer(minLength: Space.sm)
+                            Text(verbatim: String(model.downloadCount))
+                                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                .accessibilityLabel(String(localized: "\(model.downloadCount) downloading"))
+                        }
                         if item == .play, model.isBuilding {
                             Spacer(minLength: Space.sm)
                             TimelineView(.periodic(from: .now, by: 2)) { _ in

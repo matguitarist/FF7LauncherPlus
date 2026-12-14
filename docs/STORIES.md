@@ -206,7 +206,7 @@ UX:
 - States: Get (with size); waiting; downloading, with Pause and Cancel; paused, with Resume; adding; In Library; failed, with why and Try Again; "Open Web Page" when the link needs a browser, then "drop the file here"
 - Words: "Get" / « Obtenir », "In Library" / « Dans la bibliothèque », "Pause" / « Pause », "Resume" / « Reprendre »
 - Access: progress is announced at the start and the end, not at every percent; quitting keeps what was downloaded
-Status: todo
+Status: done
 
 ### S-015 Know what won't work before I download it
 As the player, I see which mods need Windows code before I get them.

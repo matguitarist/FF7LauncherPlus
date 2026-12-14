@@ -11,12 +11,32 @@
         }
       }
     },
+    "%@ of %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sur %@"
+          }
+        }
+      }
+    },
     "%@ on GitHub": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ sur GitHub"
+          }
+        }
+      }
+    },
+    "%lld downloading": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld en téléchargement"
           }
         }
       }
@@ -127,6 +147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un fichier nécessaire à la compilation est endommagé, il n’a donc pas été utilisé. Réessayez."
+          }
+        }
+      }
+    },
+    "A link led somewhere that isn’t a web address, so it was not followed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un lien menait ailleurs que vers une adresse web : il n’a pas été suivi."
           }
         }
       }
@@ -297,6 +327,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "« %@ » ajouté."
+          }
+        }
+      }
+    },
+    "Adding": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajout"
+          }
+        }
+      }
+    },
+    "Adding to your library…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajout à votre bibliothèque…"
           }
         }
       }
@@ -821,6 +871,26 @@
         }
       }
     },
+    "Download of “%@” failed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement de « %@ » a échoué"
+          }
+        }
+      }
+    },
+    "Downloading “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement de « %@ »"
+          }
+        }
+      }
+    },
     "Duplicate": {
       "localizations": {
         "fr": {
@@ -917,6 +987,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "FF7 s’est arrêté de façon inattendue"
+          }
+        }
+      }
+    },
+    "Failed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec"
           }
         }
       }
@@ -1051,12 +1131,32 @@
         }
       }
     },
+    "Get (%@)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenir (%@)"
+          }
+        }
+      }
+    },
     "Getting the build tools": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Récupération des outils de compilation"
+          }
+        }
+      }
+    },
+    "Google Drive won’t send this file right now because too many people downloaded it. Try again later.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Drive n’envoie pas ce fichier pour le moment, car trop de personnes l’ont téléchargé. Réessayez plus tard."
           }
         }
       }
@@ -1691,6 +1791,36 @@
         }
       }
     },
+    "Pause": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pause"
+          }
+        }
+      }
+    },
+    "Paused at %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pause à %@"
+          }
+        }
+      }
+    },
     "Play": {
       "localizations": {
         "fr": {
@@ -1991,6 +2121,16 @@
         }
       }
     },
+    "Resume": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre"
+          }
+        }
+      }
+    },
     "SHA-1 %@": {
       "localizations": {
         "fr": {
@@ -2107,6 +2247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher dans le Finder"
+          }
+        }
+      }
+    },
+    "Show in Mods": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans Mods"
           }
         }
       }
@@ -2401,12 +2551,52 @@
         }
       }
     },
+    "The connection was lost or isn’t available.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion a été perdue ou n’est pas disponible."
+          }
+        }
+      }
+    },
+    "The download didn’t finish.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement ne s’est pas terminé."
+          }
+        }
+      }
+    },
+    "The download failed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement a échoué"
+          }
+        }
+      }
+    },
     "The engine couldn’t be downloaded. Check your internet connection, and that a firewall such as LuLu or Little Snitch isn’t blocking FF7 Launcher Plus, then try again.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Le moteur n’a pas pu être téléchargé. Vérifiez votre connexion à Internet et qu’un pare-feu comme LuLu ou Little Snitch ne bloque pas FF7 Launcher Plus, puis réessayez."
+          }
+        }
+      }
+    },
+    "The file isn’t a mod FF7 Launcher Plus can add.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier n’est pas un mod que FF7 Launcher Plus peut ajouter."
           }
         }
       }
@@ -2591,6 +2781,26 @@
         }
       }
     },
+    "The server answered with an error (%lld).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a répondu par une erreur (%lld)."
+          }
+        }
+      }
+    },
+    "The server sent a web page instead of the file.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur a envoyé une page web au lieu du fichier."
+          }
+        }
+      }
+    },
     "There is always one profile. Make another before deleting “%@”.": {
       "localizations": {
         "fr": {
@@ -2617,6 +2827,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il n’y a pas assez de place sur ce Mac pour l’ajouter : il faut %@ et %@ sont libres."
+          }
+        }
+      }
+    },
+    "There isn’t enough room on this Mac: it needs %@ and %@ is free.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a pas assez de place sur ce Mac : il faut %@ et %@ sont libres."
           }
         }
       }
@@ -2681,12 +2901,32 @@
         }
       }
     },
+    "This mod has no link FF7 Launcher Plus can download.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce mod n’a aucun lien que FF7 Launcher Plus peut télécharger."
+          }
+        }
+      }
+    },
     "This mod has no mod.xml, so its name comes from the file and it has no options. All its files apply.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ce mod n’a pas de mod.xml : son nom vient du fichier et il n’a pas d’options. Tous ses fichiers s’appliquent."
+          }
+        }
+      }
+    },
+    "This mod has to be downloaded in your browser. When the file is done, drop it on this window.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce mod doit être téléchargé dans votre navigateur. Une fois le fichier prêt, déposez-le sur cette fenêtre."
           }
         }
       }
@@ -2781,6 +3021,16 @@
         }
       }
     },
+    "Updates after you quit the game": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour après avoir quitté le jeu"
+          }
+        }
+      }
+    },
     "Updates are off in this build.": {
       "localizations": {
         "fr": {
@@ -2827,6 +3077,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volume"
+          }
+        }
+      }
+    },
+    "Waiting": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente"
+          }
+        }
+      }
+    },
+    "Waiting for another download…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente d’un autre téléchargement…"
           }
         }
       }
@@ -3047,6 +3317,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "« %@ » n’a pas pu être retiré."
+          }
+        }
+      }
+    },
+    "“%@” is in your library": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » est dans votre bibliothèque"
           }
         }
       }

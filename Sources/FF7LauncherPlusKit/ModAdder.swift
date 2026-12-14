@@ -91,7 +91,17 @@ public enum ModAdder {
     // MARK: Add
 
     /// Adds `source` to the library in `data`. `progress` is told each stage (on any thread). A cancel leaves nothing behind.
-    public static func add(_ source: URL, to data: URL, cancel: Shell.CancelFlag = Shell.CancelFlag(),
+    /// What the catalog says about a downloaded mod: its ID and version are kept in info.json, and an add finds the mod already in the library by that ID.
+    public struct CatalogRef: Sendable, Equatable {
+        public var id: String
+        public var version: String
+        public init(id: String, version: String) {
+            self.id = id.lowercased()
+            self.version = version
+        }
+    }
+
+    public static func add(_ source: URL, to data: URL, catalog: CatalogRef? = nil, cancel: Shell.CancelFlag = Shell.CancelFlag(),
                            progress: @escaping @Sendable (Stage) -> Void = { _ in }) async throws(ModAddFailure) -> Outcome {
         let fm = FileManager.default
         var isFolder: ObjCBool = false
@@ -169,7 +179,7 @@ public enum ModAdder {
             if cancel.isCancelled { throw .canceled }
             do {
                 outcome.added.append(try install(item.candidate, staged: item.staged, sourceName: source.lastPathComponent, in: data, staging: staging,
-                                                 existing: existing, progress: progress))
+                                                 existing: existing, catalog: catalog, progress: progress))
             } catch let failure as ModAddFailure {
                 if case .canceled = failure { throw failure }
                 outcome.skipped.append((item.candidate.name, failure))
@@ -183,7 +193,7 @@ public enum ModAdder {
 
     // MARK: One mod
 
-    private static func install(_ candidate: Candidate, staged: URL, sourceName: String, in data: URL, staging: URL, existing: [ModRecord],
+    private static func install(_ candidate: Candidate, staged: URL, sourceName: String, in data: URL, staging: URL, existing: [ModRecord], catalog: CatalogRef?,
                                 progress: @Sendable (Stage) -> Void) throws -> Added {
         let fm = FileManager.default
         let isIro = candidate.kind == .iro
@@ -199,13 +209,21 @@ public enum ModAdder {
         let info = reader.modInfo()
         let guid = info?.guid
         let name = info?.name.trimmingCharacters(in: .whitespacesAndNewlines).nonEmptyValue ?? candidate.name
-        // Adding a mod again updates it: by its GUID, or, for a mod without one, by the name of the file it came from.
+        // Adding a mod again updates it. From the catalog: by the catalog ID kept at the earlier download (the mod.xml's ID can differ from it),
+        // else by the mod's GUID. Without a GUID, only by the name of the file it came from, never by its name or anything else.
         let old: ModRecord?
-        if let guid { old = existing.first { $0.id == guid } } else { old = existing.first { !$0.guidBased && $0.originalName == sourceName + "/" + candidate.name } }
+        if let catalog, let found = existing.first(where: { $0.catalogID?.lowercased() == catalog.id }) {
+            old = found
+        } else if let guid {
+            old = existing.first { $0.id == guid }
+        } else {
+            old = existing.first { !$0.guidBased && $0.originalName == sourceName + "/" + candidate.name }
+        }
         let id = old?.id ?? guid ?? UUID().uuidString.lowercased()
-        let record = ModRecord(id: id, name: name, author: info?.author ?? "", version: info?.version ?? "", catalogID: info?.id.nonEmptyValue ?? old?.catalogID,
+        var record = ModRecord(id: id, name: name, author: info?.author ?? "", version: info?.version ?? "", catalogID: catalog?.id ?? info?.id.nonEmptyValue ?? old?.catalogID,
                                added: old?.added ?? Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded(.down)), originalName: sourceName + "/" + candidate.name,
-                               content: isIro ? ModRecord.iroName : ModRecord.folderName, hasModXML: info != nil, guidBased: guid != nil)
+                               content: isIro ? ModRecord.iroName : ModRecord.folderName, hasModXML: info != nil, guidBased: guid != nil && id == guid)
+        record.catalogVersion = catalog?.version
         let made = staging.appending(path: "mod-\(id)", directoryHint: .isDirectory)
         try fm.createDirectory(at: made, withIntermediateDirectories: true)
         try fm.moveItem(at: staged, to: made.appending(path: record.content))

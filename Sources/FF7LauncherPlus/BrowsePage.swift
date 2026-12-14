@@ -151,10 +151,7 @@ struct BrowseRow: View {
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: Space.sm)
-            if model.libraryMod(for: mod) != nil {
-                Label("In Library", systemImage: "checkmark.circle.fill")
-                    .font(.caption).foregroundStyle(.secondary).labelStyle(.titleAndIcon)
-            }
+            RowState(mod: mod)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
@@ -182,7 +179,8 @@ struct BrowseInspector: View {
                             Text(mod.releaseNotes).font(.callout).foregroundStyle(.secondary).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    if let url = URL(string: mod.page), ModNetwork.isWeb(url) {
+                    DownloadControls(mod: mod)
+                    if ModLink.plan(mod.links).browser == nil, let url = URL(string: mod.page), ModNetwork.isWeb(url) {
                         Button("Open Web Page") { model.openWebPage(mod.page) }
                             .buttonStyle(.bordered).controlSize(.small).tint(Palette.accentText)
                     }
@@ -204,6 +202,119 @@ struct BrowseCommands: Commands {
             Button("Refresh") { model.sidebar = .browse; model.refreshCatalog() }
                 .keyboardShortcut("r", modifiers: .command)
                 .disabled(model.sidebar != .browse || model.catalogTask != nil)
+        }
+    }
+}
+
+/// What a row says about its mod besides its name: where its download is, or that it is in the library.
+struct RowState: View {
+    @Environment(AppModel.self) private var model
+    let mod: CatalogMod
+
+    var body: some View {
+        if let job = model.download(for: mod) {
+            switch job.phase {
+            case .downloading:
+                HStack(spacing: Space.xs) {
+                    ProgressView(value: job.fraction).progressViewStyle(.linear).frame(width: 56)
+                    if let fraction = job.fraction { Text(fraction, format: .percent.precision(.fractionLength(0))).font(.caption).foregroundStyle(.secondary).monospacedDigit() }
+                }
+            case .waiting: Label("Waiting", systemImage: "clock").font(.caption).foregroundStyle(.secondary)
+            case .paused: Label("Paused", systemImage: "pause.circle").font(.caption).foregroundStyle(.secondary)
+            case .adding: Label("Adding", systemImage: "gearshape").font(.caption).foregroundStyle(.secondary)
+            case .waitingForGame: Label("Waiting", systemImage: "clock").font(.caption).foregroundStyle(.secondary)
+            case .failed: Label("Failed", systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange)
+            }
+        } else if model.libraryMod(for: mod) != nil {
+            Label("In Library", systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Get and what follows it: waiting, progress with Pause and Cancel, paused, adding, In Library, failed with why. A link that needs a browser says so.
+struct DownloadControls: View {
+    @Environment(AppModel.self) private var model
+    let mod: CatalogMod
+
+    private var plan: ModLink.Plan { ModLink.plan(mod.links) }
+
+    private func sizes(_ job: ModDownload) -> String {
+        let total = job.total ?? (job.sizeBytes > 0 ? job.sizeBytes : nil)
+        guard let total else { return job.received.bytesText }
+        return String(localized: "\(job.received.bytesText) of \(total.bytesText)")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            if let job = model.download(for: mod) {
+                switch job.phase {
+                case .waiting:
+                    Label("Waiting for another download…", systemImage: "clock").foregroundStyle(.secondary)
+                    cancel(job)
+                case .downloading:
+                    ProgressView(value: job.fraction)
+                    Text(sizes(job)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    HStack {
+                        Button("Pause") { model.pauseDownload(job.id) }
+                        cancel(job)
+                    }
+                    .buttonStyle(.bordered).controlSize(.small)
+                case .paused:
+                    Label("Paused at \(sizes(job))", systemImage: "pause.circle").foregroundStyle(.secondary)
+                    HStack {
+                        Button("Resume") { model.resumeDownload(job.id) }.buttonStyle(.borderedProminent)
+                        cancel(job)
+                    }
+                    .controlSize(.small)
+                case .adding:
+                    HStack(spacing: Space.sm) {
+                        ProgressView().controlSize(.small)
+                        Text("Adding to your library…")
+                    }
+                case .waitingForGame:
+                    Label("Updates after you quit the game", systemImage: "clock.arrow.circlepath").foregroundStyle(.secondary)
+                    cancel(job)
+                case .failed(let failure):
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("The download failed").fontWeight(.semibold)
+                            Text(AppModel.text(for: failure)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        }
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    }
+                    HStack {
+                        if failure != .noLink { Button("Try Again") { model.resumeDownload(job.id) }.buttonStyle(.borderedProminent) }
+                        cancel(job, title: String(localized: "Dismiss"))
+                    }
+                    .controlSize(.small)
+                    browserHint
+                }
+            } else if model.libraryMod(for: mod) != nil {
+                Label("In Library", systemImage: "checkmark.circle.fill").foregroundStyle(.secondary)
+                Button("Show in Mods") { model.showInMods(mod) }.buttonStyle(.bordered).controlSize(.small).tint(Palette.accentText)
+            } else if !plan.downloads.isEmpty {
+                Button { model.get(mod) } label: { Text("Get (\(AppModel.sizeText(kb: mod.sizeKB)))").frame(maxWidth: .infinity) }
+                    .buttonStyle(.borderedProminent).controlSize(.large)
+            } else {
+                browserHint
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func cancel(_ job: ModDownload, title: String = String(localized: "Cancel")) -> some View {
+        Button(title) { model.cancelDownload(job.id) }.buttonStyle(.bordered).controlSize(.small)
+    }
+
+    /// A link that needs the browser: open it, then drop the file on this window.
+    @ViewBuilder private var browserHint: some View {
+        if let page = plan.browser {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("This mod has to be downloaded in your browser. When the file is done, drop it on this window.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Button("Open Web Page") { model.openWebPage(page.absoluteString) }.buttonStyle(.borderedProminent).controlSize(.small)
+            }
         }
     }
 }

@@ -13,6 +13,8 @@ public struct ModRecord: Codable, Sendable, Equatable {
     public var version: String
     /// The mod.xml ID (the 7th Heaven catalog's), when there is one.
     public var catalogID: String?
+    /// The catalog's version of this mod when it came from the catalog (the mod.xml's own can differ).
+    public var catalogVersion: String?
     public var added: Date
     /// The file or folder the mod came from, by name.
     public var originalName: String

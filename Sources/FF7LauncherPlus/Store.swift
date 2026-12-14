@@ -57,6 +57,9 @@ nonisolated enum Store {
         isOverridden && ProcessInfo.processInfo.environment["APP_SELFTEST_LIVE"] != "1" ? [] : CatalogFeed.standard
     }
 
+    /// Google Drive's download address; a test run points it at its own server.
+    static var driveBase: String { "https://drive.usercontent.google.com/download" }
+
     /// The game we build lives in `<data>/Engine/<recipe version>/`.
     static var engineFolder: URL { EngineInfo.folder(in: folder, version: BuildRecipe.current.version) }
 

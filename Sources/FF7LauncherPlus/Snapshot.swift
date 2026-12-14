@@ -263,6 +263,35 @@ enum Snapshot {
             await run.shoot("browse-offline", in: "states", show: { browse(selected: 0, failed: true) }, hide: { browseDone() })
             await run.shoot("browse-loading", in: "states", show: { browse(mods: [], loaded: false) }, hide: { browseDone() })
             await run.shoot("browse-no-copy", in: "states", show: { browse(mods: [], failed: true) }, hide: { browseDone() })
+            // S-014: a download in each state
+            func job(_ index: Int, _ phase: ModDownload.Phase, received: Int64 = 0, kind: ModDownload.Kind = .add) -> [String: ModDownload] {
+                let mod = CatalogFixture.mods()[index]
+                var job = ModDownload(id: mod.id, name: mod.name, version: mod.version, links: mod.links, sizeBytes: mod.sizeBytes, kind: kind)
+                job.phase = phase
+                job.received = received
+                return [mod.id: job]
+            }
+            @MainActor func downloading(_ index: Int, _ phase: ModDownload.Phase, received: Int64 = 0, kind: ModDownload.Kind = .add) {
+                browse(selected: index)
+                model.downloads = job(index, phase, received: received, kind: kind)
+            }
+            @MainActor func downloadsDone() { model.downloads = [:]; browseDone() }
+            await run.shoot("browse-get-waiting", in: "states", show: { downloading(0, .waiting) }, hide: { downloadsDone() })
+            await run.shoot("browse-get-downloading", in: "states", show: {
+                downloading(0, .downloading, received: 9_800_000)
+                var second = job(1, .downloading, received: 40_000_000)
+                second.merge(model.downloads) { a, _ in a }
+                model.downloads = second
+            }, hide: { downloadsDone() })
+            await run.shoot("browse-get-paused", in: "states", show: { downloading(0, .paused, received: 9_800_000) }, hide: { downloadsDone() })
+            await run.shoot("browse-get-adding", in: "states", show: { downloading(0, .adding, received: 25_000_000) }, hide: { downloadsDone() })
+            await run.shoot("browse-get-failed", in: "states", show: { downloading(1, .failed(.driveQuota)) }, hide: { downloadsDone() })
+            await run.shoot("browse-get-failed-page", in: "states", show: { downloading(0, .failed(.notAFile)) }, hide: { downloadsDone() })
+            await run.shoot("browse-get-browser", in: "states", show: { browse(selected: 4) }, hide: { downloadsDone() })
+            await run.shoot("browse-in-library", in: "states", show: {
+                await fillMods([ModFixture.Spec(id: CatalogFixture.mods()[0].id, name: "Aurora Textures")], on: 0, selected: nil)
+                browse(selected: 0)
+            }, hide: { downloadsDone(); resetMods() })
             resetMods()
             model.forgetCopy()
             await model.findCopies()

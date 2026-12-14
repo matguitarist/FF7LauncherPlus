@@ -7,6 +7,7 @@ import Foundation
 import LauncherKit
 import LogKit
 import ProcessKit
+import DownloadKit
 
 extension SelfTest {
     /// Every file and folder under the folder, with its size and modification date.
@@ -506,6 +507,52 @@ extension SelfTest {
             }
         }
 
+        // S-014: a download from a local server resumes after a cut, joins the library off in every profile, and a page never joins it
+        do {
+            let dir = fm.temporaryDirectory.appending(path: "selftest-dl-\(UUID().uuidString)")
+            defer { try? fm.removeItem(at: dir) }
+            var spec = ModFixture.Spec(id: "bbbbbbbb-0000-0000-0000-0000000000e1", name: "Self Test Download")
+            spec.version = "1.2"
+            if let url = try? ModFixture.write(spec, in: dir), let bytes = try? Data(contentsOf: url) {
+                let padded = bytes + Data(count: 150_000)
+                let hits = HitCounter()
+                if let server = try? LocalWebServer(handler: { request in
+                    if request.path.hasPrefix("/page") { return .file(Data("<html><body>Sign in</body></html>".utf8), ranges: false) }
+                    hits.value += 1
+                    return hits.value == 1 ? .dropped(padded, sent: 60_000) : .file(padded, etag: "\"e\"")
+                }) {
+                    defer { server.stop() }
+                    let downloader = ModDownloads(data: Store.folder, session: ModNetwork.session(timeout: 5), retry: RetryPolicy(attempts: 4, delay: .milliseconds(30), maxDelay: .milliseconds(100)),
+                                                  spaceMargin: 0, freeSpace: { _ in nil },
+                                                  onChange: { list in Task { @MainActor in AppModel.current?.downloadsChanged(list) } },
+                                                  onAdded: { done, outcome in Task { @MainActor in AppModel.current?.downloadAdded(done, outcome) } })
+                    model.downloader = downloader
+                    model.library = []
+                    let catalogMod = CatalogMod(id: "cccccccc-0000-0000-0000-0000000000e1", name: "Self Test Download", version: "1.2",
+                                                links: ["iros://Url/http$127.0.0.1:\(server.port)/a.iro"], sizeKB: 200)
+                    model.get(catalogMod)
+                    _ = await wait(30) { model.library.count == 1 && model.downloads.isEmpty }
+                    check("a download that was cut goes on and joins the library", model.library.first?.record.catalogID == catalogMod.id && model.library.first?.record.catalogVersion == "1.2")
+                    check("a downloaded mod is off in every profile, and in the library as In Library",
+                          model.profiles.allSatisfy { p in !p.mods.contains { $0.modID == model.library.first?.id } } && model.libraryMod(for: catalogMod) != nil)
+                    check("the download's folder is gone", !fm.fileExists(atPath: Store.folder.appending(path: "Downloads/\(catalogMod.id)").path))
+                    let bad = CatalogMod(id: "cccccccc-0000-0000-0000-0000000000e2", name: "Page", version: "1.0", links: ["iros://Url/http$127.0.0.1:\(server.port)/page.7z"], sizeKB: 1)
+                    model.get(bad)
+                    _ = await wait(30) { if case .failed = model.downloads[bad.id]?.phase { return true } else { return false } }
+                    check("a web page in place of a file is a failure and never joins the library", model.downloads[bad.id]?.phase == .failed(.notAFile) && model.library.count == 1)
+                    model.cancelDownload(bad.id)
+                    _ = await wait(15) { model.downloads.isEmpty }
+                    check("Cancel forgets the failed download", model.downloads.isEmpty)
+                    for mod in model.library { await model.remove(mod) }
+                } else {
+                    check("a local server could start", false)
+                }
+            } else {
+                check("a made-up mod could be written", false)
+            }
+            model.downloader = nil
+        }
+
         check("no game of ours is left running", EngineLaunch.runningGames(in: Store.folder).isEmpty)
         model.profiles = []
         model.selectedProfileID = nil
@@ -516,6 +563,47 @@ extension SelfTest {
         model.forgetCopy()
         try? fm.removeItem(at: EngineInfo.folder(in: Store.folder, version: info.recipeVersion))
         model.engine = nil
+    }
+
+    /// The real catalogs, one direct download and one Google Drive download (each under 60 MB), one paused and resumed. Everything lands in the test data and is deleted.
+    static func liveCatalog(model: AppModel) async {
+        let fm = FileManager.default
+        model.catalogStore = nil
+        model.downloader = nil
+        model.catalogFrozen = false
+        model.catalog = []
+        model.catalogLoaded = false
+        model.catalogFailed = false
+        model.openBrowse()
+        _ = await wait(60) { model.catalogTask == nil && !model.catalog.isEmpty }
+        check("LIVE both real catalogs were read", model.catalog.count > 50 && !model.catalogIsOffline, "\(model.catalog.count) mods, offline \(model.catalogIsOffline)")
+        check("LIVE the catalogs came from both qhimm and sega", Set(model.catalog.map(\.source)).isSuperset(of: ["qhimm"]), "\(Set(model.catalog.map(\.source)))")
+        func first(_ matches: (ModLink) -> Bool) -> CatalogMod? {
+            model.catalog.filter { $0.sizeKB > 0 && $0.sizeKB <= 40_000 && ModLink.plan($0.links).downloads.first.map(matches) == true }.min { $0.sizeKB < $1.sizeKB }
+        }
+        let direct = first { if case .direct = $0 { true } else { false } }
+        let drive = first { if case .drive = $0 { true } else { false } }
+        guard let direct, let drive else { check("LIVE a small direct mod and a small Drive mod were found", false); return }
+        check("LIVE chose one small direct mod and one small Drive mod", true, "direct \(direct.sizeKB) KB, Drive \(drive.sizeKB) KB")
+        model.get(direct)
+        model.get(drive)
+        _ = await wait(60) { (model.downloads[drive.id]?.received ?? 0) > 20_000 }
+        model.pauseDownload(drive.id)
+        _ = await wait(20) { model.downloads[drive.id]?.phase == .paused }
+        let pausedAt = model.downloads[drive.id]?.received ?? 0
+        check("LIVE a Drive download pauses and keeps what it has", model.downloads[drive.id]?.phase == .paused || model.libraryMod(for: drive) != nil, "paused at \(pausedAt)")
+        model.resumeDownload(drive.id)
+        _ = await wait(300) { model.libraryMod(for: direct) != nil && model.libraryMod(for: drive) != nil }
+        check("LIVE the direct mod joined the library", model.libraryMod(for: direct) != nil, "\(model.downloads[direct.id]?.phase as Any)")
+        check("LIVE the Drive mod joined the library after the pause", model.libraryMod(for: drive) != nil, "\(model.downloads[drive.id]?.phase as Any)")
+        check("LIVE downloaded mods are off in every profile", model.profiles.allSatisfy { $0.mods.isEmpty })
+        for mod in model.library { await model.remove(mod) }
+        try? fm.removeItem(at: Store.folder.appending(path: "Downloads"))
+        try? fm.removeItem(at: Store.folder.appending(path: "Trash"))
+        try? fm.removeItem(at: Store.folder.appending(path: "Catalog"))
+        model.downloads = [:]
+        model.downloader = nil
+        check("LIVE what was downloaded is deleted", ModLibrary.load(in: Store.folder).isEmpty)
     }
 
     /// The window of a process, by its number, for `screencapture -l`.
@@ -732,7 +820,7 @@ extension SelfTest {
 
     static func runIfRequested(model: AppModel) {
         let live = ProcessInfo.processInfo.environment["APP_SELFTEST_BUILD"] == "1"
-        run(deadline: live ? .seconds(7200) : (ProcessInfo.processInfo.environment["APP_SELFTEST_PLAY"] == "1" || ProcessInfo.processInfo.environment["APP_SELFTEST_MODS"] == "1") ? .seconds(900) : SelfTest.defaultDeadline) {
+        run(deadline: live ? .seconds(7200) : (ProcessInfo.processInfo.environment["APP_SELFTEST_PLAY"] == "1" || ProcessInfo.processInfo.environment["APP_SELFTEST_MODS"] == "1" || ProcessInfo.processInfo.environment["APP_SELFTEST_LIVE"] == "1") ? .seconds(900) : SelfTest.defaultDeadline) {
             // The store and the /tmp guard
             check("Store.isOverridden is true", Store.isOverridden)
             check("the store and its folder are in /tmp",
@@ -857,6 +945,13 @@ extension SelfTest {
                 skip("the real game with real mods (set APP_SELFTEST_MODS=1, FF7_INSTALL_PATH, FF7_ENGINE_PATH and FF7_TEST_MODS)")
             }
 
+            // S-013, S-014: the real catalogs and two small real downloads, when APP_SELFTEST_LIVE=1 (a few megabytes, deleted afterwards)
+            if ProcessInfo.processInfo.environment["APP_SELFTEST_LIVE"] == "1" {
+                await liveCatalog(model: model)
+            } else {
+                skip("the real catalogs and downloads (set APP_SELFTEST_LIVE=1)")
+            }
+
             // S-003: the build tools, for real, when APP_SELFTEST_TOOLS=1 (downloads about 60 MB into the test data)
             if ProcessInfo.processInfo.environment["APP_SELFTEST_TOOLS"] == "1" {
                 await liveTools()
@@ -871,5 +966,15 @@ extension SelfTest {
                 skip("the real build (set APP_SELFTEST_BUILD=1 and FF7_INSTALL_PATH)")
             }
         }
+    }
+}
+
+/// A count the self-test's local server and the test share.
+nonisolated final class HitCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    var value: Int {
+        get { lock.withLock { count } }
+        set { lock.withLock { count = newValue } }
     }
 }

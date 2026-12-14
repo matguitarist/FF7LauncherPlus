@@ -137,7 +137,9 @@ final class AppModel {
 
     /// Playing (PlayModel.swift).
     var profiles: [Profile] = []
-    var playState = PlayState.idle
+    var playState = PlayState.idle {
+        didSet { if playState == .idle, oldValue != .idle { downloadsGameEnded() } }
+    }
     var playNotice: PlayNotice?
     var showStopConfirm = false
     var showGameLog = false
@@ -188,6 +190,9 @@ final class AppModel {
     @ObservationIgnored var pictures: CatalogPictures?
     /// Snapshots and the self-test set the catalog themselves.
     @ObservationIgnored var catalogFrozen = false
+    /// Downloads from the catalog by catalog ID (DownloadsModel.swift).
+    var downloads: [String: ModDownload] = [:]
+    @ObservationIgnored var downloader: ModDownloads?
     @ObservationIgnored var catalogTask: Task<Void, Never>?
 
     /// The build (BuildModel.swift).
@@ -219,6 +224,7 @@ final class AppModel {
     func load() {
         loadEngine()
         startMods()
+        restoreDownloads()
         log.post(.info, "Opened the data folder", source: "App")
     }
 }
