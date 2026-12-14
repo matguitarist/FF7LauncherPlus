@@ -18,7 +18,7 @@ Every dependency is pinned by its scripts except `nfsu2-recompiled` (follows `ma
 | Mods | [V] NinoStyle Chibi, NinoStyle Battle and Enhanced Stock UI together, 35 hext files, 0 errors. Gameplay Tweaks loads, but its options are all off by default, so its changes are untested |
 | French | [V] the title menu. Dialogue untested |
 | Opening movie | [V] plays, on a full core. Sound and smoothness need a person |
-| Snowboard crash | [V] upstream's fix builds here. [U] whether it stops the crash: needs a save near Icicle Inn |
+| Snowboard crash | [V] 2026-12-14: gone. The Icicle Inn run starts and plays on every try (four starts, three plays of 2 to 3 minutes of course, 60 FPS, no `FAULT`, no error in `ff7.log`). The end of the run and the field after it were not reached (the course takes longer than our 3-minute test limit). A person with a controller still has to finish one |
 
 ## The game's files
 [K] Steam's 2026 release (app 3837340): `ff7/resources/ff7_1.02/ff7_en` and `ff7/workingdir/data`, with
@@ -108,7 +108,19 @@ How the app runs it (S-005, `EngineLaunch`) [V] 2026-12-12, M4, on a scratch cop
   was not allocated") while the process is exiting. The log then ends with a `FAULT` dump and the process still ends with status 0. Seen in
   three of the four quits we looked at. It did no harm that we saw, but Show Log after a Stop can show it.
 - [K] The snowboard crash, fixed upstream in `b4afca96c271a32c91d19f34c356ddc7b87912ab`: `thiscall_va_of` in
-  `src/ffnx_bridge/guest_abi.h` and a changed hook in FFNx's `ff7_opengl.cpp`.
+  `src/ffnx_bridge/guest_abi.h` and a changed hook in FFNx's `ff7_opengl.cpp`. [V] 2026-12-14 with patches 01 and 02 built here (S-023, windowed 4:3, volume 25):
+  - The run is started by field `snow` (Icicle Inn, id 654): its line `playgam` runs "Be careful!", WAIT, then MINIGAME to `hyou1`.
+    That needs bits 0 to 6 of story byte `0x82` (bank 1, save offset `0xBA4 + 0x82`) set and bit 7 clear; the game sets bit 7 at the start and the byte reads 255 afterwards
+    (save05 slot 7 holds 0, slot 8 holds 255). The script runs when Cloud steps onto the line, not on a button.
+  - A save edited to field 654, x -47, y 3470, triangle 39, byte `0x82` = 127 reaches it: step off the line and back, press OK on "Be careful!", hold Up. The save's own state was
+    only reachable by hand through the Elena fight, Gast's house and a man who blocks the path.
+  - Save format (checksum checked on slots 7 and 8 of save05 before any edit, and the game accepted the edited saves): slot checksum = CRC-16 (poly 0x1021, start 0xFFFF, bytes 4 to 0x10F3, not reflected), complemented, stored as u16 little endian in bytes 0 to 1.
+    Field saves hold the field id at `0xB96` (module 1 at `0xB94`), then x, y as s16 at `0xB9A`, `0xB9C`, the triangle at `0xB9E` and the direction at `0xBA0`.
+  - Three plays, from the first frame to 2:15, 2:24 and 2:51 on the course clock before we stopped each (by pid): Cloud on the board in front of the mountain, speed and time counters running,
+    snow slopes, snowmen, balloons, the ice tunnel, the purple canyon, the pine forest and the wooden fences all drawn. Steady 60.0 FPS, 20 to 36% of a core, one frame of 25 to 27 ms
+    at the start of each play. Nothing misdrawn that we saw (tree trunks are blocky when Cloud is close, as in the original textures). A saved state cannot be made inside the minigame
+    ("the game is between scenes"), so each play started from the field.
+  - Not checked: the end of the run and the field after it, a controller, the Wonder Square game (the kid at its cabinet only answers "I'm not quitting", an unlocked cabinet was not found).
 
 ## Mods
 - [K] 7th Heaven's catalogs: `7th-Heaven-Catalogs/releases/download/canary/qhimm.xml` and `sega.xml`, 118 mods.

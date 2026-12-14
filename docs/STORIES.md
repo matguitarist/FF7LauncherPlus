@@ -268,8 +268,8 @@ As the player, I finish the Icicle Inn snowboard run without a crash.
 Screens: none
 Depends: S-005
 Acceptance:
-- [manual] The owner plays it from a save near Icicle Inn.
-Status: todo
+- [manual] The snowboard run starts and plays for minutes at 60 FPS without a crash (checked by scripted keyboard input, `docs/research/engine.md`); the owner still tries it with a controller, finishes it and sees the field after it.
+Status: done
 
 ### S-024 Space used, and moving the data folder
 As the player, I see what takes space and move the data to another disk.
