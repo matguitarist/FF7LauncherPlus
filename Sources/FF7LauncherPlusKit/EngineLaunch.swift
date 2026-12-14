@@ -149,6 +149,7 @@ public enum EngineLaunch {
         let resources = engineApp.appending(path: "Contents/Resources", directoryHint: .isDirectory)
         let language = language(of: profile, in: source)
         let plan = ModList.plan(profile.mods, library: library ?? ModLibrary.load(in: data))
+        var ffnxNotes: [String] = []
         do {
             for folder in [game, game.appending(path: "save"), mods, home.appending(path: "savestates"), home.appending(path: "icloud")] {
                 try fm.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -156,7 +157,7 @@ public enum EngineLaunch {
             try placeExe(from: exeURL(source), sha: sha, in: game)
             try linkData(to: dataURL(source), in: game)
             try placeResources(from: resources.appending(path: "ffnx", directoryHint: .isDirectory), engine: engine, in: game)
-            try writeConfig(template: resources.appending(path: "ffnx/FFNx.toml"), profile: profile, language: language, in: game)
+            ffnxNotes = try writeConfig(template: resources.appending(path: "ffnx/FFNx.toml"), profile: profile, language: language, in: game, mods: plan.items)
             let variables = resources.appending(path: "7thHeaven.var")
             if fm.fileExists(atPath: variables.path) { try copyIfDifferent(variables, to: mods.appending(path: "7thHeaven.var")) }
             try writeFontFix(source: source, in: mods)
@@ -171,7 +172,7 @@ public enum EngineLaunch {
         }
         return Prepared(home: home, game: game, executable: executable,
                         environment: environment(home: home, game: game, fullScreen: profile.fullScreen, shape: profile.shape, test: test),
-                        log: log(in: home), notes: plan.notes)
+                        log: log(in: home), notes: plan.notes + ffnxNotes)
     }
 
     // MARK: Steps
@@ -227,13 +228,40 @@ public enum EngineLaunch {
     }
 
     /// `FFNx.toml`: the engine's template with our keys set.
-    private static func writeConfig(template: URL, profile: Profile, language: Profile.GameLanguage, in game: URL) throws {
+    /// Then what the mods that are on ask of FFNx (S-012), lowest mod first so the top one wins, only while their option
+    /// condition holds, and never over what the player set (`protectedKeys`) or the window (`fullscreen`). Returns what was left out.
+    private static func writeConfig(template: URL, profile: Profile, language: Profile.GameLanguage, in game: URL,
+                                    mods: [ModList.Item] = []) throws -> [String] {
         guard let text = try? String(contentsOf: template, encoding: .utf8) else { throw Failure.engineMissing }
-        let config = FFNxConfig.set(text, ffnxEdits(profile: profile, language: language))
+        var config = FFNxConfig.set(text, ffnxEdits(profile: profile, language: language))
+        var notes: [String] = []
+        let (edits, skipped) = modEdits(mods, in: config, profile: profile)
+        if !edits.isEmpty { config = FFNxConfig.set(config, edits.map { ($0.key, $0.value) }) }
+        for edit in edits { notes.append("FFNx: “\(edit.mod)” sets \(edit.key) = \(edit.value)") }
+        for item in skipped where item.reason != .condition {
+            notes.append("FFNx: left out \(item.key) from “\(item.mod)” (\(item.reason == .blocked ? "not allowed" : item.reason == .notInTemplate ? "not a setting of this engine" : "the value doesn't fit"))")
+        }
         let destination = game.appending(path: "FFNx.toml")
         if (try? String(contentsOf: destination, encoding: .utf8)) != config {
             try Data(config.utf8).write(to: destination, options: .atomic)
         }
+        return notes
+    }
+
+    /// The keys the player set explicitly: a mod never changes them. The resolution counts only when it isn't Automatic.
+    static func protectedKeys(for profile: Profile) -> Set<String> {
+        var keys: Set<String> = ["ff7_fps_limiter", "aspect_ratio", "enable_uncrop", "external_music_volume", "external_sfx_volume", "game_language"]
+        if profile.resolutionScale != 0 { keys.insert("internal_resolution_scale") }
+        return keys
+    }
+
+    /// The FFNx edits of the mods in the plan (top first), with their option values as the game works them out.
+    static func modEdits(_ mods: [ModList.Item], in config: String, profile: Profile) -> (edits: [ModFFNx.Edit], skipped: [ModFFNx.Skipped]) {
+        let withInfo = mods.filter { $0.mod.info != nil }
+        guard !withInfo.isEmpty else { return ([], []) }
+        let values = ModOptions.effective(withInfo.map { ModOptions.Entry(info: $0.mod.info!, chosen: $0.chosen) })
+        let sources = withInfo.enumerated().map { ModFFNx.Source(name: $0.element.mod.name, info: $0.element.mod.info!, values: values[$0.offset]) }
+        return ModFFNx.edits(sources: sources, template: config, protected: protectedKeys(for: profile))
     }
 
     private static func copyIfDifferent(_ source: URL, to destination: URL) throws {

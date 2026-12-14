@@ -287,6 +287,23 @@ struct ModLibraryTests {
         #expect(fine.items.map(\.mod.name) == ["Top", "Base"] && fine.notes.isEmpty)
     }
 
+    @Test("An option's preview picture is read from the mod's own files, shrunk, and a bad picture gives nothing")
+    func optionPicture() async throws {
+        let s = try space()
+        var spec = ModFixture.Spec(id: "aaaaaaaa-0000-0000-0000-0000000000aa", name: "Pic")
+        spec.images = ["Style-Original.PNG"]
+        spec.extra = "<ConfigOption><Name>Style</Name><ID>Style</ID><Type>List</Type><Default>1</Default><Option Value=\"1\" Name=\"Original\" PreviewFile=\"style-original.png\"/></ConfigOption>"
+        let url = try ModFixture.write(spec, in: s.downloads)
+        let added = try await ModAdder.add(url, to: s.data)
+        let mod = try #require(ModLibrary.load(in: s.data).first { $0.id == added.added[0].record.id })
+        #expect(mod.info?.options.first?.choices.first?.previewFile == "style-original.png")
+        let picture = try #require(ModPreview.image(named: "style-original.png", in: ModContent(mod.place), maxPixel: 100))
+        #expect(max(picture.width, picture.height) <= 100 && picture.width > 0)
+        #expect(ModPreview.image(named: "mod.xml", in: ModContent(mod.place), maxPixel: 100) == nil)
+        #expect(ModPreview.image(named: "../x.png", in: ModContent(mod.place), maxPixel: 100) == nil)
+        #expect(ModPreview.image(Data(count: 100), maxPixel: 100) == nil)
+    }
+
     @Test("Names in profile.xml are escaped and forbidden characters left out")
     func escaping() {
         #expect(ModList.escape("a&b <\"c\"> 'd'") == "a&amp;b &lt;&quot;c&quot;&gt; &apos;d&apos;")

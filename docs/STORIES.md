@@ -176,7 +176,7 @@ UX:
 - States: no options; an option that another one turns off is dimmed and says which; "Takes effect the next time you play" while the game runs
 - Words: "Options" / « Options », "Use Defaults" / « Valeurs par défaut »; a mod's own names and descriptions stay as its author wrote them
 - Access: switches and pickers, with the description read as help; a preview picture has the choice's name as its label
-Status: todo
+Status: done
 
 ### S-013 Browse the 7th Heaven catalog
 As the player, I search the catalog by name and category and read about a mod.

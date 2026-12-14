@@ -210,6 +210,22 @@ enum Snapshot {
             withRules[1].extra = "<OrderConstraints><Before>aaaaaaaa-0000-0000-0000-000000000001</Before></OrderConstraints>"
             withRules[2].extra = "<Compatibility><Require ModID='aaaaaaaa-0000-0000-0000-0000000000ff'>Base Textures</Require></Compatibility>"
             withRules[4].extra = "<Compatibility><Forbid ModID='aaaaaaaa-0000-0000-0000-000000000001'>Aurora Textures</Forbid></Compatibility>"
+            var withOptions = madeUp
+            withOptions[0].images = ["style-original.png", "style-painted.png"]
+            withOptions[0].extra = """
+            <ConfigOption><Name>=== Pictures</Name><ID>head</ID><Type>Bool</Type><Default>0</Default></ConfigOption>
+            <ConfigOption><Name>Style</Name><ID>Style</ID><Type>List</Type><Default>1</Default><Description>How the pictures look.</Description>
+              <Option Value="1" Name="Original" PreviewFile="style-original.png"/><Option Value="2" Name="Painted" PreviewFile="style-painted.png"/></ConfigOption>
+            <ConfigOption><Name>Fine detail</Name><ID>Detail</ID><Type>Bool</Type><Default>1</Default><Description>Adds detail to painted pictures.</Description></ConfigOption>
+            <ConfigOption><Name>Soft edges</Name><ID>Soft</ID><Type>Bool</Type><Default>0</Default><Description>Rounds the corners of menu windows.</Description></ConfigOption>
+            <ModFolder Folder="painted"><ActiveWhen><And><Option>style = 2</Option><Option>detail = 1</Option></And></ActiveWhen></ModFolder>
+            """
+            await run.shoot("mod-options", in: "states", show: { await fillMods(withOptions, on: 3, selected: 0) }, hide: { resetMods() })
+            await run.shoot("mod-options-playing", in: "states", show: {
+                await fillMods(withOptions, on: 3, selected: 0)
+                model.startingProfileID = model.currentProfile?.id
+                model.playState = .starting
+            }, hide: { model.playState = .idle; model.startingProfileID = nil; resetMods() })
             await run.shoot("mods-problems", in: "states", show: { await fillMods(withRules, on: 5, selected: 1) }, hide: { resetMods() })
             await run.shoot("mods-empty", in: "states", show: { resetMods(); model.profiles = [tablePlayed]; model.selectedProfileID = tablePlayed.id; model.sidebar = .mods }, hide: { resetMods() })
             await run.shoot("mods-adding", in: "states", show: {

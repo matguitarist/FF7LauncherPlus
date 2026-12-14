@@ -453,6 +453,25 @@ extension SelfTest {
         }
         model.modUndo = nil
 
+        // S-012: option values are kept per profile, by lower-case ID, and Use Defaults forgets them
+        var specO = ModFixture.Spec(id: "bbbbbbbb-0000-0000-0000-00000000000d", name: "Self Test Options")
+        specO.extra = "<ConfigOption><Name>Big</Name><ID>BigOne</ID><Type>Bool</Type><Default>1</Default></ConfigOption>"
+        if let urlO = try? ModFixture.write(specO, in: modsDir) {
+            model.addMods([urlO])
+            _ = await wait(30) { model.modWorker == nil && model.library.count == 1 }
+            if let mod = model.library.first {
+                check("an option shows its default when nothing is stored", model.optionValues(mod)["bigone"] == 1 && model.storedOptions(mod.id).isEmpty)
+                model.setOption(mod, key: "BigOne", value: 0)
+                let saved = (try? Store.profilesFile.load(setAsideDamaged: false)) ?? []
+                check("a changed option is saved at once under its lower-case ID, for this profile only",
+                      model.optionValues(mod)["bigone"] == 0 && saved.first { $0.id == model.currentProfile?.id }?.mods.first?.optionValues == ["bigone": 0]
+                      && saved.filter { $0.id != model.currentProfile?.id }.allSatisfy { $0.mods.isEmpty })
+                model.useDefaultOptions(mod)
+                check("Use Defaults forgets the stored values", model.optionValues(mod)["bigone"] == 1 && model.storedOptions(mod.id).isEmpty)
+                await model.remove(mod)
+            }
+        }
+
         check("no game of ours is left running", EngineLaunch.runningGames(in: Store.folder).isEmpty)
         model.profiles = []
         model.selectedProfileID = nil
@@ -582,9 +601,104 @@ extension SelfTest {
         model.testEnvironment = [:]
     }
 
+    /// The real game with real mods, on a scratch copy of FF7: Enhanced Stock UI, NinoStyle Battle and Chibi and Gameplay Tweaks (one option on)
+    /// added through the app's own library and played from a new game to the first battle, then the same profile with every mod off.
+    /// FF7_TEST_MODS is the folder of the test mods. Captures go to LIVE_SHOTS and are only looked at.
+    static func liveMods(model: AppModel, path: String, engine: URL, mods modsFolder: URL) async {
+        let folder = URL(fileURLWithPath: path, isDirectory: true)
+        guard !path.contains("CrossOver"), !path.contains("/Bottles/") else { check("FF7_INSTALL_PATH is not in a CrossOver bottle", false, path); return }
+        let shots = URL(fileURLWithPath: ProcessInfo.processInfo.environment["LIVE_SHOTS"] ?? "/tmp/FF7LauncherPlus-live-mods", isDirectory: true)
+        try? FileManager.default.createDirectory(at: shots, withIntermediateDirectories: true)
+        let before = listing(of: folder)
+        model.forgetCopy()
+        await model.choose(folder)
+        guard let json = try? Data(contentsOf: engine.appending(path: "engine.json")) else { check("the kept game has an engine.json", false); return }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let info = try? decoder.decode(EngineInfo.self, from: json) else { check("the kept game's engine.json reads", false); return }
+        let target = EngineInfo.folder(in: Store.folder, version: info.recipeVersion)
+        try? FileManager.default.removeItem(at: target)
+        try? FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        _ = try? await Shell.run("/bin/cp", ["-cR", engine.path, target.path], options: Shell.Options(timeout: .seconds(300)))
+        model.loadEngine()
+        check("the kept game is ready for the scratch copy", model.readyEngine != nil)
+        guard model.readyEngine != nil else { return }
+
+        // Up to the first battle: the buttons the game is sent, as the brief gave them
+        let input = ["30:2000:150", "33:2000:150", "36:2000:150", "39:0001:9000", "50:2000:120"] + stride(from: 52, through: 110, by: 2).map { "\($0):2000:120" }
+        model.testEnvironment = ["FF7_QUICKBOOT": "newgame", "FF7_PERF": "1", "FF7_TEST_INPUT": input.joined(separator: ",")]
+        // 25 is the test volume of these runs, so a person watching isn't deafened; the app's default is 100.
+        let profile = Profile(name: "Mods", gameLanguage: .en, fullScreen: false, shape: .sixteenNine, musicVolume: 25, effectsVolume: 25)
+        model.profiles = [profile]
+        model.selectedProfileID = profile.id
+        try? Store.profilesFile.save(model.profiles)
+
+        // Added through the library, as the player does
+        let files = ["EnhancedStockUI.7z", "NinoBattle.7z", "NinoChibi.7z", "GameplayTweaks.iro"].map { modsFolder.appending(path: $0) }
+        for file in files {
+            model.addMods([file])
+            _ = await wait(180) { model.modWorker == nil && model.modQueue.isEmpty }
+        }
+        let library = model.library
+        check("the four real mods joined the library, each on in the profile", library.count >= 4 && model.modRows.filter(\.isOn).count >= 4,
+              library.map(\.name).joined(separator: ", "))
+        // Gameplay Tweaks, one option on
+        if let tweaks = library.first(where: { $0.record.originalName.hasPrefix("GameplayTweaks") }),
+           let option = tweaks.info?.options.first(where: { $0.kind == .bool && !$0.isHeading }) {
+            model.setOption(tweaks, key: option.key, value: 1)
+            print("LIVE Gameplay Tweaks option on: \(option.name) (\(option.key))")
+        }
+        print("LIVE order and problems: \(model.modRows.map { "\($0.mod.name)\($0.isOn ? "" : " (off)")" }.joined(separator: " > ")); \(model.modProblemCount) problem(s)")
+        let modsXML = (try? String(contentsOf: EngineLaunch.home(for: profile, in: Store.folder).appending(path: "mods/profile.xml"), encoding: .utf8)) ?? ""
+        _ = modsXML
+
+        func capture(_ name: String, pid: Int32) async -> Bool {
+            guard let number = windowNumber(of: pid) else { return false }
+            let output = try? await Shell.run("/usr/sbin/screencapture", ["-x", "-o", "-l\(number)", shots.appending(path: "\(name).png").path],
+                                              options: Shell.Options(timeout: .seconds(20)))
+            return output?.succeeded == true
+        }
+        func logText() -> String {
+            (try? String(contentsOf: EngineLaunch.log(in: EngineLaunch.home(for: profile, in: Store.folder)), encoding: .utf8)) ?? ""
+        }
+        func run(_ label: String, seconds: Int) async {
+            let started = Date()
+            await model.play()
+            guard let record = model.runRecord, model.playNotice == nil else { check("the real game starts (\(label))", false, "\(String(describing: model.playNotice))"); return }
+            var shotCount = 0
+            while Int(Date().timeIntervalSince(started)) < seconds, record.identity.isRunning {
+                try? await Task.sleep(for: .seconds(5))
+                if await capture("\(label)-\(String(format: "%03d", Int(Date().timeIntervalSince(started))))", pid: record.identity.pid) { shotCount += 1 }
+            }
+            check("the game ran for \(Int(Date().timeIntervalSince(started))) s with the profile \(label) and was captured \(shotCount) times", record.identity.isRunning && shotCount > 0)
+            let lines = logText().split(separator: "\n").map(String.init)
+            let interesting = lines.filter { $0.localizedCaseInsensitiveContains("mod") || $0.localizedCaseInsensitiveContains("hext") || $0.localizedCaseInsensitiveContains("fps") || $0.localizedCaseInsensitiveContains("error") }
+            print("LIVE \(label) log (mods, hext, fps, errors):\n" + interesting.suffix(40).joined(separator: "\n"))
+            await model.stopGame()
+            _ = await wait(25) { model.playState == .idle }
+            check("Stop ends the \(label) game", model.playState == .idle && !record.identity.isRunning)
+        }
+
+        await run("mods-on", seconds: 112)
+        let toml = (try? String(contentsOf: EngineLaunch.home(for: profile, in: Store.folder).appending(path: "game/FFNx.toml"), encoding: .utf8)) ?? ""
+        print("LIVE FFNx.toml keys from mods:\n" + toml.split(separator: "\n").filter { $0.contains("hext") || $0.contains("scale") || $0.contains("autosize") }.joined(separator: "\n"))
+        check("the log says the mods have active folders and no hext error",
+              logText().localizedCaseInsensitiveContains("mod") && !logText().localizedCaseInsensitiveContains("hext error"))
+
+        // The same profile with every mod off
+        if let index = model.profiles.firstIndex(where: { $0.id == profile.id }) {
+            for at in model.profiles[index].mods.indices { model.profiles[index].mods[at].isOn = false }
+            model.saveProfiles()
+        }
+        await run("mods-off", seconds: 112)
+        check("no game of ours is left running", EngineLaunch.runningGames(in: Store.folder).isEmpty)
+        check("nothing in the scratch copy was written (files and dates)", listing(of: folder) == before)
+        model.testEnvironment = [:]
+    }
+
     static func runIfRequested(model: AppModel) {
         let live = ProcessInfo.processInfo.environment["APP_SELFTEST_BUILD"] == "1"
-        run(deadline: live ? .seconds(7200) : ProcessInfo.processInfo.environment["APP_SELFTEST_PLAY"] == "1" ? .seconds(600) : SelfTest.defaultDeadline) {
+        run(deadline: live ? .seconds(7200) : (ProcessInfo.processInfo.environment["APP_SELFTEST_PLAY"] == "1" || ProcessInfo.processInfo.environment["APP_SELFTEST_MODS"] == "1") ? .seconds(900) : SelfTest.defaultDeadline) {
             // The store and the /tmp guard
             check("Store.isOverridden is true", Store.isOverridden)
             check("the store and its folder are in /tmp",
@@ -697,6 +811,16 @@ extension SelfTest {
                 await livePlay(model: model, path: path, engine: URL(fileURLWithPath: engine, isDirectory: true))
             } else {
                 skip("the real game on screen (set APP_SELFTEST_PLAY=1, FF7_INSTALL_PATH and FF7_ENGINE_PATH)")
+            }
+
+            // S-010 to S-012: the real game with real mods, when APP_SELFTEST_MODS=1
+            if ProcessInfo.processInfo.environment["APP_SELFTEST_MODS"] == "1",
+               let path = ProcessInfo.processInfo.environment["FF7_INSTALL_PATH"],
+               let engine = ProcessInfo.processInfo.environment["FF7_ENGINE_PATH"],
+               let mods = ProcessInfo.processInfo.environment["FF7_TEST_MODS"] {
+                await liveMods(model: model, path: path, engine: URL(fileURLWithPath: engine, isDirectory: true), mods: URL(fileURLWithPath: mods, isDirectory: true))
+            } else {
+                skip("the real game with real mods (set APP_SELFTEST_MODS=1, FF7_INSTALL_PATH, FF7_ENGINE_PATH and FF7_TEST_MODS)")
             }
 
             // S-003: the build tools, for real, when APP_SELFTEST_TOOLS=1 (downloads about 60 MB into the test data)

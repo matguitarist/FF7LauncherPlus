@@ -31,7 +31,7 @@ Shared rules for how every project is laid out and named:
 - `Sources/FF7LauncherPlus/BuildModel.swift` and `BuildCard.swift` the build's state on `AppModel` and its card on the Play page.
   `PlayModel.swift` (Play, Stop, the run's end, the default profile) and `PlayCard.swift` (Play button, running, notices, the compact copy card).
   `build.sh` copies `engine/patches` to `Contents/Resources/engine-patches`.
-- `Sources/FF7Mods/` (no SwiftUI, no dependency on the Kit; own tests in `Tests/FF7ModsTests/`): `IroArchive` (reads .iro up to 0x10002 with `pread`, never whole in memory), `LZS` and `LZMA` (our own bounds-checked decoders), `XMLTree` (tolerant mod.xml reader), `ModInfo`, `ModCondition`, `ModContent`, `ModOrder` (the game's reordering, problems, Fix Order).
+- `Sources/FF7Mods/` (no SwiftUI, no dependency on the Kit; own tests in `Tests/FF7ModsTests/`): `IroArchive` (reads .iro up to 0x10002 with `pread`, never whole in memory), `LZS` and `LZMA` (our own bounds-checked decoders), `XMLTree` (tolerant mod.xml reader), `ModInfo`, `ModCondition`, `ModContent`, `ModOrder` (the game's reordering, problems, Fix Order), `ModOptions` (option values after other mods' settings, which option another turns off), `ModFFNx` (a mod's FFNxConfig as key edits; `EngineLaunch.writeConfig` applies them).
   In the Kit: `ModLibrary.swift` (`<data>/Mods/<id>/` with `info.json` and `mod.iro` or `content/`), `ModAdder.swift` (file, folder, .7z, .zip, .rar into a staging folder, then an atomic move; zips go through ArchiveKit's `Zip` because tar fails on the `__MACOSX` AppleDouble entries of Mac-made zips), `ModFixture.swift` (made-up mods for tests and snapshots).
   In the app: `ModsModel.swift` (the library on `AppModel`) and `ModsPage.swift` (list, inspector, Mods menu).
 - `engine/` our patches to the pinned engine (`engine/README.md`).
@@ -61,5 +61,7 @@ Shared rules for how every project is laid out and named:
   (10 to 20 minutes, about 7 GB in the test data). Never point it at a CrossOver bottle. `APP_SELFTEST_TOOLS=1` only downloads the tools.
 - The real game on screen is env-gated: `APP_SELFTEST_PLAY=1 FF7_INSTALL_PATH=<scratch copy> FF7_ENGINE_PATH=<folder with GJ Materia.app and engine.json> LIVE_SHOTS=<folder outside the repo> APP_STORE=/tmp/x.store FF7LauncherPlus --selftest`
   (a window opens; three runs of under a minute: 16:9 full screen in French with profile "Wide", 4:3 windowed in English with profile "Classic", and a kill; captures are only looked at, never committed). Without it the self-test plays a fake game.
+- The real game with real mods is env-gated: `APP_SELFTEST_MODS=1 FF7_INSTALL_PATH=<scratch copy> FF7_ENGINE_PATH=<kept game> FF7_TEST_MODS=<folder of the test mods> LIVE_SHOTS=<folder outside the repo> APP_STORE=/tmp/x.store FF7LauncherPlus --selftest`
+  (two runs of under two minutes each, windowed 16:9 at volume 25: four mods added through the library, then the same profile with every mod off; delete the captures after looking). Test mods are never committed.
 - Run `swift test --scratch-path ~/Library/Developer/FF7LauncherPlus/test-build`, `./build.sh`, `tools/selftest.sh`,
   `tools/l10n-check.sh`, `tools/grid-lint.sh`, `tools/snap.sh`, and `swift tools/check-layout.swift /tmp/FF7LauncherPlus-shots/*-layout.json`.

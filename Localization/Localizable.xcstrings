@@ -1531,6 +1531,26 @@
         }
       }
     },
+    "Options": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Options"
+          }
+        }
+      }
+    },
+    "Options of “%@” are back to their defaults": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les options de « %@ » sont revenues à leurs valeurs par défaut"
+          }
+        }
+      }
+    },
     "Order fixed": {
       "localizations": {
         "fr": {
@@ -2471,6 +2491,16 @@
         }
       }
     },
+    "Turned off by “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivée par « %@ »"
+          }
+        }
+      }
+    },
     "Undid: %@": {
       "localizations": {
         "fr": {
@@ -2517,6 +2547,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les mises à jour sont désactivées dans cette compilation."
+          }
+        }
+      }
+    },
+    "Use Defaults": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeurs par défaut"
           }
         }
       }

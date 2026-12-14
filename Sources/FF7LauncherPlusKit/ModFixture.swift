@@ -16,6 +16,8 @@ public enum ModFixture {
         public var extra = ""
         public var color: (Double, Double, Double) = (0.2, 0.5, 0.4)
         public var files: [String] = ["data/field/sample.txt"]
+        /// Extra pictures drawn into the mod (option previews), by file name.
+        public var images: [String] = []
 
         public init(id: String? = nil, name: String) {
             self.id = id
@@ -77,6 +79,7 @@ public enum ModFixture {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var files: [(name: String, data: Data)] = [("mod.xml", Data(modXML(spec).utf8)), ("preview.png", png(color: spec.color))]
         for name in spec.files { files.append((name, Data(name.utf8))) }
+        for (n, name) in spec.images.enumerated() { files.append((name, png(color: (0.3 + 0.2 * Double(n), 0.4, 0.7 - 0.2 * Double(n))))) }
         let url = folder.appending(path: (fileName ?? spec.name) + ".iro")
         try iro(files).write(to: url)
         return url

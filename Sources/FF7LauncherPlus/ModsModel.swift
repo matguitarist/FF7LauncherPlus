@@ -83,6 +83,42 @@ extension AppModel {
         log.post(.info, "\(on ? "Turned on" : "Turned off") “\(mod.name)” for “\(profiles[index].name)”", source: "Mods")
     }
 
+    // MARK: Options (S-012)
+
+    /// What the player stored for a mod in the profile Play uses (keys lower case); nothing when it was never changed.
+    func storedOptions(_ modID: String) -> [String: Int] {
+        currentProfile?.mods.first { $0.modID == modID }?.optionValues ?? [:]
+    }
+
+    /// Every option's value for display: what was stored, else the mod's default.
+    func optionValues(_ mod: LibraryMod) -> [String: Int] {
+        mod.info?.values(chosen: storedOptions(mod.id)) ?? [:]
+    }
+
+    /// Saved at once in the profile, under the lower-case ID the game reads. A mod not yet in the profile joins it, off.
+    func setOption(_ mod: LibraryMod, key: String, value: Int) {
+        let key = key.lowercased()
+        guard let profileID = ensureProfile().id as UUID?, let index = profiles.firstIndex(where: { $0.id == profileID }) else { return }
+        if let at = profiles[index].mods.firstIndex(where: { $0.modID == mod.id }) {
+            guard profiles[index].mods[at].optionValues[key] != value else { return }
+            profiles[index].mods[at].optionValues[key] = value
+        } else {
+            profiles[index].mods.append(Profile.ModEntry(modID: mod.id, isOn: false, optionValues: [key: value]))
+        }
+        saveProfiles()
+        log.post(.info, "Set option \(key) of “\(mod.name)” to \(value) for “\(profiles[index].name)”", source: "Mods")
+    }
+
+    /// Use Defaults: forgets every stored value of this mod in this profile.
+    func useDefaultOptions(_ mod: LibraryMod) {
+        guard let index = profiles.firstIndex(where: { $0.id == currentProfile?.id }),
+              let at = profiles[index].mods.firstIndex(where: { $0.modID == mod.id }), !profiles[index].mods[at].optionValues.isEmpty else { return }
+        profiles[index].mods[at].optionValues = [:]
+        saveProfiles()
+        AccessibilityNotification.Announcement(String(localized: "Options of “\(mod.name)” are back to their defaults")).post()
+        log.post(.info, "Options of “\(mod.name)” back to defaults for “\(profiles[index].name)”", source: "Mods")
+    }
+
     // MARK: Order (S-011)
 
     /// The problems of the mods that are on, by mod id: what they need, what they can't be with, what order they want.

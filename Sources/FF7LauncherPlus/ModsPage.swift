@@ -327,6 +327,10 @@ struct ModInspector: View {
                     if let description = mod.info?.description, !description.isEmpty {
                         Text(description).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     }
+                    if let info = mod.info, info.options.contains(where: { !$0.isHeading }) {
+                        Divider()
+                        ModOptionsView(mod: mod, info: info)
+                    }
                     Divider()
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Text("Added from \(mod.record.originalName.split(separator: "/").first.map(String.init) ?? mod.record.originalName) on \(mod.record.added.formatted(date: .abbreviated, time: .omitted))")
@@ -345,6 +349,100 @@ struct ModInspector: View {
         } else {
             ContentUnavailableView("Select a Mod", systemImage: "sidebar.right", description: Text("Its picture, description and options show here."))
         }
+    }
+}
+
+/// A mod's picture for an option's choice, read from the mod's own files off the main thread. The choice's name is its label.
+struct OptionPicture: View {
+    let mod: LibraryMod
+    let file: String
+    let label: String
+    @State private var image: NSImage?
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(nsImage: image).resizable().scaledToFit()
+                    .accessibilityLabel(label)
+            } else {
+                Color.clear.aspectRatio(1.6, contentMode: .fit)
+            }
+        }
+        .clipShape(.rect(cornerRadius: Radius.control, style: .continuous))
+        .help(label)
+        .task(id: file) {
+            let place = mod.place, name = file
+            image = await Task.detached(priority: .userInitiated) {
+                ModPreview.image(named: name, in: ModContent(place), maxPixel: 480).map { NSImage(cgImage: $0, size: .zero) }
+            }.value
+        }
+    }
+}
+
+/// A mod's options (S-012): a switch for a Bool, a picker for a List, its own descriptions and pictures, saved at once for the
+/// profile Play uses. An option that another turns off is dimmed and says which.
+struct ModOptionsView: View {
+    @Environment(AppModel.self) private var model
+    let mod: LibraryMod
+    let info: ModInfo
+
+    var body: some View {
+        let values = model.optionValues(mod)
+        let profile = model.shownProfile
+        VStack(alignment: .leading, spacing: Space.md) {
+            HStack {
+                Text("Options").font(.headline)
+                Spacer()
+                Button("Use Defaults") { model.useDefaultOptions(mod) }
+                    .controlSize(.small)
+                    .tint(Palette.accentText)
+                    .disabled(model.storedOptions(mod.id).isEmpty)
+            }
+            if model.isRunning(profile) {
+                Label("Takes effect the next time you play", systemImage: "clock.arrow.circlepath")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            ForEach(info.options) { option in
+                if option.isHeading {
+                    Text(option.name.trimmingCharacters(in: CharacterSet(charactersIn: "= ")))
+                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary).padding(.top, Space.xs)
+                } else {
+                    row(option, values: values)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ option: ModInfo.Option, values: [String: Int]) -> some View {
+        let current = values[option.key] ?? option.defaultValue
+        let blocker = ModOptions.turnedOffBy(option, in: info, values: values)
+        let binding = Binding(get: { current }, set: { model.setOption(mod, key: option.key, value: $0) })
+        VStack(alignment: .leading, spacing: Space.xs) {
+            if option.kind == .bool {
+                Toggle(option.name, isOn: Binding(get: { current != 0 }, set: { model.setOption(mod, key: option.key, value: $0 ? 1 : 0) }))
+                    .toggleStyle(.switch)
+            } else {
+                Picker(option.name, selection: binding) {
+                    ForEach(option.choices, id: \.value) { Text($0.name).tag($0.value) }
+                }
+                .tint(Palette.accentText)
+            }
+            if !option.description.isEmpty {
+                Text(option.description).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            if let blocker {
+                Label("Turned off by “\(blocker.name)”", systemImage: "arrow.turn.down.right")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            let choice = option.choices.first { $0.value == current }
+            if let file = choice?.previewFile ?? option.previewFile, !file.isEmpty {
+                OptionPicture(mod: mod, file: file, label: choice?.name ?? option.name)
+                    .frame(maxHeight: 140)
+            }
+        }
+        .opacity(blocker == nil ? 1 : 0.5)
+        .help(option.description)
     }
 }
 

@@ -122,6 +122,45 @@ struct EngineLaunchTests {
         #expect(text == expected)
     }
 
+    @Test("A mod's FFNxConfig applies only while it is on and its option holds, lowest first, and never over the player's own choice")
+    func modConfig() async throws {
+        let w = try Self.world()
+        let toml = w.app.appending(path: "Contents/Resources/ffnx/FFNx.toml")
+        try (Self.template + "hext_patching_path = \"mods/Hext\"\ninternal_scale_x = 1\nshow_fps_extra = 1\n").write(to: toml, atomically: true, encoding: .utf8)
+        let downloads = w.root.appending(path: "dl", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: downloads, withIntermediateDirectories: true)
+        func add(_ name: String, _ id: String, _ extra: String) async throws -> String {
+            let file = downloads.appending(path: "\(name).iro")
+            try Fixtures.iro([("mod.xml", Fixtures.modXML(id: id, name: name, extra: extra))]).write(to: file)
+            return try await ModAdder.add(file, to: w.data).added[0].record.id
+        }
+        let ids = "aaaaaaaa-0000-0000-0000-00000000000"
+        let low = try await add("Low", ids + "1", "<ConfigOption><Name>Big</Name><ID>Big</ID><Type>Bool</Type><Default>0</Default></ConfigOption><FFNxConfig><hext_patching_path>null</hext_patching_path><internal_scale_x big='1'>4</internal_scale_x><fullscreen>true</fullscreen><aspect_ratio>3</aspect_ratio><show_fps_extra>2</show_fps_extra><enable_vsync>true</enable_vsync><not_a_key>1</not_a_key><internal_resolution_scale>9</internal_resolution_scale></FFNxConfig>")
+        let top = try await add("Top", ids + "2", "<FFNxConfig><show_fps_extra>7</show_fps_extra><hext_patching_path>../outside</hext_patching_path></FFNxConfig>")
+        var profile = w.profile
+        profile.mods = [.init(modID: top), .init(modID: low)]
+        func config(_ profile: Profile) throws -> String {
+            let p = try EngineLaunch.prepare(engineApp: w.app, engine: w.engine, source: w.source, profile: profile, data: w.data)
+            return try String(contentsOf: p.game.appending(path: "FFNx.toml"), encoding: .utf8)
+        }
+        var text = try config(profile)
+        #expect(text.contains("hext_patching_path = \"null\""))            // null stays the text, quoted, as GJ Materia's launcher writes it
+        #expect(text.contains("show_fps_extra = 7"))                        // the top mod wins
+        #expect(text.contains("internal_scale_x = 1"))                       // its option isn't on yet
+        #expect(text.contains("fullscreen = false") && text.contains("aspect_ratio = 2"))   // the player's and the window's keys
+        #expect(text.contains("enable_vsync = true"))                        // not an explicit choice of the player
+        #expect(text.contains("internal_resolution_scale = 9"))              // resolution is Automatic, so a mod may set it
+        #expect(!text.contains("not_a_key") && !text.contains("outside"))
+        profile.mods[1].optionValues = ["BIG": 1]
+        text = try config(profile)
+        #expect(text.contains("internal_scale_x = 4"))
+        profile.resolutionScale = 2
+        #expect(try config(profile).contains("internal_resolution_scale = 2"))
+        profile.mods[1].isOn = false
+        text = try config(profile)
+        #expect(text.contains("hext_patching_path = \"mods/Hext\"") && text.contains("internal_scale_x = 1"))
+    }
+
     @Test("Display and sound settings change only their own keys; a volume out of range is clamped")
     func settings() throws {
         let w = try Self.world()
