@@ -256,11 +256,23 @@ Acceptance:
 Status: todo
 
 ### S-022 Import saves
-As the player, I bring my saves from the Steam release into a profile.
-Screens: profiles
+As the player, I bring PC saves (from Steam, 7th Heaven or a downloaded pack) into a profile.
+Screens: profiles, import-saves
 Depends: S-006
 Acceptance:
-- [unit] Copies the save files and leaves the originals alone.
+- [unit] Copies the save files and leaves the originals alone; a file, a folder, a .zip, a .7z and a .rar all work.
+- [unit] Reads what each file holds (saves used, level, place, time) and tells an empty slot from a damaged one by its checksum.
+- [unit] Never overwrites without a save backup made first; if the backup or one copy fails, the profile's saves are as they were.
+- [self] Import into an empty profile keeps the file numbers; into a used one, taken numbers go to a free one.
+- [live] An imported save loads in the game.
+UX:
+- Flow: Profiles → Import Saves… → choose files, a folder or an archive (or drop them on the sheet) → a list of the save files found → Import → "Imported 10 files with 143 saves."
+- Surface: a sheet on the Profiles page, for the selected profile, named in the title; also in the Profile menu and the row's context menu
+- Row: checkbox, "Game 6" (the game's own number: save05.ff7 is Game 6), "15 saves, the latest at Icicle Inn, level 43, 21:14" (latest = longest play time), and a menu "Into" with Game 1 to Game 10; a taken one reads "Game 6 (replaces 3 saves)"
+- Defaults: the same number when it is free, else the first free one, else the row is off. Two rows can't go into the same one
+- States: nothing chosen yet (drop zone); reading; nothing found ("No FF7 saves here. They are files named save00.ff7 to save09.ff7."); a damaged save ("2 of 15 saves are damaged. The game will say so when you load them."); a file with nothing usable (off, can't be turned on); replaces something (says the current saves are backed up first); while the game runs, refused as restore is; failed, nothing changed
+- Words: "Import Saves…" / « Importer des sauvegardes… », "Game 6" / « Partie 6 », "Into" / « Vers », "Import" / « Importer »
+- Access: every row is one element for VoiceOver with its state; Return imports, Escape cancels
 Status: todo
 
 ### S-023 Get past the snowboard
@@ -299,6 +311,7 @@ Acceptance:
 Status: todo
 
 ## Later
+- Import saves from a PlayStation memory card; find the Steam release's own saves by itself (where the 2026 release keeps them is unknown).
 - `iros://` links from the web open in the app.
 - Boosters (speed, no encounters) and save states from the app.
 - RetroAchievements through AchievementsKit.

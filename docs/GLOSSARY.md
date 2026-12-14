@@ -13,4 +13,5 @@
 | Save backup | A dated zip of a profile's saves and savestates, made before Play when they changed | snapshot, archive | Sauvegarde de secours |
 | Shape | The picture's proportions: 4:3, 16:9, 16:10 or 21:9 | aspect ratio, stretch | Format |
 | Game Language | The language the game's text is in, set per profile | locale | Langue du jeu |
+| Save file | One of the game's ten files (`save00.ff7` to `save09.ff7`), shown as Game 1 to Game 10, each holding up to 15 saves | slot, memory card | Fichier de sauvegarde (Partie 1 à Partie 10) |
 | Savestate | A copy of the game's exact moment, kept in the profile's `savestates` folder | quick save | Sauvegarde instantanée |
