@@ -18,7 +18,7 @@ Every dependency is pinned by its scripts except `nfsu2-recompiled` (follows `ma
 | Mods | [V] NinoStyle Chibi, NinoStyle Battle and Enhanced Stock UI together, 35 hext files, 0 errors. Gameplay Tweaks loads, but its options are all off by default, so its changes are untested |
 | French | [V] the title menu. Dialogue untested |
 | Opening movie | [V] plays, on a full core. Sound and smoothness need a person |
-| Snowboard crash | [V] 2026-12-14: gone. The Icicle Inn run starts and plays on every try (four starts, three plays of 2 to 3 minutes of course, 60 FPS, no `FAULT`, no error in `ff7.log`). The end of the run and the field after it were not reached (the course takes longer than our 3-minute test limit). A person with a controller still has to finish one |
+| Snowboard crash | [V] 2026-12-14: not seen in the part played; [U] the end of the run. The Icicle Inn run starts and plays on every try (four starts, three plays of 2 to 3 minutes of course, 60 FPS, no `FAULT`, no error in `ff7.log`). The end of the run and the field after it were not reached (the course takes longer than our 3-minute test limit). A person with a controller still has to finish one |
 
 ## The game's files
 [K] Steam's 2026 release (app 3837340): `ff7/resources/ff7_1.02/ff7_en` and `ff7/workingdir/data`, with
