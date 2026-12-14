@@ -48,6 +48,8 @@ final class KeyCapture {
 
     var waiting: Waiting?
     var note: Note?
+    /// The row the note is shown on: the one that waited. The list scrolls, so a note at its top could be out of sight.
+    var noteButton: KeyMap.Button?
     private var monitor: Any?
     private var closing: (any NSObjectProtocol)?
 
@@ -56,6 +58,7 @@ final class KeyCapture {
     func start(_ waiting: Waiting, handler: @escaping (_ code: Int, _ isModifierChange: Bool, _ flags: NSEvent.ModifierFlags, _ isRepeat: Bool) -> Bool) {
         stop()
         note = nil
+        noteButton = waiting.button
         self.waiting = waiting
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { event in
             let code = Int(event.keyCode), isModifier = event.type == .flagsChanged
@@ -186,9 +189,6 @@ struct ControlsSettings: View {
         ProfileSettingsHeader()
             .onChange(of: profile.id) { model.keyCapture.stop() }
             .onDisappear { model.keyCapture.stop() }
-        if let note = model.keyCapture.note {
-            Section { NoteRow(note: note, map: profile.keyMap) }
-        }
         Section("Move") {
             ForEach(KeyMap.Button.moves, id: \.self) { KeyRow(button: $0, map: profile.keyMap) }
         }
@@ -225,6 +225,17 @@ private struct KeyRow: View {
         let waiting = model.keyCapture.waiting
         let isWaiting = waiting?.button == button
         let text = map.keysText(of: button, names: names)
+        VStack(alignment: .leading, spacing: Space.xs) {
+            keys(text: text, waiting: waiting, isWaiting: isWaiting)
+            if let note = model.keyCapture.note, model.keyCapture.noteButton == button {
+                NoteRow(note: note, map: map)
+                    .font(.callout)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func keys(text: String?, waiting: KeyCapture.Waiting?, isWaiting: Bool) -> some View {
         HStack(spacing: Space.sm) {
             Text(verbatim: button.title)
                 .frame(width: 84, alignment: .leading)
@@ -256,6 +267,7 @@ private struct KeyRow: View {
                 .accessibilityLabel(Text("Add a key to \(button.name)"))
         }
         .controlSize(.small)
+        .tint(Palette.accentText)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: "\(button.name), \(isWaiting ? String(localized: "Press a key…") : text ?? String(localized: "No key"))"))
     }

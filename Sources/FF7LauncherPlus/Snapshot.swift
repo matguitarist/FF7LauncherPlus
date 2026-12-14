@@ -426,6 +426,7 @@ enum Snapshot {
                         map.assign(40, to: .cancel, adding: true)
                         model.setting(\.keyMap, fallback: .standard).wrappedValue = map
                         model.keyCapture.note = .moved(key: 40, from: .ok)
+                        model.keyCapture.noteButton = .cancel
                         model.setting(\.rumble, fallback: .off).wrappedValue = .strong
                     }
                 }, hide: { standard() })
@@ -438,6 +439,7 @@ enum Snapshot {
                         map.assign(40, to: .menu, adding: true)
                         model.setting(\.keyMap, fallback: .standard).wrappedValue = map
                         model.keyCapture.note = .moved(key: 40, from: .ok)
+                        model.keyCapture.noteButton = .menu
                     }
                 }, hide: { standard() })
             }

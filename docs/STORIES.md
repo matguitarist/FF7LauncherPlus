@@ -265,6 +265,14 @@ Screens: play
 Depends: S-004
 Acceptance:
 - [unit] Compares recipe versions; saves, mods and profiles are untouched.
+- [unit] The old game stays and plays until the new one passes its checks; it is deleted only after that, and never while it runs.
+- [self] With an older game, Play works and the card offers the new one; a failed or canceled rebuild leaves Play as it was.
+UX:
+- Flow: Play shows a quiet card under the Play button, "A newer tested build is available" → Rebuild → the same progress as the first build → "Ready to play"
+- Surface: inline on the Play page, below Play, never in front of it; nothing pops up and nothing builds by itself
+- States: up to date (nothing shown); available, with one line on what changed, the time and the space needed; rebuilding (Play still works with the old game); failed or canceled ("Your last working game wasn't changed"); ready; while the game runs, the finished build waits for it to end
+- Words: "A newer tested build is available" / « Une nouvelle version testée du jeu est disponible », "Rebuild" / « Recompiler », "Your saves, mods and profiles stay as they are." / « Vos sauvegardes, vos mods et vos profils ne changent pas. »
+- Access: Play keeps Return; Rebuild is a secondary button
 Status: todo
 
 ### S-022 Import saves
@@ -302,6 +310,16 @@ Screens: settings-general
 Depends: S-004
 Acceptance:
 - [self] The move keeps every file and can be canceled.
+- [unit] The old folder is deleted only after every file is copied and checked; a move that stops halfway (a full disk, a drive pulled out, a quit) leaves the old folder in use and whole.
+- [unit] Links are moved as links and never followed: your copy of FF7 is not copied.
+- [self] When the drive with the data isn't connected, the app says so and waits: it never starts over with an empty folder.
+UX:
+- Flow: Settings → General → Storage shows the sizes → Move… → choose a folder → "Move 9 GB to Games?" → progress with Cancel → done, with the new place shown
+- Surface: a Storage section in Settings > General; the missing-drive state is on the Play page
+- Rows: Game, Mods, Profiles and saves, Downloads and build files, and the total; Show in Finder; Clear for downloads and build files only, which asks first
+- States: counting; moving; canceled; failed (why, and that nothing was lost); not enough room (how much is needed); a folder that can't be used (inside the data folder, inside your copy of FF7, read-only, an iCloud folder); drive not connected ("Connect “Games”, then click Try Again", or Use a New Folder, which asks first); refused while the game runs, a build runs or a mod downloads
+- Words: "Storage" / « Stockage », "Move…" / « Déplacer… », "Downloads and build files" / « Téléchargements et fichiers de compilation »
+- Access: progress is read by VoiceOver; sizes in the Mac's own units
 Status: todo
 
 ## M4 First public release (1.0.0)
