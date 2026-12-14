@@ -145,7 +145,7 @@ UX:
 - States: empty "No Mods Yet" with Add Mod… and Browse; adding; "This file isn't a FF7 mod." and why; an update keeps order, on or off, and options
 - Words: "Add Mod…" / « Ajouter un mod… », "Remove Mod" / « Retirer le mod »
 - Access: ⌘O adds, ⌘⌫ removes after asking, the file goes to the Trash
-Status: todo
+Status: done
 
 ### S-011 Turn mods on and order them
 As the player, I switch mods on for a profile and drag them into order.

@@ -9,4 +9,4 @@ rm -rf ${store:r}-data ${store:r}-data-build
 # The language goes before --selftest: AppKit reads "--selftest -AppleLanguages" as one setting.
 lang_args=()
 [ -n "${APP_LANG:-}" ] && lang_args=(-AppleLanguages "($APP_LANG)")
-APP_STORE=$store ~/Applications/FF7LauncherPlus.app/Contents/MacOS/FF7LauncherPlus $lang_args --selftest
+APP_STORE=$store "${INSTALL_DIR:-/Applications}/FF7LauncherPlus.app/Contents/MacOS/FF7LauncherPlus" $lang_args --selftest

@@ -31,12 +31,15 @@ Shared rules for how every project is laid out and named:
 - `Sources/FF7LauncherPlus/BuildModel.swift` and `BuildCard.swift` the build's state on `AppModel` and its card on the Play page.
   `PlayModel.swift` (Play, Stop, the run's end, the default profile) and `PlayCard.swift` (Play button, running, notices, the compact copy card).
   `build.sh` copies `engine/patches` to `Contents/Resources/engine-patches`.
+- `Sources/FF7Mods/` (no SwiftUI, no dependency on the Kit; own tests in `Tests/FF7ModsTests/`): `IroArchive` (reads .iro up to 0x10002 with `pread`, never whole in memory), `LZS` and `LZMA` (our own bounds-checked decoders), `XMLTree` (tolerant mod.xml reader), `ModInfo`, `ModCondition`, `ModContent`.
+  In the Kit: `ModLibrary.swift` (`<data>/Mods/<id>/` with `info.json` and `mod.iro` or `content/`), `ModAdder.swift` (file, folder, .7z, .zip, .rar into a staging folder, then an atomic move; zips go through ArchiveKit's `Zip` because tar fails on the `__MACOSX` AppleDouble entries of Mac-made zips), `ModFixture.swift` (made-up mods for tests and snapshots).
+  In the app: `ModsModel.swift` (the library on `AppModel`) and `ModsPage.swift` (list, inspector, Mods menu).
 - `engine/` our patches to the pinned engine (`engine/README.md`).
 - `docs/` the brief (`BRIEF.md`), stories (`STORIES.md`), words (`GLOSSARY.md`) and research (`research/engine.md`).
 - Shared kits: `AppShellKit`, `LauncherKit`, `LogKit`, `ProcessKit`, `ArchiveKit`, `DownloadKit`, `FileKit`,
   `AppTestKit`, `SteamKit`, and `Sparkle`.
 - `Package.swift` a Swift package. There is no Xcode project.
-- `build.sh` builds, signs, and installs `~/Applications/FF7LauncherPlus.app`.
+- `build.sh` builds, signs, and installs `/Applications/FF7LauncherPlus.app`. `INSTALL_DIR=<folder>` (also read by `tools/selftest.sh` and `tools/snap.sh`) installs and runs from another folder: use `INSTALL_DIR=~/Library/Developer/FF7LauncherPlus/app` while working, because the player's own copy may be running. This app installs in `/Applications`, not `~/Applications` like the shared convention says, at the owner's choice.
 - Release: `tools/release.sh <version>` (settings in `release.conf`, version in `Info.plist.in`). Use the `mac-release` skill.
 
 ## App rules
@@ -44,6 +47,8 @@ Shared rules for how every project is laid out and named:
 - The engine is GJ Materia, pinned to a commit (`docs/research/engine.md`). We patch it a little; we don't rewrite it.
 - Only a type called `EngineLaunch` may know the engine's environment variables. They are test hooks, not a promise.
 - Never commit, copy out or upload `ff7_en.exe`, the game's data, or anything the build generates.
+- Never commit a mod, a picture from one, or anything from the test mods folder (`~/Library/Developer/FF7LauncherPlus/test-mods`). Tests build their own small archives in code (`ModFixture`).
+- Never change or move the file the player adds as a mod: the library holds a copy (a clone when the volume allows).
 - Never write inside the player's FF7 folder. Read it in place. `game/data` in a profile is a link into it: copy it as a link, never follow it (duplicate, delete, backup, restore).
 - Rename, duplicate, delete and restore are refused while that profile's game runs. A test run's "Trash" is `<data>/Trash`, never the real one.
 - Words come from `docs/GLOSSARY.md`, in English and French.

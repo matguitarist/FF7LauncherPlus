@@ -1,6 +1,7 @@
 import AppKit
 import AppTestKit
 import FF7LauncherPlusKit
+import FF7Mods
 import LauncherKitUI
 import ProcessKit
 import SwiftUI
@@ -165,6 +166,58 @@ enum Snapshot {
                             hide: { model.backupsFor = nil; try? FileManager.default.removeItem(at: savesHome); await unready() })
             await run.shoot("saves-sheet", in: "states", window: { WindowShot.mainWindow()?.attachedSheet }, show: { await savesSheet(withBackups: true) },
                             hide: { model.backupsFor = nil; try? FileManager.default.removeItem(at: savesHome); await unready() })
+            // S-010: the Mods page, with made-up mods added through the library
+            let modsRoot = Store.folder.appending(path: "fixture-mods", directoryHint: .isDirectory)
+            @MainActor func resetMods() {
+                try? FileManager.default.removeItem(at: ModLibrary.folder(in: Store.folder))
+                try? FileManager.default.removeItem(at: modsRoot)
+                model.library = []
+                model.modSelection = nil
+                model.modMessage = nil
+                model.modAdding = nil
+                model.profiles = []
+            }
+            @MainActor func fillMods(_ specs: [ModFixture.Spec], on: Int, selected: Int?) async {
+                resetMods()
+                var ids: [String] = []
+                for spec in specs {
+                    guard let url = try? ModFixture.write(spec, in: modsRoot), let added = try? await ModAdder.add(url, to: Store.folder) else { continue }
+                    ids += added.added.map(\.record.id)
+                }
+                model.library = ModLibrary.load(in: Store.folder)
+                var profile = tablePlayed
+                profile.mods = ids.prefix(on).map { Profile.ModEntry(modID: $0) }
+                model.profiles = [profile]
+                model.selectedProfileID = profile.id
+                model.sidebar = .mods
+                model.modSelection = selected.flatMap { ids.indices.contains($0) ? ids[$0] : nil }
+            }
+            let madeUp: [ModFixture.Spec] = {
+                var a = ModFixture.Spec(id: "aaaaaaaa-0000-0000-0000-000000000001", name: "Aurora Textures")
+                a.version = "1.2"; a.description = "Sharper pictures for the field and the menus.\nMade up for snapshots."; a.color = (0.2, 0.55, 0.45)
+                var b = ModFixture.Spec(id: "aaaaaaaa-0000-0000-0000-000000000002", name: "Pocket Models")
+                b.version = "2.0"; b.author = "Another Author"; b.category = "Models"; b.color = (0.55, 0.4, 0.2)
+                var c = ModFixture.Spec(id: "aaaaaaaa-0000-0000-0000-000000000003", name: "Soft Fonts")
+                c.version = "0.9"; c.category = "User Interface"; c.color = (0.35, 0.35, 0.6)
+                var d = ModFixture.Spec(id: "aaaaaaaa-0000-0000-0000-000000000004", name: "Jobs Demo")
+                d.category = "Gameplay"; d.extra = "<LoadLibrary>Jobs.dll</LoadLibrary>"; d.color = (0.6, 0.3, 0.3)
+                d.description = "Loads a Windows library."
+                var e = ModFixture.Spec(id: "aaaaaaaa-0000-0000-0000-000000000005", name: "Quiet Music")
+                e.category = "Music"; e.color = (0.3, 0.5, 0.6)
+                return [a, b, c, d, e]
+            }()
+            await run.shoot("mods-empty", in: "states", show: { resetMods(); model.profiles = [tablePlayed]; model.selectedProfileID = tablePlayed.id; model.sidebar = .mods }, hide: { resetMods() })
+            await run.shoot("mods-adding", in: "states", show: {
+                resetMods(); model.profiles = [tablePlayed]; model.selectedProfileID = tablePlayed.id; model.sidebar = .mods
+                model.modAdding = ModAddState(name: "Aurora Textures.7z", stage: .unpacking, waiting: 1)
+            }, hide: { resetMods() })
+            await run.shoot("mods-not-a-mod", in: "states", show: {
+                resetMods(); model.profiles = [tablePlayed]; model.selectedProfileID = tablePlayed.id; model.sidebar = .mods
+                model.modMessage = AppModel.message(for: .notAMod(.nothingInside), file: "Notes.zip")
+            }, hide: { resetMods() })
+            await run.shoot("mods-several", in: "states", show: { await fillMods(madeUp, on: 3, selected: 0) }, hide: { resetMods() })
+            await run.shoot("mods-windows-code", in: "states", show: { await fillMods(madeUp, on: 3, selected: 3) }, hide: { resetMods() })
+            resetMods()
             model.forgetCopy()
             await model.findCopies()
 

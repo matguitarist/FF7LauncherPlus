@@ -1,4 +1,5 @@
 import CryptoKit
+import FF7Mods
 import Foundation
 import ProcessKit
 
@@ -45,6 +46,8 @@ public enum EngineLaunch {
         public var executable: URL
         public var environment: [String: String]
         public var log: URL
+        /// Mods left out of the list, and why, in English, for the log.
+        public var notes: [String] = []
     }
 
     /// Variables a test run may add. Nothing else in FF7_* ever reaches the game.
@@ -132,7 +135,7 @@ public enum EngineLaunch {
     /// Makes the profile's folders ready: see the type's comment. Safe to repeat; `save/` and `savestates/` are never
     /// touched, and what is already right isn't written again.
     public static func prepare(engineApp: URL, engine: EngineInfo, source: GameSource, profile: Profile, data: URL,
-                               test: [String: String] = [:]) throws(Failure) -> Prepared {
+                               test: [String: String] = [:], library: [LibraryMod]? = nil) throws(Failure) -> Prepared {
         let fm = FileManager.default
         let executable = engineApp.appending(path: "Contents/MacOS/GJ Materia")
         guard fm.isExecutableFile(atPath: executable.path) else { throw .engineMissing }
@@ -145,6 +148,7 @@ public enum EngineLaunch {
         let mods = home.appending(path: "mods", directoryHint: .isDirectory)
         let resources = engineApp.appending(path: "Contents/Resources", directoryHint: .isDirectory)
         let language = language(of: profile, in: source)
+        let plan = ModList.plan(profile.mods, library: library ?? ModLibrary.load(in: data))
         do {
             for folder in [game, game.appending(path: "save"), mods, home.appending(path: "savestates"), home.appending(path: "icloud")] {
                 try fm.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -156,7 +160,7 @@ public enum EngineLaunch {
             let variables = resources.appending(path: "7thHeaven.var")
             if fm.fileExists(atPath: variables.path) { try copyIfDifferent(variables, to: mods.appending(path: "7thHeaven.var")) }
             try writeFontFix(source: source, in: mods)
-            let list = Data(ModList.xml(language: language, mods: profile.mods).utf8)
+            let list = Data(ModList.xml(language: language, items: plan.items).utf8)
             if fm.contents(atPath: mods.appending(path: "profile.xml").path) != list {
                 try list.write(to: mods.appending(path: "profile.xml"), options: .atomic)
             }
@@ -167,7 +171,7 @@ public enum EngineLaunch {
         }
         return Prepared(home: home, game: game, executable: executable,
                         environment: environment(home: home, game: game, fullScreen: profile.fullScreen, shape: profile.shape, test: test),
-                        log: log(in: home))
+                        log: log(in: home), notes: plan.notes)
     }
 
     // MARK: Steps
@@ -293,19 +297,46 @@ public enum EngineLaunch {
     }
 }
 
-/// `mods/profile.xml`: the player's mods in load order, then the font fix as the last one.
+/// `mods/profile.xml`: the player's mods that are on, in load order, each by the absolute path of its content, then the font fix.
 public enum ModList {
-    public static func xml(language: Profile.GameLanguage, mods: [Profile.ModEntry]) -> String {
+    /// A mod the game will load, and the option values the player chose for it in this profile.
+    public struct Item: Sendable {
+        public var mod: LibraryMod
+        public var chosen: [String: Int]
+    }
+
+    public struct Plan: Sendable {
+        public var items: [Item] = []
+        /// What was left out and why, in English, for the log.
+        public var notes: [String] = []
+    }
+
+    /// The mods of a profile that the game can load: on, in the library, with their files there, and without Windows code.
+    /// What can't be loaded is left out and said in `notes`, never an error: one missing mod doesn't stop the game.
+    public static func plan(_ entries: [Profile.ModEntry], library: [LibraryMod]) -> Plan {
+        var plan = Plan()
+        let known = Dictionary(library.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var seen: Set<String> = []
+        for entry in entries where entry.isOn && entry.modID != EngineLaunch.fixesFolder && !entry.modID.isEmpty && seen.insert(entry.modID).inserted {
+            guard let mod = known[entry.modID] else { plan.notes.append("Left out \(entry.modID): it is not in the library"); continue }
+            guard mod.exists else { plan.notes.append("Left out “\(mod.name)”: its files are gone"); continue }
+            guard !mod.needsWindowsCode else { plan.notes.append("Left out “\(mod.name)”: it needs Windows code"); continue }
+            plan.items.append(Item(mod: mod, chosen: entry.optionValues))
+        }
+        return plan
+    }
+
+    public static func xml(language: Profile.GameLanguage, items: [Item]) -> String {
         var text = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Profile Language=\"\(escape(language.rawValue))\">\n"
-        for mod in mods where mod.modID != EngineLaunch.fixesFolder && !mod.modID.isEmpty {
-            text += "  <Mod Path=\"\(escape(mod.modID))\""
-            if !mod.isOn { text += " Enabled=\"false\"" }
-            if mod.optionValues.isEmpty {
+        for item in items {
+            text += "  <Mod Path=\"\(escape(item.mod.contentURL.path))\""
+            let options = item.chosen.map { ($0.key.lowercased(), $0.value) }.sorted { $0.0 < $1.0 }
+            if options.isEmpty {
                 text += " />\n"
                 continue
             }
             text += ">\n"
-            for (id, value) in mod.optionValues.sorted(by: { $0.key < $1.key }) {
+            for (id, value) in options {
                 text += "    <Option ID=\"\(escape(id))\" Value=\"\(value)\" />\n"
             }
             text += "  </Mod>\n"

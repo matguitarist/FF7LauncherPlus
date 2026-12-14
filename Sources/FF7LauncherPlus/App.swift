@@ -39,6 +39,7 @@ struct FF7LauncherPlusApp: App {
             ToolbarCommands()
             PageCommands(pages: SidebarItem.allCases, title: \.title) { model.sidebar = $0 }
             ProfileCommands(model: model)
+            ModCommands(model: model)
             CommandMenu("Game") {
                 Button("Play") { model.sidebar = .play; Task { await model.play() } }
                     .keyboardShortcut("r", modifiers: .command)
@@ -160,6 +161,16 @@ final class AppModel {
     /// The profile Play is starting, until the game's record exists.
     @ObservationIgnored var startingProfileID: UUID?
 
+    /// The mod library (ModsModel.swift).
+    var library: [LibraryMod] = []
+    var modSelection: String?
+    var modAdding: ModAddState?
+    var modMessage: ModMessage?
+    var removeTarget: LibraryMod?
+    @ObservationIgnored var modQueue: [URL] = []
+    @ObservationIgnored var modWorker: Task<Void, Never>?
+    @ObservationIgnored var modCancel: Shell.CancelFlag?
+
     /// The build (BuildModel.swift).
     var build = BuildState.idle
     var engine: EngineInfo?
@@ -188,6 +199,7 @@ final class AppModel {
 
     func load() {
         loadEngine()
+        startMods()
         log.post(.info, "Opened the data folder", source: "App")
     }
 }

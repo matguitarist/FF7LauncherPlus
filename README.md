@@ -16,7 +16,7 @@ Unofficial: not affiliated with Square Enix, GJ Materia, FFNx or Tsunamods. It s
 
 ## Build
 
-`./build.sh` needs macOS 26, Apple silicon, and Xcode's tools. It installs `~/Applications/FF7LauncherPlus.app`.
+`./build.sh` needs macOS 26, Apple silicon, and Xcode's tools. It installs `/Applications/FF7LauncherPlus.app` (`INSTALL_DIR=<folder> ./build.sh` installs elsewhere).
 
 ## License
 

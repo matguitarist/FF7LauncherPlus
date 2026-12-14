@@ -25,10 +25,14 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/SteamKit", from: "0.2.0"),
     ],
     targets: [
+        // 7th Heaven mods: .iro archives, mod.xml, load order and conditions. No SwiftUI and no dependency on the rest, so it can become a kit.
+        .target(name: "FF7Mods"),
         // Rules and data logic with no SwiftUI, so tests run without the app.
         .target(
             name: "FF7LauncherPlusKit",
             dependencies: [
+                "FF7Mods",
+                .product(name: "FileKit", package: "FileKit"),
                 .product(name: "LauncherKit", package: "LauncherKit"),
                 .product(name: "LogKit", package: "LogKit"),
                 .product(name: "ProcessKit", package: "ProcessKit"),
@@ -41,6 +45,7 @@ let package = Package(
             name: "FF7LauncherPlus",
             dependencies: [
                 "FF7LauncherPlusKit",
+                "FF7Mods",
                 .product(name: "AppShellUpdates", package: "AppShellKit"),
                 .product(name: "LauncherKitUI", package: "LauncherKit"),
                 .product(name: "LogKitUI", package: "LogKit"),
@@ -55,10 +60,12 @@ let package = Package(
             // Sparkle.framework sits in Contents/Frameworks (build.sh copies it).
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
         ),
+        .testTarget(name: "FF7ModsTests", dependencies: ["FF7Mods"]),
         .testTarget(
             name: "FF7LauncherPlusKitTests",
             dependencies: [
                 "FF7LauncherPlusKit",
+                "FF7Mods",
                 .product(name: "ArchiveKit", package: "ArchiveKit"),
                 .product(name: "ProcessKit", package: "ProcessKit"),
                 .product(name: "DownloadKit", package: "DownloadKit"),

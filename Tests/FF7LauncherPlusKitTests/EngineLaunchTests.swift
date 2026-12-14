@@ -278,36 +278,6 @@ struct EngineLaunchTests {
     }
 }
 
-@Suite("ModList")
-struct ModListTests {
-    @Test("The font fix is the last mod, whatever the list holds, and names are escaped")
-    func fixesLast() {
-        let mods = [
-            Profile.ModEntry(modID: "a&b <\"c\"> 'd'", isOn: false, optionValues: ["x\"y": 2, "a": 1]),
-            Profile.ModEntry(modID: "fixes"),
-            Profile.ModEntry(modID: "plain"),
-            Profile.ModEntry(modID: "bell\u{7}\u{1}end"),
-        ]
-        let xml = ModList.xml(language: .fr, mods: mods)
-        #expect(xml == """
-        <?xml version="1.0" encoding="utf-8"?>
-        <Profile Language="fr">
-          <Mod Path="a&amp;b &lt;&quot;c&quot;&gt; &apos;d&apos;" Enabled="false">
-            <Option ID="a" Value="1" />
-            <Option ID="x&quot;y" Value="2" />
-          </Mod>
-          <Mod Path="plain" />
-          <Mod Path="bellend" />
-          <Mod Path="fixes" />
-        </Profile>
-
-        """)
-        let parser = XMLParser(data: Data(xml.utf8))
-        #expect(parser.parse())
-        #expect(ModList.xml(language: .en, mods: []).hasSuffix("  <Mod Path=\"fixes\" />\n</Profile>\n"))
-    }
-}
-
 @Suite("Running a game")
 struct GameProcessTests {
     static func sleeper() throws -> Process {

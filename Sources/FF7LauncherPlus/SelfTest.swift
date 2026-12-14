@@ -2,6 +2,7 @@ import AppKit
 import CoreGraphics
 import AppTestKit
 import FF7LauncherPlusKit
+import FF7Mods
 import Foundation
 import LauncherKit
 import LogKit
@@ -395,6 +396,29 @@ extension SelfTest {
             let toml = (try? String(contentsOf: gameFile(b, "game/FFNx.toml"), encoding: .utf8)) ?? ""
             return toml.contains("external_music_volume = 100\n") && toml.contains("external_sfx_volume = 100\n") && toml.contains("aspect_ratio = 2\n")
         }())
+
+        // S-010: a mod added from a file is in the library, on in this profile, and Play lists it by absolute path
+        model.select(a.id)
+        let modsDir = fm.temporaryDirectory.appending(path: "selftest-mods-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: modsDir) }
+        if let url = try? ModFixture.write(.init(id: "bbbbbbbb-0000-0000-0000-00000000000a", name: "Self Test Mod"), in: modsDir) {
+            model.addMods([url])
+            _ = await wait(30) { model.modWorker == nil && !model.library.isEmpty }
+            check("a mod added from a file is in the library and on in the profile Play uses",
+                  model.library.count == 1 && model.modRows.first?.isOn == true && model.modSelection == model.library.first?.id)
+            check("your own file was not touched", fm.fileExists(atPath: url.path))
+            check("Play lists it in profile.xml by absolute path", await play(model) && {
+                let xml = (try? String(contentsOf: gameFile(a, "mods/profile.xml"), encoding: .utf8)) ?? ""
+                return xml.contains(Store.folder.path) && xml.contains("mod.iro")
+            }())
+            if let mod = model.library.first {
+                await model.remove(mod)
+                check("Remove Mod puts it in the Trash and forgets it in every profile",
+                      model.library.isEmpty && model.profiles.allSatisfy { $0.mods.isEmpty } && fm.fileExists(atPath: url.path))
+            }
+        } else {
+            check("a made-up mod could be written", false)
+        }
 
         check("no game of ours is left running", EngineLaunch.runningGames(in: Store.folder).isEmpty)
         model.profiles = []

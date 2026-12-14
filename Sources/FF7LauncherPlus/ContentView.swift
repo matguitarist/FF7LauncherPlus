@@ -8,6 +8,8 @@ struct ContentView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openSettings) private var openSettings
 
+    private func addMods(_ urls: [URL]) { model.addMods(urls) }
+
     var body: some View {
         @Bindable var model = model
         NavigationSplitView {
@@ -34,11 +36,7 @@ struct ContentView: View {
             case .play:
                 PlayPage()
             case .mods:
-                EmptyPage(
-                    page: .mods,
-                    symbol: SidebarItem.mods.symbol,
-                    title: "No Mods Yet",
-                    message: "Mods that change the game will be listed here. You turn them on, set their options, and choose their load order.")
+                ModsPage()
             case .browse:
                 EmptyPage(
                     page: .browse,
@@ -51,6 +49,11 @@ struct ContentView: View {
             }
         }
         .noInitialFocus()
+        .dropDestination(for: URL.self) { urls, _ in
+            // Mods dropped anywhere in the window; the Play page's own drop (your copy of FF7) takes precedence there.
+            addMods(urls)
+            return true
+        }
         .modifier(ProfileDialogs())
         .task {
             model.load()

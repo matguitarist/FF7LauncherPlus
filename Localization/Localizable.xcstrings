@@ -21,6 +21,16 @@
         }
       }
     },
+    "%lld more waiting": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld en attente"
+          }
+        }
+      }
+    },
     "1 left": {
       "localizations": {
         "fr": {
@@ -181,12 +191,102 @@
         }
       }
     },
+    "Add": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter"
+          }
+        }
+      }
+    },
+    "Add Mod": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un mod"
+          }
+        }
+      }
+    },
+    "Add Mod…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un mod…"
+          }
+        }
+      }
+    },
+    "Add Mod… (⌘O)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un mod… (⌘O)"
+          }
+        }
+      }
+    },
     "Add Task": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter"
+          }
+        }
+      }
+    },
+    "Add an .iro file, a .7z, .zip or .rar archive, or a folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez un fichier .iro, une archive .7z, .zip ou .rar, ou un dossier."
+          }
+        }
+      }
+    },
+    "Added %lld mods.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mods ajoutés."
+          }
+        }
+      }
+    },
+    "Added from %@ on %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouté depuis %@ le %@"
+          }
+        }
+      }
+    },
+    "Added “%@”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » ajouté."
+          }
+        }
+      }
+    },
+    "Adding “%@”…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajout de « %@ »…"
           }
         }
       }
@@ -531,6 +631,16 @@
         }
       }
     },
+    "Choose mods: .iro files, .7z, .zip or .rar archives, or folders.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez des mods : fichiers .iro, archives .7z, .zip ou .rar, ou dossiers."
+          }
+        }
+      }
+    },
     "Choose the folder named “FINAL FANTASY VII Steam Edition”, or drop it on this page.": {
       "localizations": {
         "fr": {
@@ -571,6 +681,16 @@
         }
       }
     },
+    "Copying…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie…"
+          }
+        }
+      }
+    },
     "Create": {
       "localizations": {
         "fr": {
@@ -597,6 +717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimer…"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
           }
         }
       }
@@ -727,6 +857,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Récupération des bibliothèques"
+          }
+        }
+      }
+    },
+    "Files are gone": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers introuvables"
+          }
+        }
+      }
+    },
+    "Finishing…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finalisation…"
           }
         }
       }
@@ -871,12 +1021,32 @@
         }
       }
     },
+    "It couldn’t be saved: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de l’enregistrer : %@"
+          }
+        }
+      }
+    },
     "It starts with its own saves and the game’s default settings.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Il démarre avec ses propres sauvegardes et les réglages par défaut du jeu."
+          }
+        }
+      }
+    },
+    "Its picture, description and options show here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son image, sa description et ses options s’affichent ici."
           }
         }
       }
@@ -1011,6 +1181,16 @@
         }
       }
     },
+    "Mods that change the game are listed here. Add an .iro file, a .7z, .zip or .rar archive, or a folder, or drop it on this window.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les mods qui modifient le jeu sont listés ici. Ajoutez un fichier .iro, une archive .7z, .zip ou .rar, ou un dossier, ou déposez-le sur cette fenêtre."
+          }
+        }
+      }
+    },
     "Mods that change the game will be listed here. You turn them on, set their options, and choose their load order.": {
       "localizations": {
         "fr": {
@@ -1057,6 +1237,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nom"
+          }
+        }
+      }
+    },
+    "Needs Windows code": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code Windows requis"
+          }
+        }
+      }
+    },
+    "Needs Windows code; FF7 Launcher Plus can’t run it": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite du code Windows ; FF7 Launcher Plus ne peut pas l’exécuter"
           }
         }
       }
@@ -1157,6 +1357,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rien n’a été modifié. Compiler le jeu reprend là où il s’était arrêté."
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé"
           }
         }
       }
@@ -1311,6 +1531,16 @@
         }
       }
     },
+    "Reading its description…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture de sa description…"
+          }
+        }
+      }
+    },
     "Reading your game files": {
       "localizations": {
         "fr": {
@@ -1337,6 +1567,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recette %@"
+          }
+        }
+      }
+    },
+    "Remove Mod": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer le mod"
+          }
+        }
+      }
+    },
+    "Remove Mod…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer le mod…"
+          }
+        }
+      }
+    },
+    "Remove “%@”?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer « %@ » ?"
           }
         }
       }
@@ -1447,6 +1707,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Écran"
+          }
+        }
+      }
+    },
+    "Select a Mod": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un mod"
           }
         }
       }
@@ -1611,6 +1881,26 @@
         }
       }
     },
+    "The archive can’t be unpacked. It may be damaged.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de décompresser l’archive. Elle est peut-être endommagée."
+          }
+        }
+      }
+    },
+    "The archive tries to write outside its folder, so nothing was added.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’archive tente d’écrire hors de son dossier, rien n’a donc été ajouté."
+          }
+        }
+      }
+    },
     "The backup could not be finished: %@": {
       "localizations": {
         "fr": {
@@ -1687,6 +1977,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le moteur n’a pas pu être téléchargé. Vérifiez votre connexion à Internet et qu’un pare-feu comme LuLu ou Little Snitch ne bloque pas FF7 Launcher Plus, puis réessayez."
+          }
+        }
+      }
+    },
+    "The game can’t read this .iro. It may be damaged or from a newer tool.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu ne peut pas lire cet .iro. Il est peut-être endommagé ou créé par un outil plus récent."
           }
         }
       }
@@ -1811,6 +2111,16 @@
         }
       }
     },
+    "The mod’s copy in the library goes to the Trash, and every profile stops using it. Your original file is not touched.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La copie du mod dans la bibliothèque va à la Corbeille et plus aucun profil ne l’utilise. Votre fichier d’origine n’est pas touché."
+          }
+        }
+      }
+    },
     "The new language applies after a restart.": {
       "localizations": {
         "fr": {
@@ -1841,12 +2151,42 @@
         }
       }
     },
+    "There is no mod inside “%@”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a aucun mod dans « %@ »."
+          }
+        }
+      }
+    },
+    "There isn’t enough room on this Mac to add it: it needs %@ and %@ is free.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a pas assez de place sur ce Mac pour l’ajouter : il faut %@ et %@ sont libres."
+          }
+        }
+      }
+    },
     "These settings change “%@” only. Each profile has its own.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ces réglages ne changent que « %@ ». Chaque profil a les siens."
+          }
+        }
+      }
+    },
+    "This file isn’t a FF7 mod.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier n’est pas un mod de FF7."
           }
         }
       }
@@ -1877,6 +2217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ceci est une autre version de FF7. Il vous faut l’édition Steam de 2026."
+          }
+        }
+      }
+    },
+    "This mod has no mod.xml, so its name comes from the file and it has no options. All its files apply.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce mod n’a pas de mod.xml : son nom vient du fichier et il n’a pas d’options. Tous ses fichiers s’appliquent."
           }
         }
       }
@@ -1917,6 +2267,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réessayer"
+          }
+        }
+      }
+    },
+    "Unpacking…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décompression…"
+          }
+        }
+      }
+    },
+    "Updated “%@”. Its place, state and options are kept.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » mis à jour. Sa place, son état et ses options sont conservés."
           }
         }
       }
@@ -2177,6 +2547,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "« %@ » n’a pas pu être mis à la corbeille. %@"
+          }
+        }
+      }
+    },
+    "“%@” could not be removed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » n’a pas pu être retiré."
+          }
+        }
+      }
+    },
+    "“%@” is not there any more.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » n’existe plus."
           }
         }
       }

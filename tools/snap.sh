@@ -4,7 +4,7 @@
 #        APP_SNAPSHOT_PAGES=all,settings tools/snap.sh
 #        APP_LANG=en tools/snap.sh   in English (default: the Mac's language)
 set -u
-app=~/Applications/FF7LauncherPlus.app/Contents/MacOS/FF7LauncherPlus
+app="${INSTALL_DIR:-/Applications}/FF7LauncherPlus.app/Contents/MacOS/FF7LauncherPlus"
 store=/tmp/FF7LauncherPlus-test.store
 shots=/tmp/FF7LauncherPlus-shots
 # A crashed run leaves saved window state, and the next launch would wait on a "reopen windows?" alert.

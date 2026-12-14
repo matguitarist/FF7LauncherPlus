@@ -1,9 +1,11 @@
 #!/bin/zsh
-# Builds FF7LauncherPlus and installs it to ~/Applications/FF7LauncherPlus.app.
+# Builds FF7LauncherPlus and installs it to $INSTALL_DIR/FF7LauncherPlus.app (INSTALL_DIR defaults to /Applications,
+# which differs from my other apps' ~/Applications at the owner's choice).
 # Build products live in ~/Library/Developer/FF7LauncherPlus, outside the repo
 # (and outside Dropbox or iCloud, which would try to sync them).
 #
 # Usage: ./build.sh            release build, install
+#        INSTALL_DIR=<folder> ./build.sh   install there instead of /Applications (tests and snapshots use their own)
 #        ./build.sh --debug    debug build, install
 #        ./build.sh --open     install, then quit the running copy and open the new one
 set -euo pipefail
@@ -33,8 +35,9 @@ if [[ -n "$stale" ]]; then
   exit 1
 fi
 
-app="$HOME/Applications/$name.app"
-mkdir -p "$HOME/Applications"
+install_dir="${INSTALL_DIR:-/Applications}"
+app="$install_dir/$name.app"
+mkdir -p "$install_dir"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin" "$app/Contents/MacOS/$name"
