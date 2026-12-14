@@ -206,6 +206,11 @@ enum Snapshot {
                 e.category = "Music"; e.color = (0.3, 0.5, 0.6)
                 return [a, b, c, d, e]
             }()
+            var withRules = madeUp
+            withRules[1].extra = "<OrderConstraints><Before>aaaaaaaa-0000-0000-0000-000000000001</Before></OrderConstraints>"
+            withRules[2].extra = "<Compatibility><Require ModID='aaaaaaaa-0000-0000-0000-0000000000ff'>Base Textures</Require></Compatibility>"
+            withRules[4].extra = "<Compatibility><Forbid ModID='aaaaaaaa-0000-0000-0000-000000000001'>Aurora Textures</Forbid></Compatibility>"
+            await run.shoot("mods-problems", in: "states", show: { await fillMods(withRules, on: 5, selected: 1) }, hide: { resetMods() })
             await run.shoot("mods-empty", in: "states", show: { resetMods(); model.profiles = [tablePlayed]; model.selectedProfileID = tablePlayed.id; model.sidebar = .mods }, hide: { resetMods() })
             await run.shoot("mods-adding", in: "states", show: {
                 resetMods(); model.profiles = [tablePlayed]; model.selectedProfileID = tablePlayed.id; model.sidebar = .mods

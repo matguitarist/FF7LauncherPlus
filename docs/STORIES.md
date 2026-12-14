@@ -161,7 +161,7 @@ UX:
 - States: a problem shows in the row ("Needs X", "Doesn't work with X", "Must be above X") and Play says how many, without blocking
 - Words: "Higher mods win" / « Les mods du haut l'emportent », "Fix Order" / « Corriger l'ordre »
 - Access: Space switches the selected mod; every move is announced and can be undone
-Status: todo
+Status: done
 
 ### S-012 Choose a mod's options
 As the player, I choose a mod's options with its own descriptions and pictures.

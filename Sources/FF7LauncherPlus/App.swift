@@ -167,6 +167,8 @@ final class AppModel {
     var modAdding: ModAddState?
     var modMessage: ModMessage?
     var removeTarget: LibraryMod?
+    @ObservationIgnored var modUndo: UndoManager?
+    @ObservationIgnored let modUndoTarget = ModUndoTarget()
     @ObservationIgnored var modQueue: [URL] = []
     @ObservationIgnored var modWorker: Task<Void, Never>?
     @ObservationIgnored var modCancel: Shell.CancelFlag?

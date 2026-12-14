@@ -158,6 +158,9 @@ struct ModMessageView: View {
                     Text(title).fontWeight(.semibold)
                     Text(why).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
+            case .note(let text):
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                Text(text).fixedSize(horizontal: false, vertical: true)
             case .added(let names, let updated):
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                 Text(addedText(names, updated)).fixedSize(horizontal: false, vertical: true)
@@ -185,9 +188,11 @@ struct ModMessageView: View {
 struct ModList: View {
     @Environment(AppModel.self) private var model
     let rows: [ModRowData]
+    @Environment(\.undoManager) private var undoManager
 
     var body: some View {
         @Bindable var model = model
+        let problems = model.modProblems
         VStack(spacing: 0) {
             VStack(spacing: Space.sm) {
                 if let adding = model.modAdding { AddingBanner(state: adding) }
@@ -195,12 +200,16 @@ struct ModList: View {
             }
             .padding(.horizontal, Space.margin)
             .padding(.top, model.modAdding != nil || model.modMessage != nil ? Space.md : 0)
+            ModListHeader()
             List(selection: $model.modSelection) {
                 ForEach(rows) { row in
-                    ModRowView(row: row)
+                    ModRowView(row: row, problems: problems[row.id] ?? [])
                         .tag(row.id)
                 }
+                .onMove { model.moveMods(from: $0, to: $1) }
             }
+            .onAppear { model.modUndo = undoManager }
+            .onChange(of: undoManager) { _, new in model.modUndo = new }
             .onKeyPress(.space) {
                 guard let id = model.modSelection, let row = rows.first(where: { $0.id == id }) else { return .ignored }
                 model.setMod(id, on: !row.isOn)
@@ -210,9 +219,48 @@ struct ModList: View {
     }
 }
 
+/// The profile Play uses, with its picker; the rule for the list; Fix Order.
+struct ModListHeader: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let profile = model.shownProfile
+        VStack(alignment: .leading, spacing: Space.xs) {
+            HStack(spacing: Space.md) {
+                if model.profiles.count > 1 {
+                    Picker("Profile", selection: Binding(get: { profile.id }, set: { model.select($0) })) {
+                        ForEach(model.profiles) { Text($0.name).tag($0.id) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                    .tint(Palette.accentText)
+                } else {
+                    Text(profile.name).fontWeight(.semibold).lineLimit(1)
+                }
+                Spacer(minLength: Space.sm)
+                Button("Fix Order") { model.fixOrder() }
+                    .controlSize(.small)
+                    .tint(Palette.accentText)
+                    .fixedSize()
+                    .help("Put the mods in an order that meets each one’s rules, moving as few as possible")
+            }
+            HStack(spacing: Space.md) {
+                Text("Higher mods win").foregroundStyle(.secondary)
+                if model.isRunning(profile) {
+                    Label("Takes effect the next time you play", systemImage: "clock.arrow.circlepath").foregroundStyle(.secondary)
+                }
+            }
+            .font(.caption)
+        }
+        .padding(.horizontal, Space.margin)
+        .padding(.vertical, Space.sm)
+    }
+}
+
 struct ModRowView: View {
     @Environment(AppModel.self) private var model
     let row: ModRowData
+    var problems: [ModOrder.Problem] = []
 
     var body: some View {
         HStack(spacing: Space.md) {
@@ -230,6 +278,10 @@ struct ModRowView: View {
                 } else if !row.mod.exists {
                     Label("Files are gone", systemImage: "questionmark.folder")
                         .font(.caption).foregroundStyle(.orange).lineLimit(1)
+                } else if let first = problems.first {
+                    Label(problems.count > 1 ? AppModel.text(for: first) + " (+\(problems.count - 1))" : AppModel.text(for: first), systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption).foregroundStyle(.orange).lineLimit(2)
+                        .help(problems.map(AppModel.text(for:)).joined(separator: "\n"))
                 } else {
                     Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
@@ -304,6 +356,14 @@ struct ModCommands: Commands {
         CommandMenu("Mods") {
             Button("Add Mod…") { model.presentAddPanel() }
                 .keyboardShortcut("o", modifiers: .command)
+            Button("Move Up") { model.moveSelectedMod(up: true) }
+                .keyboardShortcut(.upArrow, modifiers: [.option, .command])
+                .disabled(model.sidebar != .mods || model.selectedMod == nil)
+            Button("Move Down") { model.moveSelectedMod(up: false) }
+                .keyboardShortcut(.downArrow, modifiers: [.option, .command])
+                .disabled(model.sidebar != .mods || model.selectedMod == nil)
+            Button("Fix Order") { model.sidebar = .mods; model.fixOrder() }
+                .disabled(model.library.isEmpty)
             Divider()
             Button("Remove Mod…") { model.sidebar = .mods; model.askRemove() }
                 .keyboardShortcut(.delete, modifiers: .command)

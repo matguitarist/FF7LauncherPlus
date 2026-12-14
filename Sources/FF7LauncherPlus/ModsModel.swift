@@ -17,6 +17,7 @@ enum ModMessage: Equatable {
     /// A file that couldn't be added, and why (already in the app's language).
     case failed(file: String, title: String, why: String)
     case added(names: [String], updated: Bool)
+    case note(String)
 }
 
 /// One line of the Mods list for the profile Play uses.
@@ -59,6 +60,7 @@ extension AppModel {
 
     /// At launch: the library, after clearing what a cut-short add left behind.
     func startMods() {
+        modUndoTarget.model = self
         let data = Store.folder
         ModLibrary.removeStaging(in: data)
         library = ModLibrary.load(in: data)
@@ -79,6 +81,93 @@ extension AppModel {
         }
         saveProfiles()
         log.post(.info, "\(on ? "Turned on" : "Turned off") “\(mod.name)” for “\(profiles[index].name)”", source: "Mods")
+    }
+
+    // MARK: Order (S-011)
+
+    /// The problems of the mods that are on, by mod id: what they need, what they can't be with, what order they want.
+    var modProblems: [String: [ModOrder.Problem]] {
+        let rows = modRows
+        let items = rows.filter(\.isInProfile).map { ModOrder.Item(id: $0.id, name: $0.mod.name, isOn: $0.isOn, info: $0.mod.info) }
+        let everything = library.map { ModOrder.Item(id: $0.id, name: $0.name, isOn: false, info: $0.info) }
+        return ModOrder.problems(items, library: everything)
+    }
+
+    var modProblemCount: Int { modProblems.values.reduce(0) { $0 + $1.count } }
+
+    static func text(for problem: ModOrder.Problem) -> String {
+        switch problem {
+        case .needs(let name, let versions):
+            versions.isEmpty ? String(localized: "Needs \(name)") : String(localized: "Needs \(name) \(versions)")
+        case .conflicts(let name): String(localized: "Doesn’t work with \(name)")
+        case .mustBeAbove(let name): String(localized: "Must be above \(name)")
+        case .mustBeBelow(let name): String(localized: "Must be below \(name)")
+        }
+    }
+
+    /// Drag in the list.
+    func moveMods(from source: IndexSet, to destination: Int) {
+        var ids = modRows.map(\.id)
+        ids.move(fromOffsets: source, toOffset: destination)
+        guard let moved = source.first.flatMap({ modRows.indices.contains($0) ? modRows[$0].mod.name : nil }) else { return }
+        applyOrder(ids, announcement: String(localized: "Moved “\(moved)”"))
+    }
+
+    /// ⌥⌘↑ and ⌥⌘↓.
+    func moveSelectedMod(up: Bool) {
+        let rows = modRows
+        guard let id = modSelection, let at = rows.firstIndex(where: { $0.id == id }) else { return }
+        let to = up ? at - 1 : at + 1
+        guard rows.indices.contains(to) else { return }
+        var ids = rows.map(\.id)
+        ids.swapAt(at, to)
+        applyOrder(ids, announcement: String(localized: "Moved “\(rows[at].mod.name)” to place \(to + 1) of \(rows.count)"))
+    }
+
+    /// Fix Order: a stable sort that meets every Before and After rule, or the mods that loop.
+    func fixOrder() {
+        let items = modRows.map { ModOrder.Item(id: $0.id, name: $0.mod.name, isOn: $0.isOn, info: $0.mod.info) }
+        switch ModOrder.fix(items) {
+        case .sorted(let ids):
+            guard ids != items.map(\.id) else {
+                modMessage = .note(String(localized: "The order already meets every rule."))
+                return
+            }
+            applyOrder(ids, announcement: String(localized: "Order fixed"))
+        case .cycle(let names):
+            log.post(.warning, "Fix Order: these mods' rules loop: \(names.joined(separator: ", "))", source: "Mods")
+            modMessage = .failed(file: "", title: String(localized: "The order can’t be fixed."),
+                                 why: String(localized: "These mods each want to be above another: \(names.joined(separator: ", ")). Turn one off."))
+        }
+    }
+
+    /// Writes the order to the profile, announces it and registers its undo.
+    private func applyOrder(_ ids: [String], announcement: String) {
+        guard let profile = currentProfile, let index = profiles.firstIndex(where: { $0.id == profile.id }) else { return }
+        let before = profiles[index].mods
+        var byID: [String: Profile.ModEntry] = [:]
+        for entry in before where byID[entry.modID] == nil { byID[entry.modID] = entry }
+        var after = ids.map { byID[$0] ?? Profile.ModEntry(modID: $0, isOn: false) }
+        let known = Set(ids)
+        after += before.filter { !known.contains($0.modID) }
+        guard after.map(\.modID) != before.map(\.modID) else { return }
+        setMods(after, of: profile.id, undoing: before, announcement: announcement)
+    }
+
+    func undoStep(_ step: ModUndoStep) {
+        setMods(step.restore, of: step.profileID, undoing: step.redo, announcement: String(localized: "Undid: \(step.announcement)"))
+    }
+
+    private func setMods(_ mods: [Profile.ModEntry], of profileID: UUID, undoing old: [Profile.ModEntry], announcement: String) {
+        guard let index = profiles.firstIndex(where: { $0.id == profileID }) else { return }
+        profiles[index].mods = mods
+        saveProfiles()
+        AccessibilityNotification.Announcement(announcement).post()
+        log.post(.info, announcement, source: "Mods")
+        modUndoTarget.model = self
+        let step = ModUndoStep(profileID: profileID, restore: old, redo: mods, announcement: announcement)
+        modUndo?.registerUndo(withTarget: modUndoTarget, selector: #selector(ModUndoTarget.undo(_:)), object: step)
+        modUndo?.setActionName(String(localized: "Move Mod"))
     }
 
     // MARK: Add
@@ -207,5 +296,29 @@ extension AppModel {
         library.removeAll { $0.id == mod.id }
         if modSelection == mod.id { modSelection = nil }
         log.post(.info, "Removed “\(mod.name)” (moved to the Trash)", source: "Mods")
+    }
+}
+
+/// One order change, kept for Undo and Redo.
+final class ModUndoStep: NSObject {
+    let profileID: UUID
+    let restore: [Profile.ModEntry]
+    let redo: [Profile.ModEntry]
+    let announcement: String
+
+    init(profileID: UUID, restore: [Profile.ModEntry], redo: [Profile.ModEntry], announcement: String) {
+        self.profileID = profileID
+        self.restore = restore
+        self.redo = redo
+        self.announcement = announcement
+    }
+}
+
+/// What the UndoManager calls (it needs an Objective-C target).
+final class ModUndoTarget: NSObject {
+    weak var model: AppModel?
+
+    @objc func undo(_ step: ModUndoStep) {
+        MainActor.assumeIsolated { model?.undoStep(step) }
     }
 }

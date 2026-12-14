@@ -420,6 +420,39 @@ extension SelfTest {
             check("a made-up mod could be written", false)
         }
 
+        // S-011: rules show as problems; Fix Order sorts and can be undone; a move is saved and can be undone
+        let undo = UndoManager()
+        undo.groupsByEvent = false
+        model.modUndo = undo
+        var specB = ModFixture.Spec(id: "bbbbbbbb-0000-0000-0000-00000000000b", name: "Self Test B")
+        var specA = ModFixture.Spec(id: "bbbbbbbb-0000-0000-0000-00000000000c", name: "Self Test A")
+        specA.extra = "<OrderConstraints><Before>bbbbbbbb-0000-0000-0000-00000000000b</Before></OrderConstraints>"
+        specB.files = ["data/b.txt"]
+        if let urlB = try? ModFixture.write(specB, in: modsDir), let urlA = try? ModFixture.write(specA, in: modsDir) {
+            model.addMods([urlB])
+            _ = await wait(30) { model.modWorker == nil && model.library.count == 1 }
+            model.addMods([urlA])
+            _ = await wait(30) { model.modWorker == nil && model.library.count == 2 }
+            func names() -> [String] { model.modRows.map(\.mod.name) }
+            check("added mods are on, in the order they were added", names() == ["Self Test B", "Self Test A"] && model.modRows.allSatisfy(\.isOn))
+            check("a rule that isn't met is counted before Play", model.modProblemCount == 1)
+            model.modUndo = undo; undo.beginUndoGrouping(); model.fixOrder(); undo.endUndoGrouping()
+            check("Fix Order puts the mod above the one it must be above", names() == ["Self Test A", "Self Test B"] && model.modProblemCount == 0)
+            undo.undo()
+            check("Undo puts the order back", names() == ["Self Test B", "Self Test A"] && model.modProblemCount == 1)
+            model.modSelection = model.library.first { $0.name == "Self Test A" }?.id
+            model.modUndo = undo; undo.beginUndoGrouping(); model.moveSelectedMod(up: true); undo.endUndoGrouping()
+            check("a move is saved in the profile", names() == ["Self Test A", "Self Test B"]
+                  && model.currentProfile?.mods.map(\.modID).first == model.modSelection)
+            check("Play writes the mods in that order", await play(model) && {
+                let xml = (try? String(contentsOf: gameFile(a, "mods/profile.xml"), encoding: .utf8)) ?? ""
+                guard let one = xml.range(of: "bbbbbbbb-0000-0000-0000-00000000000c"), let two = xml.range(of: "bbbbbbbb-0000-0000-0000-00000000000b") else { return false }
+                return one.lowerBound < two.lowerBound
+            }())
+            for mod in model.library { await model.remove(mod) }
+        }
+        model.modUndo = nil
+
         check("no game of ours is left running", EngineLaunch.runningGames(in: Store.folder).isEmpty)
         model.profiles = []
         model.selectedProfileID = nil

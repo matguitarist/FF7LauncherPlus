@@ -21,6 +21,16 @@
         }
       }
     },
+    "%lld mod problems": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld problèmes de mods"
+          }
+        }
+      }
+    },
     "%lld more waiting": {
       "localizations": {
         "fr": {
@@ -37,6 +47,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 restante"
+          }
+        }
+      }
+    },
+    "1 mod problem": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 problème de mod"
           }
         }
       }
@@ -741,6 +761,16 @@
         }
       }
     },
+    "Doesn’t work with %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incompatible avec %@"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "fr": {
@@ -881,6 +911,16 @@
         }
       }
     },
+    "Fix Order": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corriger l’ordre"
+          }
+        }
+      }
+    },
     "Focus": {
       "localizations": {
         "fr": {
@@ -967,6 +1007,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Récupération des outils de compilation"
+          }
+        }
+      }
+    },
+    "Higher mods win": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les mods du haut l’emportent"
           }
         }
       }
@@ -1201,6 +1251,36 @@
         }
       }
     },
+    "Move Down": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descendre"
+          }
+        }
+      }
+    },
+    "Move Mod": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer le mod"
+          }
+        }
+      }
+    },
+    "Move Up": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monter"
+          }
+        }
+      }
+    },
     "Move to Trash": {
       "localizations": {
         "fr": {
@@ -1211,12 +1291,52 @@
         }
       }
     },
+    "Moved “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacé : « %@ »"
+          }
+        }
+      }
+    },
+    "Moved “%@” to place %lld of %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » déplacé en position %lld sur %lld"
+          }
+        }
+      }
+    },
     "Music": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Musique"
+          }
+        }
+      }
+    },
+    "Must be above %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doit être au-dessus de %@"
+          }
+        }
+      }
+    },
+    "Must be below %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doit être sous %@"
           }
         }
       }
@@ -1237,6 +1357,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nom"
+          }
+        }
+      }
+    },
+    "Needs %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite %@"
+          }
+        }
+      }
+    },
+    "Needs %@ %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite %@ %@"
           }
         }
       }
@@ -1391,6 +1531,16 @@
         }
       }
     },
+    "Order fixed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordre corrigé"
+          }
+        }
+      }
+    },
     "Original": {
       "localizations": {
         "fr": {
@@ -1507,6 +1657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La progression depuis votre dernière sauvegarde sera perdue."
+          }
+        }
+      }
+    },
+    "Put the mods in an order that meets each one’s rules, moving as few as possible": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place les mods dans un ordre qui respecte les règles de chacun, en déplaçant le moins possible"
           }
         }
       }
@@ -1767,6 +1927,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher dans le Finder"
+          }
+        }
+      }
+    },
+    "Some mods need another mod, don’t work together, or are in the wrong order. Play isn’t blocked.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains mods ont besoin d’un autre mod, sont incompatibles ou sont dans le mauvais ordre. Jouer n’est pas bloqué."
           }
         }
       }
@@ -2131,6 +2301,26 @@
         }
       }
     },
+    "The order already meets every rule.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ordre respecte déjà toutes les règles."
+          }
+        }
+      }
+    },
+    "The order can’t be fixed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ordre ne peut pas être corrigé."
+          }
+        }
+      }
+    },
     "The profile’s folder, with its saves, savestates and backups, goes to the Trash. You can put it back from there.": {
       "localizations": {
         "fr": {
@@ -2167,6 +2357,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il n’y a pas assez de place sur ce Mac pour l’ajouter : il faut %@ et %@ sont libres."
+          }
+        }
+      }
+    },
+    "These mods each want to be above another: %@. Turn one off.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces mods veulent chacun être au-dessus d’un autre : %@. Désactivez-en un."
           }
         }
       }
@@ -2267,6 +2467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réessayer"
+          }
+        }
+      }
+    },
+    "Undid: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulé : %@"
           }
         }
       }

@@ -31,7 +31,7 @@ Shared rules for how every project is laid out and named:
 - `Sources/FF7LauncherPlus/BuildModel.swift` and `BuildCard.swift` the build's state on `AppModel` and its card on the Play page.
   `PlayModel.swift` (Play, Stop, the run's end, the default profile) and `PlayCard.swift` (Play button, running, notices, the compact copy card).
   `build.sh` copies `engine/patches` to `Contents/Resources/engine-patches`.
-- `Sources/FF7Mods/` (no SwiftUI, no dependency on the Kit; own tests in `Tests/FF7ModsTests/`): `IroArchive` (reads .iro up to 0x10002 with `pread`, never whole in memory), `LZS` and `LZMA` (our own bounds-checked decoders), `XMLTree` (tolerant mod.xml reader), `ModInfo`, `ModCondition`, `ModContent`.
+- `Sources/FF7Mods/` (no SwiftUI, no dependency on the Kit; own tests in `Tests/FF7ModsTests/`): `IroArchive` (reads .iro up to 0x10002 with `pread`, never whole in memory), `LZS` and `LZMA` (our own bounds-checked decoders), `XMLTree` (tolerant mod.xml reader), `ModInfo`, `ModCondition`, `ModContent`, `ModOrder` (the game's reordering, problems, Fix Order).
   In the Kit: `ModLibrary.swift` (`<data>/Mods/<id>/` with `info.json` and `mod.iro` or `content/`), `ModAdder.swift` (file, folder, .7z, .zip, .rar into a staging folder, then an atomic move; zips go through ArchiveKit's `Zip` because tar fails on the `__MACOSX` AppleDouble entries of Mac-made zips), `ModFixture.swift` (made-up mods for tests and snapshots).
   In the app: `ModsModel.swift` (the library on `AppModel`) and `ModsPage.swift` (list, inspector, Mods menu).
 - `engine/` our patches to the pinned engine (`engine/README.md`).

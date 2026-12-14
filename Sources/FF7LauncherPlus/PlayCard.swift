@@ -49,6 +49,15 @@ private struct ReadyRow: View {
                     Spacer(minLength: 0)
                 }
             }
+            if model.modProblemCount > 0 {
+                Button { model.sidebar = .mods } label: {
+                    Label(model.modProblemCount == 1 ? String(localized: "1 mod problem") : String(localized: "\(model.modProblemCount) mod problems"),
+                          systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                }
+                .buttonStyle(.link)
+                .help("Some mods need another mod, don’t work together, or are in the wrong order. Play isn’t blocked.")
+            }
             HStack(alignment: .center, spacing: Space.xl) {
                 playButton
                 VStack(alignment: .leading, spacing: Space.xs) {

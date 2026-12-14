@@ -323,6 +323,15 @@ public enum ModList {
             guard !mod.needsWindowsCode else { plan.notes.append("Left out “\(mod.name)”: it needs Windows code"); continue }
             plan.items.append(Item(mod: mod, chosen: entry.optionValues))
         }
+        // The game reorders the list itself when it starts; writing it already in that order makes what the player sees what wins.
+        let order = ModOrder.engineOrder(plan.items.map { ModOrder.Item(id: $0.mod.id, name: $0.mod.name, isOn: true, info: $0.mod.info) })
+        if !order.moves.isEmpty {
+            let byID = Dictionary(plan.items.map { ($0.mod.id, $0) }, uniquingKeysWith: { first, _ in first })
+            plan.items = order.ids.compactMap { byID[$0] }
+            for move in order.moves {
+                plan.notes.append("Moved “\(byID[move.who]?.mod.name ?? move.who)” \(move.below ? "below" : "above") “\(byID[move.other]?.mod.name ?? move.other)”, as its order rules say")
+            }
+        }
         return plan
     }
 

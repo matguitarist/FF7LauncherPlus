@@ -255,6 +255,38 @@ struct ModLibraryTests {
         #expect(ModList.xml(language: .en, items: []).hasSuffix("  <Mod Path=\"fixes\" />\n</Profile>\n"))
     }
 
+    @Test("The list becomes profile.xml in the game's order, higher first; rules and conflicts are known before Play")
+    func order() async throws {
+        let s = try space()
+        let ids = ["aaaaaaaa-0000-0000-0000-00000000000\(1)", "aaaaaaaa-0000-0000-0000-00000000000\(2)", "aaaaaaaa-0000-0000-0000-00000000000\(3)"]
+        // Top wants to be above Base; Odd forbids Base.
+        let rules = ["Base": "", "Top": "<OrderConstraints><Before>\(ids[0])</Before></OrderConstraints>",
+                     "Odd": "<Compatibility><Forbid ModID='\(ids[0])'>Base</Forbid></Compatibility>"]
+        for (n, name) in ["Base", "Top", "Odd"].enumerated() {
+            let file = s.downloads.appending(path: "\(name).iro")
+            try Fixtures.iro([("mod.xml", Fixtures.modXML(id: ids[n], name: name, extra: rules[name]!))]).write(to: file)
+            _ = try await ModAdder.add(file, to: s.data)
+        }
+        let library = ModLibrary.load(in: s.data)
+        let base = library.first { $0.name == "Base" }!, top = library.first { $0.name == "Top" }!, odd = library.first { $0.name == "Odd" }!
+        let entries: [Profile.ModEntry] = [.init(modID: base.id), .init(modID: odd.id), .init(modID: top.id)]
+        // Before Play: what the list says
+        let items = entries.map { entry in library.first { $0.id == entry.modID }.map { ModOrder.Item(id: $0.id, name: $0.name, isOn: true, info: $0.info) }! }
+        let problems = ModOrder.problems(items)
+        #expect(problems[top.id]?.contains(.mustBeAbove(name: "Base")) == true)
+        #expect(problems[odd.id]?.contains(.conflicts(name: "Base")) == true)
+        // At Play: written the way the game would reorder it, Top above Base, with a note
+        let plan = ModList.plan(entries, library: library)
+        #expect(plan.items.map(\.mod.name) == ["Top", "Base", "Odd"])
+        #expect(plan.notes.contains { $0.contains("Top") && $0.contains("above") && $0.contains("Base") })
+        let xml = ModList.xml(language: .en, items: plan.items)
+        let order = ["Top", "Base", "Odd"].compactMap { name in library.first { $0.name == name }.flatMap { xml.range(of: $0.contentURL.path)?.lowerBound } }
+        #expect(order == order.sorted() && order.count == 3)
+        // An already right list is written as it is
+        let fine = ModList.plan([.init(modID: top.id), .init(modID: base.id)], library: library)
+        #expect(fine.items.map(\.mod.name) == ["Top", "Base"] && fine.notes.isEmpty)
+    }
+
     @Test("Names in profile.xml are escaped and forbidden characters left out")
     func escaping() {
         #expect(ModList.escape("a&b <\"c\"> 'd'") == "a&amp;b &lt;&quot;c&quot;&gt; &apos;d&apos;")

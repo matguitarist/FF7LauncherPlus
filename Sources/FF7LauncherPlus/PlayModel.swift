@@ -131,6 +131,7 @@ extension AppModel {
             }
             log.post(.error, failure.summary, source: "Play")
         case .success(let launch):
+            for note in launch.notes { log.post(.warning, note, source: "Mods") }
             start(launch, profile: profile)
         }
     }
