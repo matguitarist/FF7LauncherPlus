@@ -60,6 +60,12 @@ struct ModsPage: View {
             return true
         } isTargeted: { dropTargeted = $0 }
         .toolbar {
+            if !model.updatesWaiting.isEmpty {
+                ToolbarItem {
+                    Button { model.updateAll() } label: { Label("Update All", systemImage: "arrow.down.circle") }
+                        .help("Download every newer version; each is swapped in when it is complete")
+                }
+            }
             ToolbarItem {
                 Button { model.presentAddPanel() } label: { Label("Add Mod…", systemImage: "plus") }
                     .help("Add Mod… (⌘O)")
@@ -257,6 +263,31 @@ struct ModListHeader: View {
     }
 }
 
+/// "Update" on a row with a newer version; the words of an update in progress otherwise.
+struct RowUpdate: View {
+    @Environment(AppModel.self) private var model
+    let mod: LibraryMod
+
+    var body: some View {
+        if let job = model.updateJob(for: mod) {
+            switch job.phase {
+            case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            case .waitingForGame: Image(systemName: "clock.arrow.circlepath").foregroundStyle(.secondary)
+            case .paused: Image(systemName: "pause.circle").foregroundStyle(.secondary)
+            case .adding: ProgressView().controlSize(.small)
+            default: ProgressView(value: job.fraction).frame(width: 48)
+            }
+        } else if let update = model.update(for: mod) {
+            Button("Update") { model.update(update) }
+                .fixedSize()
+                .controlSize(.small)
+                .buttonStyle(.bordered)
+                .tint(Palette.accentText)
+                .accessibilityLabel(String(localized: "Update \(mod.name) from \(update.installed) to \(update.available)"))
+        }
+    }
+}
+
 struct ModRowView: View {
     @Environment(AppModel.self) private var model
     let row: ModRowData
@@ -282,11 +313,16 @@ struct ModRowView: View {
                     Label(problems.count > 1 ? AppModel.text(for: first) + " (+\(problems.count - 1))" : AppModel.text(for: first), systemImage: "exclamationmark.triangle.fill")
                         .font(.caption).foregroundStyle(.orange).lineLimit(2)
                         .help(problems.map(AppModel.text(for:)).joined(separator: "\n"))
+                } else if let job = model.updateJob(for: row.mod) {
+                    Text(AppModel.updateWords(job.phase)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                } else if let update = model.update(for: row.mod) {
+                    Text("\(update.installed) → \(update.available)").font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
                 } else {
                     Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             Spacer(minLength: Space.sm)
+            RowUpdate(mod: row.mod)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
@@ -314,6 +350,7 @@ struct ModInspector: View {
                             .foregroundStyle(.secondary)
                         if let category = mod.info?.category, !category.isEmpty { Text(category).font(.caption).foregroundStyle(.secondary) }
                     }
+                    UpdateSection(mod: mod)
                     if mod.needsWindowsCode {
                         Label("Needs Windows code; FF7 Launcher Plus can’t run it", systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
@@ -466,6 +503,76 @@ struct ModCommands: Commands {
             Button("Remove Mod…") { model.sidebar = .mods; model.askRemove() }
                 .keyboardShortcut(.delete, modifiers: .command)
                 .disabled(model.sidebar != .mods || model.selectedMod == nil)
+        }
+    }
+}
+
+/// The selected mod's update: the two versions, the release notes, and Update; the download's own states, and the old version stays until the new one is complete.
+struct UpdateSection: View {
+    @Environment(AppModel.self) private var model
+    let mod: LibraryMod
+
+    var body: some View {
+        let update = model.update(for: mod)
+        let job = model.updateJob(for: mod)
+        if update != nil || job != nil {
+            VStack(alignment: .leading, spacing: Space.sm) {
+                if let update {
+                    Label {
+                        Text("Update available: \(update.installed) → \(update.available)").fontWeight(.semibold)
+                    } icon: {
+                        Image(systemName: "arrow.down.circle.fill").foregroundStyle(Palette.accentText)
+                    }
+                    if !update.catalog.releaseNotes.isEmpty {
+                        Text("Release Notes").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        Text(update.catalog.releaseNotes).font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                if let job {
+                    switch job.phase {
+                    case .waiting, .downloading:
+                        ProgressView(value: job.fraction)
+                        Text("Updating… your current version stays until the new one is complete.").font(.caption).foregroundStyle(.secondary)
+                        HStack {
+                            Button("Pause") { model.pauseDownload(job.id) }
+                            Button("Cancel") { model.cancelDownload(job.id) }
+                        }
+                        .buttonStyle(.bordered).controlSize(.small)
+                    case .paused:
+                        Label("Paused", systemImage: "pause.circle").foregroundStyle(.secondary)
+                        HStack {
+                            Button("Resume") { model.resumeDownload(job.id) }.buttonStyle(.borderedProminent)
+                            Button("Cancel") { model.cancelDownload(job.id) }.buttonStyle(.bordered)
+                        }
+                        .controlSize(.small)
+                    case .adding:
+                        HStack(spacing: Space.sm) { ProgressView().controlSize(.small); Text("Replacing the files…") }
+                    case .waitingForGame:
+                        Label("Updates after you quit the game", systemImage: "clock.arrow.circlepath").foregroundStyle(.secondary)
+                        Button("Cancel") { model.cancelDownload(job.id) }.buttonStyle(.bordered).controlSize(.small)
+                    case .failed(let failure):
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("The update failed").fontWeight(.semibold)
+                                Text(AppModel.text(for: failure)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                                Text("Your current version \(AppModel.installedVersion(mod)) is still there.").foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        }
+                        HStack {
+                            Button("Try Again") { model.resumeDownload(job.id) }.buttonStyle(.borderedProminent)
+                            Button("Dismiss") { model.cancelDownload(job.id) }.buttonStyle(.bordered)
+                        }
+                        .controlSize(.small)
+                    }
+                } else if let update {
+                    Button { model.update(update) } label: { Text("Update").frame(maxWidth: .infinity) }
+                        .buttonStyle(.borderedProminent).controlSize(.large)
+                    Text("Your options, order and which profiles use it stay as they are.").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityElement(children: .contain)
         }
     }
 }

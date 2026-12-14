@@ -553,6 +553,71 @@ extension SelfTest {
             model.downloader = nil
         }
 
+        // S-016: a newer catalog version is offered, never installed by itself; it waits for the game, replaces the mod in place, and a failure keeps the old one
+        do {
+            let dir = fm.temporaryDirectory.appending(path: "selftest-up-\(UUID().uuidString)")
+            defer { try? fm.removeItem(at: dir) }
+            var v12 = ModFixture.Spec(id: "bbbbbbbb-0000-0000-0000-0000000000e7", name: "Self Test Update")
+            v12.version = "1.2"
+            var v13 = v12
+            v13.version = "1.3"
+            if let a = try? Data(contentsOf: ModFixture.write(v12, in: dir)), let b = try? Data(contentsOf: ModFixture.write(v13, in: dir.appending(path: "b"))) {
+                let gameRuns = HitCounter()
+                let asked = HitCounter()
+                if let server = try? LocalWebServer(handler: { request in
+                    if request.path.hasPrefix("/page") { return .file(Data("<html><body>Sign in</body></html>".utf8), ranges: false) }
+                    if request.path.hasPrefix("/v13") { asked.value += 1; return .file(b + Data(count: 1000)) }
+                    return .file(a + Data(count: 1000))
+                }) {
+                    defer { server.stop() }
+                    let downloader = ModDownloads(data: Store.folder, session: ModNetwork.session(timeout: 5), retry: RetryPolicy(attempts: 2, delay: .milliseconds(30), maxDelay: .milliseconds(100)),
+                                                  spaceMargin: 0, freeSpace: { _ in nil }, swapAllowed: { gameRuns.value == 0 },
+                                                  onChange: { list in Task { @MainActor in AppModel.current?.downloadsChanged(list) } },
+                                                  onAdded: { done, outcome in Task { @MainActor in AppModel.current?.downloadAdded(done, outcome) } })
+                    model.downloader = downloader
+                    model.library = []
+                    func entry(_ version: String, _ path: String, notes: String = "") -> CatalogMod {
+                        var mod = CatalogMod(id: "cccccccc-0000-0000-0000-0000000000e7", name: "Self Test Update", version: version,
+                                             links: ["iros://Url/http$127.0.0.1:\(server.port)/\(path)"], sizeKB: 2)
+                        mod.releaseNotes = notes
+                        return mod
+                    }
+                    model.catalog = [entry("1.2", "v12.iro")]
+                    model.get(model.catalog[0])
+                    _ = await wait(30) { model.library.count == 1 && model.downloads.isEmpty }
+                    let libraryID = model.library.first?.id
+                    check("an up to date mod shows no update", model.updates.isEmpty && model.updatesWaiting.isEmpty)
+                    model.catalog = [entry("1.2", "v12.iro"), CatalogMod(id: "other", name: "Other", version: "9", links: [])]
+                    check("a mod that isn't in the library is not offered as an update", model.updates.isEmpty)
+                    model.catalog = [entry("1.3", "v13.iro", notes: "1.3: shinier.")]
+                    check("a newer catalog version is offered with both versions", model.updates.first?.installed == "1.2" && model.updates.first?.available == "1.3" && model.updatesWaiting.count == 1)
+                    try? await Task.sleep(for: .milliseconds(300))
+                    check("nothing is downloaded until Update is pressed", asked.value == 0 && model.downloads.isEmpty)
+                    gameRuns.value = 1
+                    model.updateAll()
+                    _ = await wait(15) { model.downloads["cccccccc-0000-0000-0000-0000000000e7"]?.phase == .waitingForGame }
+                    check("while the game runs the update waits and the old version stays", model.downloads.values.first?.phase == .waitingForGame && AppModel.installedVersion(model.library[0]) == "1.2" && model.updatesWaiting.isEmpty)
+                    gameRuns.value = 0
+                    model.downloadsGameEnded()
+                    _ = await wait(30) { model.downloads.isEmpty && model.library.first.map(AppModel.installedVersion) == "1.3" }
+                    check("after the game the mod is replaced in place at the new version", model.library.count == 1 && model.library.first?.id == libraryID && model.updates.isEmpty)
+                    model.catalog = [entry("1.4", "page.7z")]
+                    model.updateAll()
+                    _ = await wait(30) { if case .failed = model.downloads["cccccccc-0000-0000-0000-0000000000e7"]?.phase { return true } else { return false } }
+                    check("a failed update keeps the old version", model.library.count == 1 && model.library.first.map(AppModel.installedVersion) == "1.3" && model.library.first?.exists == true)
+                    model.cancelDownload("cccccccc-0000-0000-0000-0000000000e7")
+                    _ = await wait(15) { model.downloads.isEmpty }
+                    for mod in model.library { await model.remove(mod) }
+                } else {
+                    check("a local server could start", false)
+                }
+            } else {
+                check("made-up update mods could be written", false)
+            }
+            model.catalog = []
+            model.downloader = nil
+        }
+
         // S-015: the selected mod is checked by ranges, only that one; the real files replace the guess after a download
         do {
             let dir = fm.temporaryDirectory.appending(path: "selftest-check-\(UUID().uuidString)")

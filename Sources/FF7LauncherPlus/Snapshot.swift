@@ -281,6 +281,32 @@ enum Snapshot {
             await run.shoot("browse-check-none", in: "states", show: { checked(0, ModCheckResult(verdict: .noneFound)) }, hide: { checkedDone() })
             await run.shoot("browse-check-couldnt", in: "states", show: { checked(2, nil) }, hide: { checkedDone() })
             await run.shoot("browse-check-couldnt-ranges", in: "states", show: { checked(1, ModCheckResult(verdict: .couldNotCheck, why: .noRanges)) }, hide: { checkedDone() })
+            // S-016: updates in the Mods list and inspector, with no network
+            @MainActor func offerUpdates(selected: Int, _ phase: ModDownload.Phase? = nil, received: Int64 = 0) async {
+                await fillMods(madeUp, on: 3, selected: selected)
+                var entries: [CatalogMod] = []
+                for (index, mod) in model.library.enumerated() {
+                    var entry = CatalogMod(id: mod.info?.id.lowercased() ?? mod.id, name: mod.name, version: mod.record.version, links: ["iros://Url/https$example.invalid/x.iro"], sizeKB: 24_000)
+                    if mod.name == "Aurora Textures" { entry.version = "1.3"; entry.releaseNotes = "1.3: sharper menus.\n1.2: first release." }
+                    if mod.name == "Pocket Models" { entry.version = "2.1"; entry.releaseNotes = "2.1: fixes a hole in the floor." }
+                    _ = index
+                    entries.append(entry)
+                }
+                model.catalog = entries
+                model.downloads = [:]
+                if let phase, let entry = entries.first(where: { $0.name == "Aurora Textures" }) {
+                    var job = ModDownload(id: entry.id, name: entry.name, version: entry.version, links: entry.links, sizeBytes: 24_000 * 1024, kind: .update)
+                    job.phase = phase
+                    job.received = received
+                    model.downloads = [entry.id: job]
+                }
+                if let aurora = model.library.first(where: { $0.name == "Aurora Textures" }) { model.modSelection = aurora.id }
+            }
+            @MainActor func updatesDone() { model.catalog = []; model.downloads = [:]; resetMods() }
+            await run.shoot("mods-update-available", in: "states", show: { await offerUpdates(selected: 0) }, hide: { updatesDone() })
+            await run.shoot("mods-update-downloading", in: "states", show: { await offerUpdates(selected: 0, .downloading, received: 9_000_000) }, hide: { updatesDone() })
+            await run.shoot("mods-update-waiting-for-game", in: "states", show: { await offerUpdates(selected: 0, .waitingForGame) }, hide: { updatesDone() })
+            await run.shoot("mods-update-failed", in: "states", show: { await offerUpdates(selected: 0, .failed(.offline)) }, hide: { updatesDone() })
             // S-014: a download in each state
             func job(_ index: Int, _ phase: ModDownload.Phase, received: Int64 = 0, kind: ModDownload.Kind = .add) -> [String: ModDownload] {
                 let mod = CatalogFixture.mods()[index]

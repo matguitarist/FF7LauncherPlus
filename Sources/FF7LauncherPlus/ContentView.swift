@@ -17,6 +17,12 @@ struct ContentView: View {
                 ForEach(SidebarItem.allCases) { item in
                     HStack {
                         Label(item.title, systemImage: item.symbol)
+                        if item == .mods, !model.updatesWaiting.isEmpty {
+                            Spacer(minLength: Space.sm)
+                            Text(verbatim: String(model.updatesWaiting.count))
+                                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                .accessibilityLabel(String(localized: "\(model.updatesWaiting.count) updates available"))
+                        }
                         if item == .browse, model.downloadCount > 0 {
                             Spacer(minLength: Space.sm)
                             Text(verbatim: String(model.downloadCount))

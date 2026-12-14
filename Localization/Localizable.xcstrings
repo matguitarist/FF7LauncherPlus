@@ -31,6 +31,16 @@
         }
       }
     },
+    "%@ → %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ → %@"
+          }
+        }
+      }
+    },
     "%lld downloading": {
       "localizations": {
         "fr": {
@@ -57,6 +67,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld en attente"
+          }
+        }
+      }
+    },
+    "%lld updates available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mises à jour disponibles"
           }
         }
       }
@@ -367,6 +387,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajout de « %@ »…"
+          }
+        }
+      }
+    },
+    "After the game": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après le jeu"
           }
         }
       }
@@ -907,6 +937,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        }
+      }
+    },
+    "Download every newer version; each is swapped in when it is complete": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharge chaque version plus récente ; chacune remplace l’ancienne une fois complète"
           }
         }
       }
@@ -2181,6 +2221,16 @@
         }
       }
     },
+    "Replacing the files…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacement des fichiers…"
+          }
+        }
+      }
+    },
     "Report a Problem…": {
       "localizations": {
         "fr": {
@@ -2911,6 +2961,16 @@
         }
       }
     },
+    "The update failed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mise à jour a échoué"
+          }
+        }
+      }
+    },
     "There is always one profile. Make another before deleting “%@”.": {
       "localizations": {
         "fr": {
@@ -3131,6 +3191,66 @@
         }
       }
     },
+    "Update": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour"
+          }
+        }
+      }
+    },
+    "Update %@ from %@ to %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour %@ de %@ à %@"
+          }
+        }
+      }
+    },
+    "Update All": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout mettre à jour"
+          }
+        }
+      }
+    },
+    "Update available: %@ → %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour disponible : %@ → %@"
+          }
+        }
+      }
+    },
+    "Update failed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec de la mise à jour"
+          }
+        }
+      }
+    },
+    "Update paused": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour en pause"
+          }
+        }
+      }
+    },
     "Updated “%@”. Its place, state and options are kept.": {
       "localizations": {
         "fr": {
@@ -3167,6 +3287,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les mises à jour sont désactivées dans cette compilation."
+          }
+        }
+      }
+    },
+    "Updating": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour"
+          }
+        }
+      }
+    },
+    "Updating… your current version stays until the new one is complete.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour… votre version actuelle reste en place jusqu’à ce que la nouvelle soit complète."
           }
         }
       }
@@ -3341,12 +3481,32 @@
         }
       }
     },
+    "Your current version %@ is still there.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre version actuelle %@ est toujours là."
+          }
+        }
+      }
+    },
     "Your last working game wasn’t changed.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Votre dernier jeu fonctionnel n’a pas été modifié."
+          }
+        }
+      }
+    },
+    "Your options, order and which profiles use it stay as they are.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos options, l’ordre et les profils qui l’utilisent restent comme ils sont."
           }
         }
       }

@@ -235,7 +235,7 @@ UX:
 - States: up to date (nothing shown); update available; updating; failed, the old version still there; while the game runs, "Updates after you quit the game"
 - Words: "Update" / « Mettre à jour », "Update All" / « Tout mettre à jour »
 - Access: never updates by itself; the count is read with the sidebar's Mods row
-Status: todo
+Status: done
 
 ## M3 Comfort (0.3.0)
 

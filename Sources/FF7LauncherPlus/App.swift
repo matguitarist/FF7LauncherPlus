@@ -229,6 +229,7 @@ final class AppModel {
         loadEngine()
         startMods()
         restoreDownloads()
+        loadCachedCatalog()
         log.post(.info, "Opened the data folder", source: "App")
     }
 }
