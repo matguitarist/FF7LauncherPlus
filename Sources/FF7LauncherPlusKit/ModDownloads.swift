@@ -176,7 +176,7 @@ public actor ModDownloads {
         let id = mod.id
         if let job = jobs[id] {
             switch job.phase {
-            case .paused, .failed: resume(id)
+            case .paused, .failed: resume(id, catalog: mod)
             default: break
             }
             return
@@ -202,8 +202,21 @@ public actor ModDownloads {
         }
     }
 
-    public func resume(_ id: String) {
-        guard var job = jobs[id] else { return }
+    /// Goes on with a paused or failed download. When `catalog` now has another version or other links, the old partial file is
+    /// thrown away and the download starts again from what the catalog says today.
+    public func resume(_ id: String, catalog: CatalogMod? = nil) {
+        guard var job = jobs[id], tasks[id] == nil else { return }
+        if let catalog, catalog.id == id, job.phase != .waitingForGame, !job.isActive, catalog.version != job.version || catalog.links != job.links {
+            try? FileManager.default.removeItem(at: folder(id))
+            job = ModDownload(id: id, name: catalog.name, version: catalog.version, links: catalog.links, sizeBytes: catalog.sizeBytes, kind: job.kind)
+            job.phase = ModLink.plan(catalog.links).downloads.isEmpty ? .failed(.noLink) : .paused
+            if job.phase == .failed(.noLink) {
+                jobs[id] = job
+                save(id)
+                changed()
+                return
+            }
+        }
         switch job.phase {
         case .paused, .waitingForGame:
             break
@@ -437,7 +450,7 @@ public actor ModDownloads {
             let done = jobs[id] ?? job
             remove(id)
             onAdded(done, outcome)
-        } catch let failure as ModAddFailure {
+        } catch let failure {
             // A file that isn't a mod never joins the library, and isn't kept.
             try? FileManager.default.removeItem(at: file)
             jobs[id]?.file = nil

@@ -247,6 +247,27 @@ enum DownloadFixture {
 
     func data2() -> URL { tempFolder("data") }
 
+    @Test func tryAgainUsesTheLinksAndVersionTheCatalogHasNow() async throws {
+        let file = try DownloadFixture.iro(version: "1.1")
+        let server = try LocalWebServer { r in r.path.hasPrefix("/old") ? .plain(status: 404) : .file(file, etag: "\"e\"") }
+        defer { server.stop() }
+        let data = tempFolder("data")
+        let d = downloads(data)
+        let old = DownloadFixture.mod(version: "1.0", links: ["iros://Url/http$127.0.0.1:\(server.port)/old.iro"])
+        await d.start(old)
+        #expect(await DownloadFixture.until { if case .failed = await d.download(old.id)?.phase { true } else { false } })
+        let now = DownloadFixture.mod(version: "1.1", links: ["iros://Url/http$127.0.0.1:\(server.port)/new.iro"])
+        await d.resume(old.id, catalog: now)
+        #expect(await DownloadFixture.until { await d.download(old.id) == nil })
+        #expect(ModLibrary.load(in: data).first?.record.catalogVersion == "1.1")
+        #expect(leftovers(data).isEmpty)
+    }
+
+    @Test func aCatalogIDThatIsNotPlainIsLeftOut() {
+        let xml = "<Catalog><Mods><Mod><ID>../..</ID><Name>Bad</Name></Mod><Mod><ID>###</ID><Name>Worse</Name></Mod><Mod><ID>AB-1</ID><Name>Good</Name></Mod></Mods></Catalog>"
+        #expect(ModCatalog.parse(Data(xml.utf8), source: "qhimm")?.mods.map(\.id) == ["ab-1"])
+    }
+
     @Test func aFileThatIsNotAModNeverJoinsTheLibrary() async throws {
         let server = try LocalWebServer { _ in .file(Data((0..<5000).map { UInt8($0 % 251) }), etag: "\"e\"") }
         defer { server.stop() }

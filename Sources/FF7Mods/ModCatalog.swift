@@ -44,7 +44,7 @@ public enum ModCatalog {
     public static let byteLimit = 16 << 20
 
     /// A catalog: <Catalog><Mods><Mod>…. `nil` when it isn't one, was cut short or damaged, or lists no mod: such a reply is never kept.
-    /// A mod with no ID or no name is left out.
+    /// A mod with no name, or whose ID isn't plain letters, digits and dashes, is left out: the ID names its download folder.
     public static func parse(_ data: Data, source: String) -> Parsed? {
         guard data.count <= byteLimit else { return nil }
         let tree = XMLTree.parse(data)
@@ -55,7 +55,8 @@ public enum ModCatalog {
         for node in mods.all("Mod") {
             let id = node.value("ID").lowercased()
             let name = node.value("Name")
-            guard !id.isEmpty, !name.isEmpty, seen.insert(id).inserted else { continue }
+            let plainID = !id.isEmpty && id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+            guard plainID, !name.isEmpty, seen.insert(id).inserted else { continue }
             let latest = node.child("LatestVersion")
             list.append(CatalogMod(
                 id: id, name: name, author: node.value("Author"), category: node.value("Category"), description: node.value("Description"),

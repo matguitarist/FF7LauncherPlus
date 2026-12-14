@@ -48,7 +48,10 @@ extension AppModel {
     }
 
     func pauseDownload(_ id: String) { Task { await ensureDownloader().pause(id) } }
-    func resumeDownload(_ id: String) { Task { await ensureDownloader().resume(id) } }
+    func resumeDownload(_ id: String) {
+        let entry = catalog.first { $0.id == id }
+        Task { await ensureDownloader().resume(id, catalog: entry) }
+    }
     func cancelDownload(_ id: String) { Task { await ensureDownloader().cancel(id) } }
 
     /// A game ended: updates that were waiting for it can join the library.

@@ -278,7 +278,8 @@ struct RowUpdate: View {
             default: ProgressView(value: job.fraction).frame(width: 48)
             }
         } else if let update = model.update(for: mod) {
-            Button("Update") { model.update(update) }
+            Button { model.update(update) } label: { Image(systemName: "arrow.down.circle") }
+                .help(String(localized: "Update"))
                 .fixedSize()
                 .controlSize(.small)
                 .buttonStyle(.bordered)

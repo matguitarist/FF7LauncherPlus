@@ -303,9 +303,8 @@ struct DownloadControls: View {
                 Button("Show in Mods") { model.showInMods(mod) }.buttonStyle(.bordered).controlSize(.small).tint(Palette.accentText)
             } else if !plan.downloads.isEmpty {
                 let needsWindows = model.check(for: mod)?.verdict == .needsWindowsCode
-                Button { model.get(mod) } label: { Text("Get (\(AppModel.sizeText(kb: mod.sizeKB)))").frame(maxWidth: .infinity) }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
-                    .buttonStyleIf(needsWindows)
+                let get = Button { model.get(mod) } label: { Text("Get (\(AppModel.sizeText(kb: mod.sizeKB)))").frame(maxWidth: .infinity) }.controlSize(.large)
+                if needsWindows { get.buttonStyle(.bordered).tint(Palette.accentText) } else { get.buttonStyle(.borderedProminent) }
             } else {
                 browserHint
             }
@@ -326,13 +325,6 @@ struct DownloadControls: View {
                 Button("Open Web Page") { model.openWebPage(page.absoluteString) }.buttonStyle(.borderedProminent).controlSize(.small)
             }
         }
-    }
-}
-
-extension View {
-    /// Get stays when the mod needs Windows code, as a secondary button.
-    @ViewBuilder func buttonStyleIf(_ secondary: Bool) -> some View {
-        if secondary { self.buttonStyle(.bordered) } else { self }
     }
 }
 
