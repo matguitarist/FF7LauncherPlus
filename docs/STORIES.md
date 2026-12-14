@@ -320,7 +320,7 @@ UX:
 - States: counting; moving; canceled; failed (why, and that nothing was lost); not enough room (how much is needed); a folder that can't be used (inside the data folder, inside your copy of FF7, read-only, an iCloud folder); drive not connected ("Connect “Games”, then click Try Again", or Use a New Folder, which asks first); refused while the game runs, a build runs or a mod downloads
 - Words: "Storage" / « Stockage », "Move…" / « Déplacer… », "Downloads and build files" / « Téléchargements et fichiers de compilation »
 - Access: progress is read by VoiceOver; sizes in the Mac's own units
-Status: todo
+Status: done
 
 ## M4 First public release (1.0.0)
 

@@ -41,6 +41,7 @@ extension AppModel {
     }
 
     func get(_ mod: CatalogMod, update: Bool = false) {
+        guard !isMoving else { return }
         let downloader = ensureDownloader()
         log.post(.info, "\(update ? "Updating" : "Getting") “\(mod.name)” \(mod.version)", source: "Browse")
         AccessibilityNotification.Announcement(String(localized: "Downloading “\(mod.name)”")).post()
@@ -49,6 +50,7 @@ extension AppModel {
 
     func pauseDownload(_ id: String) { Task { await ensureDownloader().pause(id) } }
     func resumeDownload(_ id: String) {
+        guard !isMoving else { return }
         let entry = catalog.first { $0.id == id }
         Task { await ensureDownloader().resume(id, catalog: entry) }
     }

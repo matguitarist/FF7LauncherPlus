@@ -1223,6 +1223,12 @@ extension SelfTest {
     static func runIfRequested(model: AppModel) {
         let live = ProcessInfo.processInfo.environment["APP_SELFTEST_BUILD"] == "1"
         run(deadline: live ? .seconds(7200) : (ProcessInfo.processInfo.environment["APP_SELFTEST_PLAY"] == "1" || ProcessInfo.processInfo.environment["APP_SELFTEST_MODS"] == "1" || ProcessInfo.processInfo.environment["APP_SELFTEST_LIVE"] == "1") ? .seconds(900) : SelfTest.defaultDeadline) {
+            // The run after a drive was ejected (APP_SELFTEST_MISSING=1, APP_SELFTEST_KEEP_LOCATION=1)
+            if ProcessInfo.processInfo.environment["APP_SELFTEST_MISSING"] == "1" {
+                check("Store.isOverridden is true", Store.isOverridden)
+                await missingDriveRun(model: model)
+                return
+            }
             // The store and the /tmp guard
             check("Store.isOverridden is true", Store.isOverridden)
             check("the store and its folder are in /tmp",
@@ -1333,6 +1339,12 @@ extension SelfTest {
 
             // S-021: rebuild when there's a better recipe, with fake tools
             await upgradeChecks(model: model)
+
+            // S-024: space used, moving the data folder, Clear and a drive that isn't connected
+            await storageChecks(model: model)
+            if let folder = ProcessInfo.processInfo.environment["APP_SELFTEST_MOVE"] {
+                await volumeChecks(model: model, folder: folder)
+            }
 
             // S-022: a save imported through the sheet loads in the real game, when APP_SELFTEST_IMPORT=1 (a window opens; one run of under a minute)
             if ProcessInfo.processInfo.environment["APP_SELFTEST_IMPORT"] == "1",

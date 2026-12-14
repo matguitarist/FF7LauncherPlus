@@ -44,16 +44,20 @@ struct ContentView: View {
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200)
         } detail: {
-            switch model.sidebar ?? .play {
-            case .play:
-                PlayPage()
-            case .mods:
-                ModsPage()
-            case .browse:
-                BrowsePage()
-            case .profiles:
-                ProfilesPage()
-            case .log: LogPage()
+            if let missing = model.dataMissing {
+                DriveMissingPage(path: missing.path, drive: missing.drive)
+            } else if model.isMoving, model.sidebar != .log {
+                // Nothing may be written in the data while it is copied.
+                EmptyPage(page: model.sidebar ?? .play, symbol: "externaldrive.badge.timemachine", title: "Moving Your Data",
+                          message: "This page comes back when the move is done. Settings > General shows the progress.")
+            } else {
+                switch model.sidebar ?? .play {
+                case .play: PlayPage()
+                case .mods: ModsPage()
+                case .browse: BrowsePage()
+                case .profiles: ProfilesPage()
+                case .log: LogPage()
+                }
             }
         }
         .noInitialFocus()

@@ -459,6 +459,43 @@ enum Snapshot {
                     }
                 }, hide: { standard() })
             }
+            // S-024: Storage in Settings > General, and the page for a drive that isn't connected
+            if run.wants("storage", in: "states") {
+                let main = WindowShot.mainWindow()
+                let settings: @MainActor () -> NSWindow? = { WindowShot.otherWindow(excluding: [main]) }
+                let usage = StorageUsage(game: 6_400_000_000, mods: 1_800_000_000, profiles: 320_000_000, downloads: 212_000_000, total: 8_732_000_000)
+                @MainActor func storage(_ move: MoveState, usage: StorageUsage? = usage, counting: Bool = false) async {
+                    model.storageFrozen = true
+                    model.storage = usage
+                    model.storageCounting = counting
+                    model.moveState = move
+                    model.clearNote = nil
+                    openSettings()
+                    model.settingsTab = .general
+                }
+                @MainActor func plain() { model.storageFrozen = false; model.storage = nil; model.storageCounting = false; model.moveState = .idle }
+                await run.shoot("storage-sizes", in: "states", window: settings, show: { await storage(.idle) }, hide: { plain() })
+                await run.shoot("storage-counting", in: "states", window: settings, show: { await storage(.idle, usage: nil, counting: true) }, hide: { plain() })
+                await run.shoot("storage-moving", in: "states", window: settings, show: { await storage(.moving(done: 3_100_000_000, total: 8_732_000_000)) }, hide: { plain() })
+                await run.shoot("storage-canceled", in: "states", window: settings, show: { await storage(.canceled) }, hide: { plain() })
+                await run.shoot("storage-failed", in: "states", window: settings, show: { await storage(.failed("The file “save00.ff7” couldn’t be read.")) }, hide: { plain() })
+                await run.shoot("storage-no-room", in: "states", window: settings, show: { await storage(.notEnoughRoom(needed: 8_732_000_000, available: 1_200_000_000, folder: "Games")) }, hide: { plain() })
+                await run.shoot("storage-exists", in: "states", window: settings, show: { await storage(.exists(folder: "Games")) }, hide: { plain() })
+                await run.shoot("storage-moved", in: "states", window: settings, show: { await storage(.moved("/Volumes/Games/FF7LauncherPlus")) }, hide: { plain() })
+                await run.shoot("storage-busy", in: "states", window: settings, show: {
+                    model.playState = .playing(since: Date())
+                    await storage(.idle)
+                }, hide: { plain(); model.playState = .idle })
+                await run.shoot("drive-missing", in: "states", show: {
+                    model.dataState = .missing(path: "/Volumes/Games/FF7LauncherPlus", drive: "Games")
+                    model.sidebar = .play
+                }, hide: { model.dataState = Store.dataState; model.stillMissing = false })
+                await run.shoot("drive-missing-again", in: "states", show: {
+                    model.dataState = .missing(path: "/Volumes/Games/FF7LauncherPlus", drive: "Games")
+                    model.stillMissing = true
+                    model.sidebar = .play
+                }, hide: { model.dataState = Store.dataState; model.stillMissing = false })
+            }
             model.profiles = []
             model.selectedProfileID = nil
             run.finish()

@@ -29,6 +29,8 @@ struct SettingsView: View {
             case .updates: UpdateSettings()
             }
         }
+        // Nothing may be written in the data while it is moved; General has the progress and Cancel.
+        .disabled(model.isMoving && [.display, .sound, .controls].contains(tab))
         .formStyle(.grouped)
         .fitsContent()
         .frame(width: 520)
@@ -93,6 +95,7 @@ struct GeneralSettings: View {
                 }
             }
         }
+        StorageSettings()
     }
 }
 

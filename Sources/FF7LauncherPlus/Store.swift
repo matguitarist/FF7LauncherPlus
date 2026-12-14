@@ -14,13 +14,52 @@ nonisolated enum Store {
         return folder.appending(path: "FF7LauncherPlus.store")
     }
 
-    /// The folder for profiles, mods and the log: `<APP_STORE>-data` in a test run, else Application Support.
-    static var folder: URL {
-        let dir = isOverridden
+    /// The default folder for profiles, mods and the game: `<APP_STORE>-data` in a test run, else Application Support.
+    static var standardFolder: URL {
+        isOverridden
             ? url.deletingLastPathComponent().appending(path: url.deletingPathExtension().lastPathComponent + "-data", directoryHint: .isDirectory)
-            : URL.applicationSupportDirectory.appending(path: "FF7LauncherPlus", directoryHint: .isDirectory)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir
+            : URL.applicationSupportDirectory.appending(path: DataLocation.folderName, directoryHint: .isDirectory)
+    }
+
+    /// The suite of a test run's settings: its own, named after its store, never the real app's preferences.
+    static var testSuite: String { "com.mathieuares.ff7launcherplus.test." + url.deletingPathExtension().lastPathComponent }
+
+    /// A test run starts from the standard folder (the setting of an earlier run is forgotten) unless
+    /// `APP_SELFTEST_KEEP_LOCATION=1` asks for the one it left, as the run after a drive was ejected does.
+    private static let freshTestLocation: Void = {
+        let env = ProcessInfo.processInfo.environment
+        let fresh = ProcessInfo.processInfo.arguments.contains("--selftest") || env["APP_SNAPSHOT"] != nil
+        if TestRun.isTestRun(), fresh, env["APP_SELFTEST_KEEP_LOCATION"] != "1" {
+            UserDefaults(suiteName: "com.mathieuares.ff7launcherplus.test." + (TestRun.store()?.deletingPathExtension().lastPathComponent ?? "none"))?
+                .removePersistentDomain(forName: "com.mathieuares.ff7launcherplus.test." + (TestRun.store()?.deletingPathExtension().lastPathComponent ?? "none"))
+        }
+    }()
+
+    /// Where the setting lives: the app's preferences, or in a test run the run's own suite.
+    static var defaults: UserDefaults {
+        guard isOverridden else { return .standard }
+        _ = freshTestLocation
+        return UserDefaults(suiteName: testSuite)!
+    }
+
+    static var location: DataLocation { DataLocation(defaults: defaults, standard: standardFolder) }
+
+    /// Where the data is now, and whether the drive it is on is there.
+    static var dataState: DataLocation.State { location.resolve() }
+
+    /// A path that can't be written, for the time the chosen folder is missing: nothing is ever made in its place.
+    static let missingPlaceholder = URL(fileURLWithPath: "/var/empty/FF7LauncherPlus-data-is-missing", isDirectory: true)
+
+    /// The folder for profiles, mods and the game. The standard folder is made when it is needed; a chosen folder is
+    /// never made, and while it is missing this is a place nothing can be written (the app shows the missing-drive page).
+    static var folder: URL {
+        switch dataState {
+        case .standard(let dir):
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            return dir
+        case .chosen(let dir): return dir
+        case .missing: return missingPlaceholder
+        }
     }
 
     static var logURL: URL {

@@ -96,6 +96,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Quitting during a build asks first, then cancels it and waits until nothing it started is left running.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if let model = AppModel.current, model.isMoving {
+            let alert = NSAlert()
+            alert.messageText = String(localized: "Quit and cancel the move?")
+            alert.informativeText = String(localized: "The data is only partly copied. If you quit now, the move stops and your data stays where it is.")
+            alert.addButton(withTitle: String(localized: "Keep Moving"))
+            alert.addButton(withTitle: String(localized: "Cancel Move and Quit"))
+            if alert.runModal() == .alertFirstButtonReturn { return .terminateCancel }
+            model.cancelMove()
+            Task {
+                await model.moveTask?.value
+                NSApp.reply(toApplicationShouldTerminate: true)
+            }
+            return .terminateLater
+        }
         guard let model = AppModel.current, model.isBuilding, model.buildTask != nil else { return .terminateNow }
         let alert = NSAlert()
         alert.messageText = String(localized: "Quit and cancel the build?")
@@ -228,6 +242,19 @@ final class AppModel {
     @ObservationIgnored var builderOverride: GameBuilder?
     @ObservationIgnored var buildCancel: Shell.CancelFlag?
     @ObservationIgnored var activity: (any NSObjectProtocol)?
+    /// Where the data is, space used, and moving it (DataModel.swift).
+    var dataState = Store.dataState
+    var storage: StorageUsage?
+    var storageCounting = false
+    var moveState = MoveState.idle
+    var pendingMove: PendingMove?
+    var showClear = false
+    var clearNote: String?
+    var showNewFolder = false
+    var stillMissing = false
+    @ObservationIgnored var moveTask: Task<Void, Never>?
+    @ObservationIgnored var moveCancel: Shell.CancelFlag?
+    @ObservationIgnored var storageFrozen = false
     /// The running app's model, for the quit question.
     @ObservationIgnored nonisolated(unsafe) static weak var current: AppModel?
 
@@ -240,6 +267,13 @@ final class AppModel {
     }
 
     func load() {
+        dataState = Store.dataState
+        // The chosen folder isn't there (a drive that isn't connected): nothing is read, made or started in its place.
+        guard !dataState.isMissing else {
+            log.post(.warning, "The data folder isn't there: \(Store.location.chosenPath ?? "")", source: "App")
+            return
+        }
+        if !isMoving { Store.location.removeLeftoverStaging() }
         loadEngine()
         startMods()
         restoreDownloads()

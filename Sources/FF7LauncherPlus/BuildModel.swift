@@ -140,7 +140,7 @@ extension AppModel {
     }
 
     func startBuild() {
-        guard !isBuilding, let source = gameSource, savedCopyState == .usable else { return }
+        guard !isBuilding, !isMoving, let source = gameSource, savedCopyState == .usable else { return }
         build = .building
         buildStep = .tools
         buildStepStarted = Date()
@@ -236,7 +236,7 @@ extension AppModel {
     }
 
     /// VoiceOver reads the step when it changes.
-    private func announce(_ text: String) {
+    func announce(_ text: String) {
         guard let element = NSApp?.mainWindow ?? NSApp?.windows.first else { return }
         NSAccessibility.post(element: element, notification: .announcementRequested,
                              userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])

@@ -223,7 +223,7 @@ extension AppModel {
 
     /// Adds files and folders one after the other, each shown in the list while it is unpacked or copied.
     func addMods(_ urls: [URL]) {
-        guard !urls.isEmpty else { return }
+        guard !urls.isEmpty, !isMoving, !dataState.isMissing else { return }
         sidebar = .mods
         modQueue += urls
         guard modWorker == nil else { modAdding?.waiting = modQueue.count; return }

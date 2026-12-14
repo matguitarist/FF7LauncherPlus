@@ -121,6 +121,16 @@ public struct GameBuilder: Sendable {
     }
 
     public var tree: URL { work.appending(path: "engine", directoryHint: .isDirectory) }
+
+    /// Deletes the build's sources and their state (the build folder), for Clear in Settings. Refused with
+    /// `Failure.alreadyBuilding` while a build holds the lock. Links in it are removed as links.
+    public static func clearTree(work: URL) throws {
+        guard FileManager.default.fileExists(atPath: work.path) else { return }
+        guard let lock = BuildLock(folder: work) else { throw Failure.alreadyBuilding }
+        defer { lock.release() }
+        try SafeRemove.tree(work.appending(path: "engine", directoryHint: .isDirectory))
+        try? FileManager.default.removeItem(at: work.appending(path: "tree.json"))
+    }
     var stateFile: URL { work.appending(path: "tree.json") }
     var app: URL { tree.appending(path: "build/macos/\(EngineInfo.appName)", directoryHint: .isDirectory) }
 

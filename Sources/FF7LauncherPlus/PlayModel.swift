@@ -34,7 +34,7 @@ extension AppModel {
     var isPlaying: Bool { playState != .idle }
 
     /// Ready to start: a copy, a game built from it, and nothing running.
-    var canPlay: Bool { playState == .idle && readyEngine != nil && savedCopyState == .usable }
+    var canPlay: Bool { playState == .idle && readyEngine != nil && savedCopyState == .usable && !isMoving }
 
     /// The Mac's language when the copy has it, else English.
     static func defaultLanguage(for source: GameSource?, preferred: [String] = Locale.preferredLanguages) -> Profile.GameLanguage {

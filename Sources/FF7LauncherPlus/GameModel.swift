@@ -31,6 +31,7 @@ nonisolated struct ChosenProblem: Equatable, Sendable {
 extension AppModel {
     /// At launch: loads the saved copy and checks it is still there; with none saved, looks for copies.
     func startGame() async {
+        guard !dataState.isMissing else { return }
         do {
             gameSource = try Store.gameSourceFile.load(setAsideDamaged: true)
         } catch {

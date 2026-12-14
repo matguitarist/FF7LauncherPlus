@@ -18,3 +18,5 @@
 | Controls | The keyboard keys of the game's buttons, set per profile (a key is a place on the keyboard, named by the Mac's layout) | keybindings, mapping | Commandes |
 | Rumble | The controller's vibration: Off, Light or Strong | vibration, haptics | Vibrations |
 | Rebuild | Making the game again on this Mac when a newer tested recipe exists; the older game keeps playing until the new one passes its checks | update, upgrade, patch | Recompiler |
+| Data folder | The folder that holds the game, profiles, mods and downloads; the player can move it to another disk, where it goes in a folder named FF7LauncherPlus | library, app data, cache | Dossier des données |
+| Storage | What takes space in the data folder, shown in Settings > General, with Move and Clear | disk usage, cache | Stockage |
