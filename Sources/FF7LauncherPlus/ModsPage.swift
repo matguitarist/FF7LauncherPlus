@@ -134,7 +134,6 @@ struct AddingBanner: View {
         .padding(Space.md)
         .cardBackground(Radius.banner)
         .accessibilityElement(children: .combine)
-        .gridProbe("mods-adding", area: "mods-page", edge: "leading")
     }
 
     private var stageText: String {
@@ -201,7 +200,8 @@ struct ModList: View {
         let problems = model.modProblems
         VStack(spacing: 0) {
             VStack(spacing: Space.sm) {
-                if let adding = model.modAdding { AddingBanner(state: adding) }
+                // Only here: on the empty page the banner is centered, so its leading edge follows the window's width.
+                if let adding = model.modAdding { AddingBanner(state: adding).gridProbe("mods-adding", area: "mods-page", edge: "leading") }
                 if let message = model.modMessage { ModMessageView(message: message) }
             }
             .padding(.horizontal, Space.margin)

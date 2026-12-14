@@ -344,7 +344,8 @@ extension AppModel {
         let result = await Task.detached(priority: .userInitiated) { () async -> Result<(SaveImport.Gathered, [Int: SaveImport.Current]), SaveImportFailure> in
             do throws(SaveImportFailure) { return .success((try await SaveImport.gather(urls, cancel: flag), SaveImport.current(home: home))) } catch { return .failure(error) }
         }.value
-        guard importFor == id else { return }
+        // Canceled, perhaps with the sheet opened again since: this result is not for it.
+        guard importFor == id, !flag.isCancelled else { return }
         importCancel = nil
         switch result {
         case .failure:
@@ -390,6 +391,12 @@ extension AppModel {
         let hasSaves = ProfileSaves.hasSaves(home: home)
         if hasSaves, await backUpSaves(profile, label: String(localized: "before import")) == nil {
             importError = String(localized: "The saves could not be imported. Nothing was changed.") + " " + (backupError ?? SaveBackup.Failure.failed("").message)
+            saveImport = .found(list)
+            return false
+        }
+        // The game may have been started from the menu while the backup was made.
+        if isRunning(profile) {
+            importError = String(localized: "Saves can’t be imported while the game is running. Stop the game first.")
             saveImport = .found(list)
             return false
         }
