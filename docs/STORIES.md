@@ -191,7 +191,7 @@ UX:
 - States: loading; list; nothing found, with Clear Search; offline "Showing the catalog from <date>" with Try Again; no copy and offline, with Try Again
 - Words: "Browse" / « Parcourir », "Catalog" / « Catalogue », "Open Web Page" / « Ouvrir la page web »; a mod's own text stays as its author wrote it
 - Access: rows read name, author, size and state; the catalog is fetched only when the page opens or on Refresh (⌘R)
-Status: todo
+Status: done
 
 ### S-014 Download a mod from the catalog
 As the player, I click Get and the mod downloads into my library.

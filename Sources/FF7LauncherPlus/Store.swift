@@ -52,6 +52,11 @@ nonisolated enum Store {
                                temporary: FileManager.default.temporaryDirectory)
     }
 
+    /// The catalogs to read. A test run reads none (no network) unless it is the live test.
+    static var catalogFeeds: [CatalogFeed] {
+        isOverridden && ProcessInfo.processInfo.environment["APP_SELFTEST_LIVE"] != "1" ? [] : CatalogFeed.standard
+    }
+
     /// The game we build lives in `<data>/Engine/<recipe version>/`.
     static var engineFolder: URL { EngineInfo.folder(in: folder, version: BuildRecipe.current.version) }
 

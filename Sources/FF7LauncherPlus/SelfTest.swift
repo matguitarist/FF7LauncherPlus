@@ -472,6 +472,40 @@ extension SelfTest {
             }
         }
 
+        // S-013: the catalog from a local server, kept when the next try fails
+        do {
+            func xml(_ items: [(String, String, String)]) -> Data {
+                let mods = items.map { "<Mod><ID>\($0.0)</ID><Author>A</Author><LatestVersion><Link>iros://Url/https$example.test/a.7z</Link><Version>\($0.2)</Version><DownloadSize>100</DownloadSize></LatestVersion><Name>\($0.1)</Name><Category>Textures</Category></Mod>" }
+                return Data("<?xml version=\"1.0\"?><Catalog Name=\"T\"><Mods>\(mods.joined())</Mods></Catalog>".utf8)
+            }
+            let first = xml([("id-1", "Self Test Alpha", "1.0"), ("id-both", "Self Test Both", "1.0")]), second = xml([("id-2", "Self Test Beta", "1.0"), ("id-both", "Self Test Both", "1.1")])
+            if let server = try? LocalWebServer(handler: { $0.path == "/a.xml" ? .file(first) : .file(second) }) {
+                let folder = Store.folder.appending(path: "Catalog-selftest", directoryHint: .isDirectory)
+                try? fm.removeItem(at: folder)
+                model.catalogStore = CatalogStore(folder: folder, feeds: [CatalogFeed(name: "a", url: server.url("/a.xml")), CatalogFeed(name: "b", url: server.url("/b.xml"))],
+                                                  session: ModNetwork.session(timeout: 3))
+                model.catalogFrozen = false
+                model.catalogLoaded = false
+                model.openBrowse()
+                _ = await wait(15) { model.catalogTask == nil && !model.catalog.isEmpty }
+                check("Browse reads both catalogs and the newer version of a shared mod wins",
+                      model.catalog.map(\.name) == ["Self Test Alpha", "Self Test Beta", "Self Test Both"] && model.catalog.first { $0.id == "id-both" }?.version == "1.1" && !model.catalogIsOffline)
+                server.stop()
+                model.refreshCatalog()
+                _ = await wait(15) { model.catalogTask == nil && model.catalogFailed }
+                check("with no connection the last copy stays, said as offline", model.catalog.count == 3 && model.catalogIsOffline && model.catalogDate != nil)
+                check("the filter finds by name and says nothing found for the rest", ModCatalog.filter(model.catalog, query: "beta", category: nil, sort: .name).count == 1
+                      && ModCatalog.filter(model.catalog, query: "zzz", category: nil, sort: .name).isEmpty)
+                model.catalog = []
+                model.catalogFailed = false
+                model.catalogLoaded = false
+                model.catalogStore = nil
+                try? fm.removeItem(at: folder)
+            } else {
+                check("a local server could start", false)
+            }
+        }
+
         check("no game of ours is left running", EngineLaunch.runningGames(in: Store.folder).isEmpty)
         model.profiles = []
         model.selectedProfileID = nil

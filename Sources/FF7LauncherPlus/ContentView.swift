@@ -38,11 +38,7 @@ struct ContentView: View {
             case .mods:
                 ModsPage()
             case .browse:
-                EmptyPage(
-                    page: .browse,
-                    symbol: SidebarItem.browse.symbol,
-                    title: "Browse the Catalog",
-                    message: "The catalog of mods to download will be here.")
+                BrowsePage()
             case .profiles:
                 ProfilesPage()
             case .log: LogPage()

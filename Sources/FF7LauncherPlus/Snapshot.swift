@@ -238,6 +238,31 @@ enum Snapshot {
             }, hide: { resetMods() })
             await run.shoot("mods-several", in: "states", show: { await fillMods(madeUp, on: 3, selected: 0) }, hide: { resetMods() })
             await run.shoot("mods-windows-code", in: "states", show: { await fillMods(madeUp, on: 3, selected: 3) }, hide: { resetMods() })
+            // S-013: the catalog, made up, with no network
+            let catalogDate = Date(timeIntervalSince1970: 1_800_000_000)
+            model.ensureCatalogStore()
+            for picture in CatalogFixture.pictures() { await model.pictures?.seed(picture.data, for: picture.address) }
+            @MainActor func browse(mods: [CatalogMod] = CatalogFixture.mods(), selected: Int? = nil, query: String = "", failed: Bool = false, loaded: Bool = true) {
+                model.catalogFrozen = true
+                model.sidebar = .browse
+                model.catalog = mods
+                model.catalogDate = mods.isEmpty ? nil : catalogDate
+                model.catalogFailed = failed
+                model.catalogLoaded = loaded
+                model.browseQuery = query
+                model.browseSelection = selected.flatMap { mods.indices.contains($0) ? mods[$0].id : nil }
+            }
+            @MainActor func browseDone() {
+                model.catalog = []; model.catalogDate = nil; model.catalogFailed = false; model.catalogLoaded = false
+                model.browseQuery = ""; model.browseCategory = nil; model.browseSelection = nil; model.catalogFrozen = false
+            }
+            await run.shoot("browse-list", in: "states", show: { browse() }, hide: { browseDone() })
+            await run.shoot("browse-details", in: "states", show: { browse(selected: 0) }, hide: { browseDone() })
+            await run.shoot("browse-search", in: "states", show: { browse(selected: 1, query: "models") }, hide: { browseDone() })
+            await run.shoot("browse-nothing-found", in: "states", show: { browse(query: "zzzz") }, hide: { browseDone() })
+            await run.shoot("browse-offline", in: "states", show: { browse(selected: 0, failed: true) }, hide: { browseDone() })
+            await run.shoot("browse-loading", in: "states", show: { browse(mods: [], loaded: false) }, hide: { browseDone() })
+            await run.shoot("browse-no-copy", in: "states", show: { browse(mods: [], failed: true) }, hide: { browseDone() })
             resetMods()
             model.forgetCopy()
             await model.findCopies()

@@ -311,6 +311,16 @@
         }
       }
     },
+    "All Categories": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les catégories"
+          }
+        }
+      }
+    },
     "All Releases": {
       "localizations": {
         "fr": {
@@ -551,6 +561,26 @@
         }
       }
     },
+    "Catalog": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catalogue"
+          }
+        }
+      }
+    },
+    "Category": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catégorie"
+          }
+        }
+      }
+    },
     "Change…": {
       "localizations": {
         "fr": {
@@ -667,6 +697,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez le dossier nommé « FINAL FANTASY VII Steam Edition », ou déposez-le sur cette page."
+          }
+        }
+      }
+    },
+    "Clear Search": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer la recherche"
           }
         }
       }
@@ -817,6 +857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "FF7 Launcher Plus n’a pas pu préparer le dossier de ce profil. La page Journal contient les détails."
+          }
+        }
+      }
+    },
+    "FF7 Launcher Plus has no copy of the catalog yet, and couldn’t get one. Check your connection.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FF7 Launcher Plus n’a pas encore de copie du catalogue et n’a pas pu en obtenir une. Vérifiez votre connexion."
           }
         }
       }
@@ -1021,6 +1071,16 @@
         }
       }
     },
+    "In Library": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans la bibliothèque"
+          }
+        }
+      }
+    },
     "In Steam, install FINAL FANTASY VII (2026), then look again.": {
       "localizations": {
         "fr": {
@@ -1091,6 +1151,16 @@
         }
       }
     },
+    "Its picture and description show here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son image et sa description s’affichent ici."
+          }
+        }
+      }
+    },
     "Its picture, description and options show here.": {
       "localizations": {
         "fr": {
@@ -1157,6 +1227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Moins d’une minute restante"
+          }
+        }
+      }
+    },
+    "Loading the catalog…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement du catalogue…"
           }
         }
       }
@@ -1431,6 +1511,16 @@
         }
       }
     },
+    "Newest": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus récents"
+          }
+        }
+      }
+    },
     "No Activity Yet": {
       "localizations": {
         "fr": {
@@ -1447,6 +1537,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune copie de FF7 trouvée"
+          }
+        }
+      }
+    },
+    "No Mods Found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun mod trouvé"
           }
         }
       }
@@ -1491,6 +1591,16 @@
         }
       }
     },
+    "Nothing in the catalog matches your search.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien dans le catalogue ne correspond à votre recherche."
+          }
+        }
+      }
+    },
     "Nothing was changed. Build Game picks up where it stopped.": {
       "localizations": {
         "fr": {
@@ -1527,6 +1637,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seules les langues de votre copie de FF7 sont proposées."
+          }
+        }
+      }
+    },
+    "Open Web Page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la page web"
           }
         }
       }
@@ -1751,6 +1871,36 @@
         }
       }
     },
+    "Refresh": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser"
+          }
+        }
+      }
+    },
+    "Refresh the catalog (⌘R)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser le catalogue (⌘R)"
+          }
+        }
+      }
+    },
+    "Release Notes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes de version"
+          }
+        }
+      }
+    },
     "Remove Mod": {
       "localizations": {
         "fr": {
@@ -1891,6 +2041,16 @@
         }
       }
     },
+    "Search the Catalog": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher dans le catalogue"
+          }
+        }
+      }
+    },
     "Select a Mod": {
       "localizations": {
         "fr": {
@@ -1951,6 +2111,56 @@
         }
       }
     },
+    "Show one category": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher une seule catégorie"
+          }
+        }
+      }
+    },
+    "Showing the catalog from %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catalogue enregistré le %@"
+          }
+        }
+      }
+    },
+    "Showing the catalog you have": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catalogue enregistré affiché"
+          }
+        }
+      }
+    },
+    "Size": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille"
+          }
+        }
+      }
+    },
+    "Size unknown": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille inconnue"
+          }
+        }
+      }
+    },
     "Some mods need another mod, don’t work together, or are in the wrong order. Play isn’t blocked.": {
       "localizations": {
         "fr": {
@@ -1977,6 +2187,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Une erreur s’est produite. Le journal donne les détails."
+          }
+        }
+      }
+    },
+    "Sort": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trier"
+          }
+        }
+      }
+    },
+    "Sort the catalog": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trier le catalogue"
           }
         }
       }
@@ -2067,6 +2297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pris en compte à la prochaine partie"
+          }
+        }
+      }
+    },
+    "The Catalog Isn’t Available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le catalogue n’est pas disponible"
           }
         }
       }

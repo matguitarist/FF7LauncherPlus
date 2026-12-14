@@ -2,6 +2,7 @@ import AppKit
 import AppShellUpdates
 import AppTestKit
 import FF7LauncherPlusKit
+import FF7Mods
 import LauncherKitUI
 import LogKit
 import LogKitUI
@@ -40,9 +41,10 @@ struct FF7LauncherPlusApp: App {
             PageCommands(pages: SidebarItem.allCases, title: \.title) { model.sidebar = $0 }
             ProfileCommands(model: model)
             ModCommands(model: model)
+            BrowseCommands(model: model)
             CommandMenu("Game") {
                 Button("Play") { model.sidebar = .play; Task { await model.play() } }
-                    .keyboardShortcut("r", modifiers: .command)
+                    .keyboardShortcut(model.sidebar == .browse ? nil : KeyboardShortcut("r", modifiers: .command))
                     .disabled(!model.canPlay)
                 Button("Stop") { model.showStopConfirm = true; model.sidebar = .play }
                     .keyboardShortcut(".", modifiers: .command)
@@ -172,6 +174,21 @@ final class AppModel {
     @ObservationIgnored var modQueue: [URL] = []
     @ObservationIgnored var modWorker: Task<Void, Never>?
     @ObservationIgnored var modCancel: Shell.CancelFlag?
+
+    /// The catalog (BrowseModel.swift).
+    var catalog: [CatalogMod] = []
+    var catalogDate: Date?
+    var catalogFailed = false
+    var catalogLoaded = false
+    var browseQuery = ""
+    var browseCategory: String?
+    var browseSort = BrowseSort.name
+    var browseSelection: String?
+    @ObservationIgnored var catalogStore: CatalogStore?
+    @ObservationIgnored var pictures: CatalogPictures?
+    /// Snapshots and the self-test set the catalog themselves.
+    @ObservationIgnored var catalogFrozen = false
+    @ObservationIgnored var catalogTask: Task<Void, Never>?
 
     /// The build (BuildModel.swift).
     var build = BuildState.idle
