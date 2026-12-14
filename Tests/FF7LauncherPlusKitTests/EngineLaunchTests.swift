@@ -161,6 +161,25 @@ struct EngineLaunchTests {
         #expect(text.contains("hext_patching_path = \"mods/Hext\"") && text.contains("internal_scale_x = 1"))
     }
 
+    @Test("Controls: keymap.txt only for changed keys and removed when they are standard; boosters.txt gets the rumble line and keeps the rest")
+    func controls() throws {
+        let w = try Self.world()
+        var profile = w.profile
+        var p = try prepare(w, profile: profile)
+        let keymap = p.home.appending(path: "keymap.txt"), boosters = p.home.appending(path: "boosters.txt")
+        #expect(!FileManager.default.fileExists(atPath: keymap.path))
+        #expect(try String(contentsOf: boosters, encoding: .utf8) == "rumble=0\n")
+        profile.keyMap.assign(0, to: .ok)
+        profile.rumble = .strong
+        try "speed=3\n".write(to: boosters, atomically: true, encoding: .utf8)
+        p = try prepare(w, profile: profile)
+        #expect(KeyMap.parse(try String(contentsOf: keymap, encoding: .utf8)) == profile.keyMap)
+        #expect(try String(contentsOf: boosters, encoding: .utf8) == "speed=3\nrumble=2\n")
+        profile.keyMap.reset()
+        _ = try prepare(w, profile: profile)
+        #expect(!FileManager.default.fileExists(atPath: keymap.path))
+    }
+
     @Test("Display and sound settings change only their own keys; a volume out of range is clamped")
     func settings() throws {
         let w = try Self.world()

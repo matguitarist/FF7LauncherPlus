@@ -115,7 +115,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @Observable
 final class AppModel {
     var sidebar: SidebarItem? = .play
-    var settingsTab: SettingsTab = .general
+    var settingsTab: SettingsTab = .general {
+        // Waiting for a key ends when the tab does.
+        didSet { if settingsTab != .controls { keyCapture.stop() } }
+    }
+    /// Which button is waiting for a key, and what the last key press did (ControlsSettings.swift).
+    var keyCapture = KeyCapture()
     var language = AppLanguage.current {
         didSet { language.apply() }
     }

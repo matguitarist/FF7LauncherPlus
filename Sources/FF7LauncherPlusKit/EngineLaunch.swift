@@ -165,6 +165,7 @@ public enum EngineLaunch {
             if fm.contents(atPath: mods.appending(path: "profile.xml").path) != list {
                 try list.write(to: mods.appending(path: "profile.xml"), options: .atomic)
             }
+            try writeControls(profile: profile, in: home)
         } catch let failure as Failure {
             throw failure
         } catch {
@@ -176,6 +177,42 @@ public enum EngineLaunch {
     }
 
     // MARK: Steps
+
+    /// The engine's own files for the controls, beside the game folder (S-020).
+    static let keymapFile = "keymap.txt"
+    static let boostersFile = "boosters.txt"
+
+    /// `keymap.txt` when the keys aren't the standard ones, removed when they are; `boosters.txt` with only its `rumble=` line
+    /// set (the other lines stay as they are).
+    static func writeControls(profile: Profile, in home: URL) throws {
+        let fm = FileManager.default
+        let keymap = home.appending(path: keymapFile)
+        if let text = profile.keyMap.fileText {
+            if (try? String(contentsOf: keymap, encoding: .utf8)) != text { try Data(text.utf8).write(to: keymap, options: .atomic) }
+        } else if fm.fileExists(atPath: keymap.path) {
+            try fm.removeItem(at: keymap)
+        }
+        let boosters = home.appending(path: boostersFile)
+        let current = try? String(contentsOf: boosters, encoding: .utf8)
+        let text = boostersText(current, rumble: profile.rumble)
+        if current != text { try Data(text.utf8).write(to: boosters, options: .atomic) }
+    }
+
+    /// The file's text with its `rumble=` line set to the level: replaced where it is, else added at the end.
+    static func boostersText(_ existing: String?, rumble: Profile.Rumble) -> String {
+        let line = "rumble=\(rumble.rawValue)"
+        var lines = (existing ?? "").split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
+        var placed = false
+        lines = lines.compactMap { each in
+            let key = each.split(separator: "=", maxSplits: 1).first?.trimmingCharacters(in: .whitespaces)
+            guard key == "rumble" else { return each }
+            if placed { return nil }
+            placed = true
+            return line
+        }
+        if !placed { lines.append(line) }
+        return lines.joined(separator: "\n") + "\n"
+    }
 
     /// `ff7_en.exe`: a copy of your copy's, made again when it differs.
     private static func placeExe(from source: URL, sha: String, in game: URL) throws {

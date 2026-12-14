@@ -401,6 +401,46 @@ enum Snapshot {
                     select: { model.settingsTab = SettingsTab(rawValue: $0)! }
                 )
             }
+            // S-020: the Controls tab's states, shot in the Settings window
+            if run.wants("settings-controls", in: "states") {
+                let main = WindowShot.mainWindow()
+                let settings: @MainActor () -> NSWindow? = { WindowShot.otherWindow(excluding: [main]) }
+                @MainActor func controls(_ prepare: @MainActor () -> Void) async {
+                    openSettings()
+                    model.settingsTab = .controls
+                    prepare()
+                }
+                @MainActor func standard() {
+                    model.keyCapture.stop()
+                    model.keyCapture.note = nil
+                    model.setting(\.keyMap, fallback: .standard).wrappedValue = .standard
+                    model.setting(\.rumble, fallback: .off).wrappedValue = .off
+                }
+                await run.shoot("settings-controls-waiting", in: "states", window: settings, show: {
+                    await controls { standard(); model.waitForKey(.ok, adding: false) }
+                }, hide: { model.keyCapture.stop() })
+                await run.shoot("settings-controls-changed", in: "states", window: settings, show: {
+                    await controls {
+                        standard()
+                        var map = KeyMap()
+                        map.assign(40, to: .cancel, adding: true)
+                        model.setting(\.keyMap, fallback: .standard).wrappedValue = map
+                        model.keyCapture.note = .moved(key: 40, from: .ok)
+                        model.setting(\.rumble, fallback: .off).wrappedValue = .strong
+                    }
+                }, hide: { standard() })
+                await run.shoot("settings-controls-nokey", in: "states", window: settings, show: {
+                    await controls {
+                        standard()
+                        var map = KeyMap()
+                        map.assign(36, to: .menu)
+                        map.assign(76, to: .menu, adding: true)
+                        map.assign(40, to: .menu, adding: true)
+                        model.setting(\.keyMap, fallback: .standard).wrappedValue = map
+                        model.keyCapture.note = .moved(key: 40, from: .ok)
+                    }
+                }, hide: { standard() })
+            }
             model.profiles = []
             model.selectedProfileID = nil
             run.finish()

@@ -63,11 +63,15 @@ public struct Profile: Codable, Sendable, Hashable, Identifiable {
     /// 0 to 100.
     public var musicVolume: Int
     public var effectsVolume: Int
+    /// The keyboard keys (S-020); the standard ones write no file.
+    public var keyMap: KeyMap
+    public var rumble: Rumble
 
     public init(id: UUID = UUID(), name: String, gameLanguage: GameLanguage = .en, mods: [ModEntry] = [],
                 lastPlayed: Date? = nil, playTime: Double = 0, fullScreen: Bool = false, shape: Shape = .sixteenNine,
                 resolutionScale: Int = 0, frameRate: FrameRate = .sixty,
-                musicVolume: Int = Profile.defaultVolume, effectsVolume: Int = Profile.defaultVolume) {
+                musicVolume: Int = Profile.defaultVolume, effectsVolume: Int = Profile.defaultVolume,
+                keyMap: KeyMap = .standard, rumble: Rumble = .off) {
         self.id = id
         self.name = name
         self.gameLanguage = gameLanguage
@@ -80,10 +84,12 @@ public struct Profile: Codable, Sendable, Hashable, Identifiable {
         self.frameRate = frameRate
         self.musicVolume = musicVolume
         self.effectsVolume = effectsVolume
+        self.keyMap = keyMap
+        self.rumble = rumble
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, gameLanguage, mods, lastPlayed, playTime, fullScreen, shape, resolutionScale, frameRate, musicVolume, effectsVolume
+        case id, name, gameLanguage, mods, lastPlayed, playTime, fullScreen, shape, resolutionScale, frameRate, musicVolume, effectsVolume, keyMap, rumble
     }
 
     /// A profile saved before a field existed still decodes, with that field's default. A number out of its range
@@ -102,6 +108,8 @@ public struct Profile: Codable, Sendable, Hashable, Identifiable {
         frameRate = (try? values.decodeIfPresent(Int.self, forKey: .frameRate)).flatMap { $0 }.flatMap(FrameRate.init(rawValue:)) ?? .sixty
         musicVolume = Self.clamp((try? values.decodeIfPresent(Int.self, forKey: .musicVolume)).flatMap { $0 } ?? Self.defaultVolume, Self.volumeRange)
         effectsVolume = Self.clamp((try? values.decodeIfPresent(Int.self, forKey: .effectsVolume)).flatMap { $0 } ?? Self.defaultVolume, Self.volumeRange)
+        keyMap = (try? values.decodeIfPresent(KeyMap.self, forKey: .keyMap)).flatMap { $0 } ?? .standard
+        rumble = (try? values.decodeIfPresent(Int.self, forKey: .rumble)).flatMap { $0 }.flatMap(Rumble.init(rawValue:)) ?? .off
     }
 
     public static func clamp(_ value: Int, _ range: ClosedRange<Int>) -> Int {

@@ -511,6 +511,57 @@ extension SelfTest {
             return toml.contains("external_music_volume = 100\n") && toml.contains("external_sfx_volume = 100\n") && toml.contains("aspect_ratio = 2\n")
         }())
 
+        // S-020: controls, written at the next Play for that profile only
+        model.select(a.id)
+        let capture = model.keyCapture
+        check("a profile has the standard keys and rumble off", model.currentProfile?.keyMap.isStandard == true && model.currentProfile?.rumble == .off)
+        check("Change waits for a key, with a monitor", { model.waitForKey(.ok, adding: false); return capture.waiting == .init(button: .ok, adding: false) && capture.isListening }())
+        model.handle(.key(0))
+        check("the key is set on the button, saved, and waiting has ended with its monitor removed",
+              model.currentProfile?.keyMap.keys(of: .ok) == [0] && (try? Store.profilesFile.load())?.first { $0.id == a.id }?.keyMap.keys(of: .ok) == [0]
+              && capture.waiting == nil && !capture.isListening)
+        model.waitForKey(.cancel, adding: true)
+        model.handle(.key(0))
+        check("a key taken from another button says where it came from", capture.note == .moved(key: 0, from: .ok)
+              && model.currentProfile?.keyMap.keys(of: .ok) == [] && model.currentProfile?.keyMap.keys(of: .cancel) == [51, 38, 0])
+        model.waitForKey(.start, adding: false)
+        model.handle(.unusable(122))
+        check("F1 can't be used and the tab keeps waiting", capture.note == .unusable(key: 122) && capture.waiting?.button == .start && capture.isListening)
+        model.handle(.cancel)
+        check("Esc stops waiting and changes nothing", capture.waiting == nil && !capture.isListening && model.currentProfile?.keyMap.keys(of: .start) == [35])
+        check("Esc, F1, a key with ⌘, and a held key are read as such",
+              KeyPress.classify(code: 53, isModifierChange: false, down: false, command: false, isRepeat: false) == .cancel
+              && KeyPress.classify(code: 122, isModifierChange: false, down: false, command: false, isRepeat: false) == .unusable(122)
+              && KeyPress.classify(code: 0, isModifierChange: false, down: false, command: true, isRepeat: false) == .command
+              && KeyPress.classify(code: 0, isModifierChange: false, down: false, command: false, isRepeat: true) == .swallow
+              && KeyPress.classify(code: 56, isModifierChange: true, down: true, command: false, isRepeat: false) == .key(56)
+              && KeyPress.classify(code: 56, isModifierChange: true, down: false, command: false, isRepeat: false) == .swallow
+              && KeyPress.classify(code: 55, isModifierChange: true, down: true, command: false, isRepeat: false) == .pass)
+        model.waitForKey(.start, adding: false)
+        model.settingsTab = .sound
+        check("waiting ends when the tab does", capture.waiting == nil && !capture.isListening)
+        model.waitForKey(.start, adding: false)
+        model.select(b.id)
+        model.keyCapture.stop()
+        model.select(a.id)
+        model.setting(\.rumble, fallback: .off).wrappedValue = .light
+        check("Play writes the changed keys and the rumble for that profile", await play(model) && {
+            let text = (try? String(contentsOf: gameFile(a, "keymap.txt"), encoding: .utf8)) ?? ""
+            let map = KeyMap.parse(text)
+            return map == model.currentProfile?.keyMap && text.split(separator: "\n").count == 16
+                && (try? String(contentsOf: gameFile(a, "boosters.txt"), encoding: .utf8)) == "rumble=1\n"
+        }())
+        model.select(b.id)
+        check("another profile has no keymap.txt and rumble off", await play(model) && !fm.fileExists(atPath: gameFile(b, "keymap.txt").path)
+              && (try? String(contentsOf: gameFile(b, "boosters.txt"), encoding: .utf8)) == "rumble=0\n")
+        model.select(a.id)
+        model.resetKeys()
+        check("Reset to Standard puts the standard keys back", model.currentProfile?.keyMap.isStandard == true)
+        check("Play then removes keymap.txt", await play(model) && !fm.fileExists(atPath: gameFile(a, "keymap.txt").path))
+        model.setting(\.rumble, fallback: .off).wrappedValue = .off
+        check("key names follow the layout and name the special keys", KeyNames.shared.name(of: 36) == String(localized: "Return")
+              && KeyNames.shared.name(of: 126) == "↑" && !KeyNames.shared.name(of: 0).isEmpty)
+
         // S-010: a mod added from a file is in the library, on in this profile, and Play lists it by absolute path
         model.select(a.id)
         let modsDir = fm.temporaryDirectory.appending(path: "selftest-mods-\(UUID().uuidString)")
@@ -1029,6 +1080,51 @@ extension SelfTest {
         model.testEnvironment = [:]
     }
 
+    /// S-020, live: the game reads the changed keys. A new profile, windowed at volume 25, with OK on the A key and rumble light;
+    /// ff7.log must say it read 16 buttons and show the rumble level. Captures go to LIVE_SHOTS and are only looked at.
+    static func liveControls(model: AppModel, path: String, engine: URL) async {
+        let fm = FileManager.default
+        let folder = URL(fileURLWithPath: path, isDirectory: true)
+        guard !path.contains("CrossOver"), !path.contains("/Bottles/") else { check("FF7_INSTALL_PATH is not in a CrossOver bottle", false, path); return }
+        let before = listing(of: folder)
+        model.forgetCopy()
+        await model.choose(folder)
+        guard let json = try? Data(contentsOf: engine.appending(path: "engine.json")) else { check("the kept game has an engine.json", false); return }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let info = try? decoder.decode(EngineInfo.self, from: json) else { check("the kept game's engine.json reads", false); return }
+        let target = EngineInfo.folder(in: Store.folder, version: info.recipeVersion)
+        try? fm.removeItem(at: target)
+        try? fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        _ = try? await Shell.run("/bin/cp", ["-cR", engine.path, target.path], options: Shell.Options(timeout: .seconds(300)))
+        model.loadEngine()
+        check("the kept game is ready for the scratch copy", model.readyEngine != nil)
+        guard model.readyEngine != nil else { return }
+        var profile = Profile(name: "Controls live", gameLanguage: .en, fullScreen: false, shape: .sixteenNine, musicVolume: 25, effectsVolume: 25)
+        profile.keyMap.assign(0, to: .ok)
+        profile.rumble = .light
+        model.profiles = [profile]
+        model.selectedProfileID = profile.id
+        try? Store.profilesFile.save(model.profiles)
+        model.testEnvironment = ["FF7_PERF": "1"]
+        await model.play()
+        guard let run = model.runRecord else { check("the real game starts with the changed keys", false, "\(String(describing: model.playNotice))"); return }
+        try? await Task.sleep(for: .seconds(15))
+        let logURL = EngineLaunch.log(in: EngineLaunch.home(for: profile, in: Store.folder))
+        let log = (try? String(contentsOf: logURL, encoding: .utf8)) ?? ""
+        print("LIVE controls run, log lines:\n" + log.split(separator: "\n").filter { $0.contains("keymap") || $0.contains("rumble") }.joined(separator: "\n"))
+        check("the game was running", run.identity.isRunning)
+        check("ff7.log says it read 16 buttons", log.contains("keymap.txt: 16 buttons"))
+        check("ff7.log shows the rumble level", log.contains("[rumble] light"))
+        check("the log has no FAULT", !log.contains("FAULT"))
+        await model.stopGame()
+        let stopped = await wait(25) { model.playState == .idle }
+        check("Stop ends the game", stopped && !run.identity.isRunning && model.playNotice == nil)
+        check("nothing in the scratch copy was written (files and dates)", listing(of: folder) == before)
+        check("no game of ours is left running", EngineLaunch.runningGames(in: Store.folder).isEmpty)
+        model.testEnvironment = [:]
+    }
+
     /// The real game with real mods, on a scratch copy of FF7: Enhanced Stock UI, NinoStyle Battle and Chibi and Gameplay Tweaks (one option on)
     /// added through the app's own library and played from a new game to the first battle, then the same profile with every mod off.
     /// FF7_TEST_MODS is the folder of the test mods. Captures go to LIVE_SHOTS and are only looked at.
@@ -1243,6 +1339,15 @@ extension SelfTest {
                 await liveImport(model: model, path: path, engine: URL(fileURLWithPath: engine, isDirectory: true), save: URL(fileURLWithPath: save))
             } else {
                 skip("an imported save loads in the real game (set APP_SELFTEST_IMPORT=1, FF7_INSTALL_PATH, FF7_ENGINE_PATH and FF7_TEST_SAVE)")
+            }
+
+            // S-020: the game reads the changed keys, when APP_SELFTEST_CONTROLS=1 (a window opens; one run of under a minute)
+            if ProcessInfo.processInfo.environment["APP_SELFTEST_CONTROLS"] == "1",
+               let path = ProcessInfo.processInfo.environment["FF7_INSTALL_PATH"],
+               let engine = ProcessInfo.processInfo.environment["FF7_ENGINE_PATH"] {
+                await liveControls(model: model, path: path, engine: URL(fileURLWithPath: engine, isDirectory: true))
+            } else {
+                skip("the game reads the changed keys (set APP_SELFTEST_CONTROLS=1, FF7_INSTALL_PATH and FF7_ENGINE_PATH)")
             }
 
             // S-005: the real game on screen, when APP_SELFTEST_PLAY=1 (a window opens; each run lasts under a minute)

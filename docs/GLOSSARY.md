@@ -15,3 +15,5 @@
 | Game Language | The language the game's text is in, set per profile | locale | Langue du jeu |
 | Save file | One of the game's ten files (`save00.ff7` to `save09.ff7`), shown as Game 1 to Game 10, each holding up to 15 saves | slot, memory card | Fichier de sauvegarde (Partie 1 à Partie 10) |
 | Savestate | A copy of the game's exact moment, kept in the profile's `savestates` folder | quick save | Sauvegarde instantanée |
+| Controls | The keyboard keys of the game's buttons, set per profile (a key is a place on the keyboard, named by the Mac's layout) | keybindings, mapping | Commandes |
+| Rumble | The controller's vibration: Off, Light or Strong | vibration, haptics | Vibrations |

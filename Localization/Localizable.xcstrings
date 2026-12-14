@@ -11,6 +11,16 @@
         }
       }
     },
+    "%@ can’t be used: the game keeps it for itself.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ne peut pas être utilisée : le jeu la garde pour lui."
+          }
+        }
+      }
+    },
     "%@ did not read back the same.": {
       "localizations": {
         "fr": {
@@ -37,6 +47,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ sur GitHub"
+          }
+        }
+      }
+    },
+    "%@ was %@. %@ has no key now.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ était %2$@. %3$@ n’a plus de touche."
+          }
+        }
+      }
+    },
+    "%@ was %@. %@ still has %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ était %2$@. %3$@ a toujours %4$@."
           }
         }
       }
@@ -321,6 +351,16 @@
         }
       }
     },
+    "A key with ⌘ can’t be used.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une touche avec ⌘ ne peut pas être utilisée."
+          }
+        }
+      }
+    },
     "A link led somewhere that isn’t a web address, so it was not followed.": {
       "localizations": {
         "fr": {
@@ -457,6 +497,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter"
+          }
+        }
+      }
+    },
+    "Add a key to %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une touche à %@"
           }
         }
       }
@@ -751,6 +801,16 @@
         }
       }
     },
+    "Buttons": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boutons"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "fr": {
@@ -801,6 +861,16 @@
         }
       }
     },
+    "Caps Lock": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verr. maj"
+          }
+        }
+      }
+    },
     "Catalog": {
       "localizations": {
         "fr": {
@@ -817,6 +887,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Catégorie"
+          }
+        }
+      }
+    },
+    "Change": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier"
+          }
+        }
+      }
+    },
+    "Change %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier %@"
           }
         }
       }
@@ -1011,6 +1101,36 @@
         }
       }
     },
+    "Control": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrôle"
+          }
+        }
+      }
+    },
+    "Controller": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manette"
+          }
+        }
+      }
+    },
+    "Controls": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commandes"
+          }
+        }
+      }
+    },
     "Copies Found": {
       "localizations": {
         "fr": {
@@ -1067,6 +1187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Créer"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
           }
         }
       }
@@ -1131,6 +1261,16 @@
         }
       }
     },
+    "Down": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bas"
+          }
+        }
+      }
+    },
     "Download every newer version; each is swapped in when it is complete": {
       "localizations": {
         "fr": {
@@ -1177,6 +1317,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dupliquer"
+          }
+        }
+      }
+    },
+    "End": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin"
+          }
+        }
+      }
+    },
+    "Enter (keypad)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrée (pavé numérique)"
+          }
+        }
+      }
+    },
+    "Esc": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échap"
           }
         }
       }
@@ -1341,6 +1511,16 @@
         }
       }
     },
+    "Forward Delete": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppr. avant"
+          }
+        }
+      }
+    },
     "Found %@ with %@.": {
       "localizations": {
         "fr": {
@@ -1481,12 +1661,32 @@
         }
       }
     },
+    "Help": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide"
+          }
+        }
+      }
+    },
     "Higher mods win": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Les mods du haut l’emportent"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Début"
           }
         }
       }
@@ -1721,6 +1921,26 @@
         }
       }
     },
+    "Key %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche %lld"
+          }
+        }
+      }
+    },
+    "Keypad %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pavé numérique %@"
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "fr": {
@@ -1751,12 +1971,32 @@
         }
       }
     },
+    "Left": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gauche"
+          }
+        }
+      }
+    },
     "Less than a minute left": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Moins d’une minute restante"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Léger"
           }
         }
       }
@@ -1831,6 +2071,16 @@
         }
       }
     },
+    "Menu": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu"
+          }
+        }
+      }
+    },
     "Missing: %@. In Steam, verify the game’s files, then choose the folder again.": {
       "localizations": {
         "fr": {
@@ -1877,6 +2127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les mods qui modifient le jeu seront listés ici. Vous les activez, réglez leurs options et choisissez leur ordre de chargement."
+          }
+        }
+      }
+    },
+    "Move": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacement"
           }
         }
       }
@@ -2141,6 +2401,16 @@
         }
       }
     },
+    "No key": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune touche"
+          }
+        }
+      }
+    },
     "No saves": {
       "localizations": {
         "fr": {
@@ -2211,6 +2481,16 @@
         }
       }
     },
+    "OK": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
     "Off": {
       "localizations": {
         "fr": {
@@ -2271,6 +2551,16 @@
         }
       }
     },
+    "Option": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        }
+      }
+    },
     "Options": {
       "localizations": {
         "fr": {
@@ -2307,6 +2597,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Original"
+          }
+        }
+      }
+    },
+    "Page Down": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page suivante"
+          }
+        }
+      }
+    },
+    "Page Up": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page précédente"
           }
         }
       }
@@ -2407,6 +2717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Préparation des outils"
+          }
+        }
+      }
+    },
+    "Press a key…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appuyez sur une touche…"
           }
         }
       }
@@ -2621,6 +2941,26 @@
         }
       }
     },
+    "Reset to Standard": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir les touches standard"
+          }
+        }
+      }
+    },
+    "Reset to Standard, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir les touches standard, %@"
+          }
+        }
+      }
+    },
     "Resolution": {
       "localizations": {
         "fr": {
@@ -2667,6 +3007,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reprendre"
+          }
+        }
+      }
+    },
+    "Return": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour"
+          }
+        }
+      }
+    },
+    "Right": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Droite"
+          }
+        }
+      }
+    },
+    "Right Control": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrôle droite"
+          }
+        }
+      }
+    },
+    "Right Option": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option droite"
+          }
+        }
+      }
+    },
+    "Right Shift": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maj droite"
+          }
+        }
+      }
+    },
+    "Rumble": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vibrations"
           }
         }
       }
@@ -2751,6 +3151,16 @@
         }
       }
     },
+    "Select": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select"
+          }
+        }
+      }
+    },
     "Select a Mod": {
       "localizations": {
         "fr": {
@@ -2767,6 +3177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Format"
+          }
+        }
+      }
+    },
+    "Shift": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maj"
           }
         }
       }
@@ -2941,12 +3361,42 @@
         }
       }
     },
+    "Space": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espace"
+          }
+        }
+      }
+    },
+    "Square": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carré"
+          }
+        }
+      }
+    },
     "Standard": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Standard"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
           }
         }
       }
@@ -2991,12 +3441,32 @@
         }
       }
     },
+    "Strong": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fort"
+          }
+        }
+      }
+    },
     "System (%@)": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Système (%@)"
+          }
+        }
+      }
+    },
+    "Tab": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
           }
         }
       }
@@ -3117,6 +3587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La connexion a été perdue ou n’est pas disponible."
+          }
+        }
+      }
+    },
+    "The controller’s buttons are changed in the game, under Config > Controller.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les boutons de la manette se changent dans le jeu, sous Config > Controller."
           }
         }
       }
@@ -3617,6 +4097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Décompression…"
+          }
+        }
+      }
+    },
+    "Up": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haut"
           }
         }
       }
