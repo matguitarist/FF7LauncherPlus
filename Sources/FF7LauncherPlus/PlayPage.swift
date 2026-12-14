@@ -36,7 +36,7 @@ struct PlayPage: View {
                         if isReady {
                             PlayCard()
                                 .gridProbe("play-card", area: "play-page", edge: "leading")
-                            if model.build != .idle {
+                            if model.build != .idle || model.upgradeAvailable {
                                 BuildCard()
                                     .gridProbe("play-build", area: "play-page", edge: "leading")
                             }

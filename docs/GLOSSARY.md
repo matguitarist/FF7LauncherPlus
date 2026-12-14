@@ -17,3 +17,4 @@
 | Savestate | A copy of the game's exact moment, kept in the profile's `savestates` folder | quick save | Sauvegarde instantanée |
 | Controls | The keyboard keys of the game's buttons, set per profile (a key is a place on the keyboard, named by the Mac's layout) | keybindings, mapping | Commandes |
 | Rumble | The controller's vibration: Off, Light or Strong | vibration, haptics | Vibrations |
+| Rebuild | Making the game again on this Mac when a newer tested recipe exists; the older game keeps playing until the new one passes its checks | update, upgrade, patch | Recompiler |

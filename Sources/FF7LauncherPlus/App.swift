@@ -143,7 +143,7 @@ final class AppModel {
     /// Playing (PlayModel.swift).
     var profiles: [Profile] = []
     var playState = PlayState.idle {
-        didSet { if playState == .idle, oldValue != .idle { downloadsGameEnded() } }
+        didSet { if playState == .idle, oldValue != .idle { downloadsGameEnded(); gameEndedForBuild() } }
     }
     var playNotice: PlayNotice?
     var showStopConfirm = false
@@ -212,6 +212,8 @@ final class AppModel {
     /// The build (BuildModel.swift).
     var build = BuildState.idle
     var engine: EngineInfo?
+    /// A rebuild that finished while a game ran from the older one: used once that game has ended (S-021).
+    var pendingEngine: EngineInfo?
     var buildStep = BuildStep.tools
     var buildStepStarted = Date()
     var buildStartedAt = Date()
@@ -222,6 +224,8 @@ final class AppModel {
     /// Text for the log sheet in snapshots, instead of the file.
     var buildLogSeed: String?
     @ObservationIgnored var buildTask: Task<Void, Never>?
+    /// The self-test's builder, with fake tools; nil in the app.
+    @ObservationIgnored var builderOverride: GameBuilder?
     @ObservationIgnored var buildCancel: Shell.CancelFlag?
     @ObservationIgnored var activity: (any NSObjectProtocol)?
     /// The running app's model, for the quit question.

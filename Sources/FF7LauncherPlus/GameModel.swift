@@ -42,6 +42,8 @@ extension AppModel {
         }
         loadEngine()
         startPlay()
+        // Older games that a game was running from last time go now, if it has ended.
+        removeOldEngines()
         await findCopies()
     }
 

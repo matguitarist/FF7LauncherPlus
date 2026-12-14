@@ -18,6 +18,7 @@ Shared rules for how every project is laid out and named:
   checks, the swap into `<data>/Engine/<version>/`), `BuildProgress.swift` (steps, weights, parsing build_mac.sh's output),
   `BuildFiles.swift` (`SafeRemove`, `BuildLog`, `EngineInfo`). Tests in `Tests/FF7LauncherPlusKitTests/`, with a fake engine
   and fake scripts (`GameBuilderTests.swift`).
+- Rebuild (S-021): `EngineUpgrade` in the Kit (`isOffered`: only a game from an OLDER recipe, by `BuildRecipe.compare`, which compares dotted numbers number by number; `removeObsolete`: after a good rebuild deletes older `Engine/<version>` folders with `SafeRemove`, only those with a valid `engine.json`, never one a running game's executable is in, never a newer one) and `BuildRecipe.whatChanged` (English and French, not in the fingerprint). In the app: `upgradeAvailable`, `pendingEngine` (a rebuild that finishes while a game runs is used once it has ended) and `removeOldEngines` on `AppModel`; Play works while a rebuild runs; the card is `UpgradeCard` in `BuildCard.swift`. The self-test fakes the tools with `AppModel.builderOverride` (`SelfTestUpgrade.swift`).
 - `EngineLaunch.swift` (the only file that knows the engine's variables and folder layout: prepares `<data>/Profiles/<id>/`, writes
   `FFNx.toml` with `FFNxConfig`, `mods/profile.xml` with `ModList`, starts the game), `FontFix.swift` (the font-width fix and its gzip),
   `GameProcess.swift` (`ProcessIdentity`, `RunRecord` in `running.json`, `GameStop`, `RunEnding`) in the Kit.

@@ -8,6 +8,8 @@ import ProcessKit
 nonisolated enum BuildState: Equatable, Sendable {
     case idle
     case building
+    /// A rebuild finished (S-021). `waiting`: a game is running, so the new build is used once it has ended.
+    case ready(waiting: Bool)
     case canceled
     case failed(BuildFailure)
     /// Apple's Command Line Tools aren't installed.
@@ -85,10 +87,40 @@ extension AppModel {
     /// At launch: the game built for this recipe, when it is there.
     func loadEngine() {
         engine = EngineInfo.load(in: Store.folder, version: BuildRecipe.current.version, exeSHA1: gameSource?.exeSHA1)
+        pendingEngine = nil
     }
 
     var isBuilding: Bool { build == .building }
 
+    /// A game from an older recipe is in use and nothing is being built: Play shows the offer to rebuild (S-021).
+    var upgradeAvailable: Bool { build == .idle && EngineUpgrade.isOffered(engine: readyEngine) }
+
+    /// Deletes the games of older recipes once the current recipe's game is the one in use, except those a game still
+    /// runs from (they go at the next launch, or when that game has ended). Only folders holding a valid
+    /// `engine.json` of ours are touched, with `SafeRemove`.
+    @discardableResult
+    func removeOldEngines() -> Task<Void, Never> {
+        let model = self
+        guard let engine, engine.recipeVersion == BuildRecipe.current.version, pendingEngine == nil else { return Task {} }
+        let data = Store.folder, version = engine.recipeVersion
+        return Task.detached {
+            let result = EngineUpgrade.removeObsolete(in: data, keeping: version)
+            await MainActor.run {
+                for name in result.removed { model.log.post(.info, "Removed the game of the older recipe \(name)", source: "Build") }
+                for name in result.waiting { model.log.post(.info, "The game of the older recipe \(name) is running; it is removed later", source: "Build") }
+            }
+        }
+    }
+
+    /// A game has ended: a finished rebuild that waited for it is used now, and older games can go.
+    func gameEndedForBuild() {
+        if let pending = pendingEngine {
+            engine = pending
+            pendingEngine = nil
+            if build == .ready(waiting: true) { build = .ready(waiting: false) }
+        }
+        removeOldEngines()
+    }
     /// The built game, when it was made from the copy of FF7 the player has chosen now.
     var readyEngine: EngineInfo? {
         guard let engine, let sha = gameSource?.exeSHA1, engine.exeSHA1 == sha else { return nil }
@@ -117,7 +149,7 @@ extension AppModel {
         buildCancel = cancel
         // The Mac may not fall asleep while it builds (the display still can).
         activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Building the game")
-        let builder = Store.builder
+        let builder = builderOverride ?? Store.builder
         let folder = URL(fileURLWithPath: source.folderPath, isDirectory: true)
         let sha = source.exeSHA1
         log.post(.info, "Build started (recipe \(builder.recipe.version))", source: "Build")
@@ -152,10 +184,18 @@ extension AppModel {
         buildTask = nil
         switch result {
         case .success(let built):
-            engine = built.engine
-            build = .idle
+            let rebuilt = engine != nil
+            if rebuilt, isPlaying {
+                // The game that runs keeps its build; the new one is used once it has ended.
+                pendingEngine = built.engine
+                build = .ready(waiting: true)
+            } else {
+                engine = built.engine
+                build = rebuilt ? .ready(waiting: false) : .idle
+            }
             log.post(.info, "Build finished in \(Int(built.seconds)) s", source: "Build")
             announce(String(localized: "Ready to play"))
+            removeOldEngines()
         case .failure(let error):
             if error is CancellationError {
                 build = .canceled

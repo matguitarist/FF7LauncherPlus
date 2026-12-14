@@ -95,8 +95,8 @@ extension SelfTest {
     }
 
     /// A game built from the fixture copy, whose program is caffeinate.
-    static func fakeEngine(sha: String) throws -> EngineInfo {
-        let info = EngineInfo(recipeVersion: BuildRecipe.current.version, exeSHA1: sha, built: Date(timeIntervalSince1970: 1_800_000_000))
+    static func fakeEngine(sha: String, version: String = BuildRecipe.current.version) throws -> EngineInfo {
+        let info = EngineInfo(recipeVersion: version, exeSHA1: sha, built: Date(timeIntervalSince1970: 1_800_000_000))
         let app = EngineInfo.app(in: Store.folder, version: info.recipeVersion)
         let fm = FileManager.default
         try? fm.removeItem(at: EngineInfo.folder(in: Store.folder, version: info.recipeVersion))
@@ -1330,6 +1330,9 @@ extension SelfTest {
 
             // S-022: Import Saves, from made-up files
             await importChecks(model: model)
+
+            // S-021: rebuild when there's a better recipe, with fake tools
+            await upgradeChecks(model: model)
 
             // S-022: a save imported through the sheet loads in the real game, when APP_SELFTEST_IMPORT=1 (a window opens; one run of under a minute)
             if ProcessInfo.processInfo.environment["APP_SELFTEST_IMPORT"] == "1",

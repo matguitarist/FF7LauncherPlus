@@ -72,6 +72,21 @@ public struct BuildRecipe: Sendable, Equatable {
         public var fileName: String { url.lastPathComponent }
     }
 
+    /// A short "what changed" for the player, shown when a game from an older recipe can be rebuilt (S-021).
+    /// Not part of the fingerprint. Each recipe that changes the game says what is better in it.
+    public struct ChangeNote: Sendable, Equatable {
+        public var en: String
+        public var fr: String
+
+        public init(en: String, fr: String) {
+            self.en = en
+            self.fr = fr
+        }
+
+        /// The text for a language code ("fr", "fr-CA"); English for any other.
+        public func text(for language: String) -> String { language.lowercased().hasPrefix("fr") ? fr : en }
+    }
+
     /// Changes whenever the recipe does. Names the folder of the built game.
     public var version: String
     public var repository: URL
@@ -83,8 +98,10 @@ public struct BuildRecipe: Sendable, Equatable {
     public var cmake: Tool
     public var ninja: Tool
     public var capstone: Wheel
+    public var whatChanged: ChangeNote
 
     public init(version: String, repository: URL, commit: String, nfsu2Commit: String, patches: [Patch],
+                whatChanged: ChangeNote = ChangeNote(en: "", fr: ""),
                 cmake: Tool = BuildRecipe.current.cmake, ninja: Tool = BuildRecipe.current.ninja,
                 capstone: Wheel = BuildRecipe.current.capstone) {
         self.version = version
@@ -92,6 +109,7 @@ public struct BuildRecipe: Sendable, Equatable {
         self.commit = commit
         self.nfsu2Commit = nfsu2Commit
         self.patches = patches
+        self.whatChanged = whatChanged
         self.cmake = cmake
         self.ninja = ninja
         self.capstone = capstone
@@ -108,6 +126,9 @@ public struct BuildRecipe: Sendable, Equatable {
             Patch(name: "03-fullscreen", file: "03-fullscreen.patch", target: .clone, stage: .afterClone),
             Patch(name: "02-ffnx-snowboard-hook", file: "02-ffnx-snowboard-hook.patch", target: .ffnx, stage: .afterSetup),
         ],
+        whatChanged: ChangeNote(
+            en: "The Icicle Inn snowboard run no longer crashes, and the game starts in full screen when you ask for it.",
+            fr: "La course de snowboard d’Icicle Inn ne plante plus, et le jeu démarre en plein écran quand vous le demandez."),
         cmake: Tool(
             name: "cmake", version: "4.5.1",
             url: URL(string: "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-macos-universal.tar.gz")!,
@@ -122,6 +143,21 @@ public struct BuildRecipe: Sendable, Equatable {
             name: "capstone", version: "5.0.7",
             url: URL(string: "https://files.pythonhosted.org/packages/8f/43/29cd1dbdb2b55bf339bca36444809503b8311dcc04898726a7e35b47ac86/capstone-5.0.7-py3-none-macosx_11_0_arm64.whl")!,
             sha256: "acb89f5bf6f625745a104a3a44819d3acea173228055c1eadc60d2282ae490bb"))
+
+    /// Compares two recipe versions (dotted numbers such as 2026.12.12.1) number by number, never as text:
+    /// 2026.12.9 is older than 2026.12.12, and 2026.12.12 equals 2026.12.12.0.
+    public static func compare(_ a: String, _ b: String) -> ComparisonResult {
+        func numbers(_ text: String) -> [Int] { text.split(separator: ".", omittingEmptySubsequences: false).map { Int($0.filter(\.isNumber)) ?? 0 } }
+        let left = numbers(a), right = numbers(b)
+        for index in 0..<max(left.count, right.count) {
+            let x = index < left.count ? left[index] : 0, y = index < right.count ? right[index] : 0
+            if x != y { return x < y ? .orderedAscending : .orderedDescending }
+        }
+        return .orderedSame
+    }
+
+    /// True when `version` is an older recipe than `other`.
+    public static func isOlder(_ version: String, than other: String) -> Bool { compare(version, other) == .orderedAscending }
 
     /// SHA-256 over the pins, the tools' hashes and the patches' contents (read from `patchesFolder`), in order.
     /// The version is not part of it: a test ties the two together.

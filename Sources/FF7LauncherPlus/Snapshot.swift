@@ -107,6 +107,22 @@ enum Snapshot {
             await run.shoot("play-playing", in: "states", show: { await ready(state: .playing(since: started)) }, hide: { await unready() })
             await run.shoot("play-stopped-unexpectedly", in: "states", show: { await ready(notice: .stoppedUnexpectedly(.signal(11))) }, hide: { await unready() })
             await run.shoot("play-drive-missing", in: "states", show: { await ready(notice: .copyMissing(valid.path)) }, hide: { await unready() })
+            // S-021: rebuild when there's a better recipe. The older game is in use, so Play shows with the card.
+            let older = EngineInfo(recipeVersion: "2026.12.9.1", exeSHA1: sha, built: started)
+            @MainActor func rebuild(_ state: BuildState, engine: EngineInfo? = older, playState: PlayState = .idle) async {
+                await show(state, engine: engine)
+                model.profiles = [played]
+                model.playState = playState
+            }
+            await run.shoot("upgrade-available", in: "states", show: { await rebuild(.idle) }, hide: { await unready() })
+            await run.shoot("upgrade-rebuilding", in: "states", show: { await rebuild(.building) }, hide: { await unready() })
+            await run.shoot("upgrade-rebuilding-tools", in: "states", show: { await rebuild(.building) ; model.buildStep = .tools }, hide: { await unready() })
+            await run.shoot("upgrade-failed", in: "states", show: { await rebuild(.failed(BuildFailure(kind: .step(.compiling), detail: ""))) }, hide: { await unready() })
+            await run.shoot("upgrade-canceled", in: "states", show: { await rebuild(.canceled) }, hide: { await unready() })
+            await run.shoot("upgrade-ready", in: "states", show: { await rebuild(.ready(waiting: false), engine: built) }, hide: { await unready() })
+            await run.shoot("upgrade-ready-waiting", in: "states", show: {
+                await rebuild(.ready(waiting: true), playState: .playing(since: started))
+            }, hide: { await unready() })
             await run.shoot("build-log", in: "states", window: { WindowShot.mainWindow()?.attachedSheet }, show: {
                 await show(.failed(BuildFailure(kind: .step(.compiling), detail: "")))
                 model.buildLogSeed = "[app] Recipe \(BuildRecipe.current.version)\n== 7/8 compiling the app (the first time takes a while)\nFAILED: macos/CMakeFiles/ff7.dir/main.mm.o\nmain.mm:42:9: error: use of undeclared identifier 'frobnicate'\n[app] failed: The build stopped in compiling"

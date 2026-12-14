@@ -4600,6 +4600,86 @@
           }
         }
       }
+    },
+    "A newer tested build is available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une nouvelle version testée du jeu est disponible"
+          }
+        }
+      }
+    },
+    "Rebuild": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recompiler"
+          }
+        }
+      }
+    },
+    "Your saves, mods and profiles stay as they are.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos sauvegardes, vos mods et vos profils ne changent pas."
+          }
+        }
+      }
+    },
+    "Your last working game wasn’t changed. Rebuild picks up where it stopped.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre dernier jeu fonctionnel n’a pas été modifié. Recompiler reprend là où c’était resté."
+          }
+        }
+      }
+    },
+    "The game that is running keeps its build. The new one is used once FF7 has quit.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu en cours garde sa version. La nouvelle sera utilisée une fois FF7 fermé."
+          }
+        }
+      }
+    },
+    "The new build is in use.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nouvelle version du jeu est en service."
+          }
+        }
+      }
+    },
+    "Rebuilding the game on this Mac. You can keep playing meanwhile.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recompilation du jeu sur ce Mac. Vous pouvez continuer à jouer entre-temps."
+          }
+        }
+      }
+    },
+    "Your current game isn’t changed. Rebuild picks up where it stopped.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre jeu actuel n’est pas modifié. Recompiler reprend là où c’était resté."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -273,7 +273,7 @@ UX:
 - States: up to date (nothing shown); available, with one line on what changed, the time and the space needed; rebuilding (Play still works with the old game); failed or canceled ("Your last working game wasn't changed"); ready; while the game runs, the finished build waits for it to end
 - Words: "A newer tested build is available" / « Une nouvelle version testée du jeu est disponible », "Rebuild" / « Recompiler », "Your saves, mods and profiles stay as they are." / « Vos sauvegardes, vos mods et vos profils ne changent pas. »
 - Access: Play keeps Return; Rebuild is a secondary button
-Status: todo
+Status: done
 
 ### S-022 Import saves
 As the player, I bring PC saves (from Steam, 7th Heaven or a downloaded pack) into a profile.

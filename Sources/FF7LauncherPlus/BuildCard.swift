@@ -12,14 +12,28 @@ struct BuildCard: View {
             case .building:
                 BuildingView()
             case .canceled:
-                MessageCard(symbol: "stop.circle.fill", tint: .secondary, title: "Build canceled",
-                            message: "Nothing was changed. Build Game picks up where it stopped.") {
-                    Button("Build Game") { model.startBuild() }.buttonStyle(.borderedProminent).controlSize(.large)
+                if model.engine != nil {
+                    // A rebuild: Play is as it was, with the game it had.
+                    MessageCard(symbol: "stop.circle.fill", tint: .secondary, title: "Build canceled",
+                                message: "Your last working game wasn’t changed. Rebuild picks up where it stopped.") {
+                        Button("Rebuild") { model.startBuild() }.tint(Palette.accentText).controlSize(.large)
+                    }
+                } else {
+                    MessageCard(symbol: "stop.circle.fill", tint: .secondary, title: "Build canceled",
+                                message: "Nothing was changed. Build Game picks up where it stopped.") {
+                        Button("Build Game") { model.startBuild() }.buttonStyle(.borderedProminent).controlSize(.large)
+                    }
+                }
+            case .ready(let waiting):
+                MessageCard(symbol: "checkmark.circle.fill", tint: .green, title: "Ready to play",
+                            message: waiting ? "The game that is running keeps its build. The new one is used once FF7 has quit."
+                                : "The new build is in use.", note: "Your saves, mods and profiles stay as they are.") {
+                    Button("Done") { model.build = .idle }.tint(Palette.accentText)
                 }
             case .failed(let failure):
                 MessageCard(symbol: "exclamationmark.triangle.fill", tint: .orange, title: "The build didn’t finish",
                             message: LocalizedStringKey(failure.headline), note: model.engine != nil ? "Your last working game wasn’t changed." : nil) {
-                    Button("Try Again") { model.startBuild() }.buttonStyle(.borderedProminent).controlSize(.large)
+                    TryAgainButton()
                     Button("Show Log…") { model.showBuildLog = true }.tint(Palette.accentText)
                 }
             case .toolsMissing:
@@ -31,12 +45,14 @@ struct BuildCard: View {
             case .notEnoughSpace(let needed, let available):
                 MessageCard(symbol: "internaldrive.fill", tint: .orange, title: "Not enough free space",
                             message: "Building needs \(needed.bytesText) of free space, and only \(available.bytesText) is free. Make some room, then try again.") {
-                    Button("Try Again") { model.startBuild() }.buttonStyle(.borderedProminent).controlSize(.large)
+                    TryAgainButton()
                 }
             case .idle:
                 // A game that is ready is the Play card's business.
                 if model.readyEngine == nil {
                     StartView(anotherCopy: model.engineIsFromAnotherCopy)
+                } else if model.upgradeAvailable {
+                    UpgradeCard()
                 }
             }
         }
@@ -61,6 +77,57 @@ private extension BuildFailure {
         case .busy: String(localized: "Another build is already running.")
         case .other: String(localized: "Something went wrong. The log has the details.")
         }
+    }
+}
+
+/// Try Again: the main button of a first build, a quiet one beside a game that still plays.
+private struct TryAgainButton: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if model.engine != nil {
+            Button("Try Again") { model.startBuild() }.tint(Palette.accentText).controlSize(.large)
+        } else {
+            Button("Try Again") { model.startBuild() }.buttonStyle(.borderedProminent).controlSize(.large)
+        }
+    }
+}
+
+/// A game from an older recipe is in use: a quiet offer under Play, never in front of it (S-021).
+private struct UpgradeCard: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let change = BuildRecipe.current.whatChanged.text(for: Bundle.main.preferredLocalizations.first ?? "en")
+        VStack(alignment: .leading, spacing: Space.md) {
+            Label {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text("A newer tested build is available").font(.headline)
+                    if !change.isEmpty {
+                        Text(change)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text("Your saves, mods and profiles stay as they are.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            } icon: {
+                Image(systemName: "arrow.triangle.2.circlepath").font(.title2).foregroundStyle(Palette.accentText)
+            }
+            HStack(spacing: Space.md) {
+                Button("Rebuild") { model.startBuild() }
+                    .tint(Palette.accentText)
+                    .controlSize(.large)
+                Text("About 15 minutes · 15 GB of free space needed")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(Space.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardBackground(Radius.banner)
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -121,7 +188,8 @@ private struct BuildingView: View {
                     .accessibilityLabel(model.buildStep.title)
                     .accessibilityValue(Text(fraction, format: .percent.precision(.fractionLength(0))))
                 HStack {
-                    Text("Building the game on this Mac. You can use other pages meanwhile.")
+                    Text(model.engine != nil ? "Rebuilding the game on this Mac. You can keep playing meanwhile."
+                         : "Building the game on this Mac. You can use other pages meanwhile.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     Spacer(minLength: Space.sm)
@@ -137,7 +205,8 @@ private struct BuildingView: View {
             Button("Cancel Build", role: .destructive) { model.cancelBuild() }
             Button("Keep Building", role: .cancel) {}
         } message: {
-            Text("The game isn’t finished. Build Game picks up where it stopped.")
+            Text(model.engine != nil ? "Your current game isn’t changed. Rebuild picks up where it stopped."
+                 : "The game isn’t finished. Build Game picks up where it stopped.")
         }
     }
 
