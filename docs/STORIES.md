@@ -273,7 +273,7 @@ UX:
 - States: nothing chosen yet (drop zone); reading; nothing found ("No FF7 saves here. They are files named save00.ff7 to save09.ff7."); a damaged save ("2 of 15 saves are damaged. The game will say so when you load them."); a file with nothing usable (off, can't be turned on); replaces something (says the current saves are backed up first); while the game runs, refused as restore is; failed, nothing changed
 - Words: "Import Saves…" / « Importer des sauvegardes… », "Game 6" / « Partie 6 », "Into" / « Vers », "Import" / « Importer »
 - Access: every row is one element for VoiceOver with its state; Return imports, Escape cancels
-Status: todo
+Status: done
 
 ### S-023 Get past the snowboard
 As the player, I finish the Icicle Inn snowboard run without a crash.

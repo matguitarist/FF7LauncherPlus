@@ -2,6 +2,7 @@ import AppKit
 import FF7LauncherPlusKit
 import Foundation
 import LauncherKitUI
+import ProcessKit
 import SwiftUI
 
 /// A profile as the shared Profiles table reads it.
@@ -281,6 +282,148 @@ extension AppModel {
             log.post(.error, "Restore “\(profile.name)” from \(zip.lastPathComponent): \(failure)", source: "Backups")
             backupError = failure.message
             return false
+        }
+    }
+
+    // MARK: Import saves (S-022)
+
+    /// Import Saves… opens the sheet for this profile. Refused while its game runs, as Restore is.
+    func beginImport(_ profile: Profile) {
+        if isRunning(profile) {
+            profileMessage = .failed(String(localized: "Saves can’t be imported while the game is running. Stop the game first."))
+            return
+        }
+        profileMessage = nil
+        importError = nil
+        saveImport = .choosing
+        importFor = profile.id
+    }
+
+    func beginImportCurrent() {
+        guard let profile = currentProfile else { return }
+        sidebar = .profiles
+        beginImport(profile)
+    }
+
+    /// Closes the sheet; what was being read stops and nothing is kept.
+    func closeImport() {
+        importCancel?.cancel()
+        importCancel = nil
+        importFor = nil
+        importError = nil
+        saveImport = .choosing
+    }
+
+    /// The panel behind Choose…: files, folders and archives, several at once.
+    func presentImportPanel() {
+        let panel = NSOpenPanel()
+        panel.title = String(localized: "Import Saves")
+        panel.message = String(localized: "Choose save files, folders or archives (.zip, .7z, .rar).")
+        panel.prompt = String(localized: "Choose")
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = true
+        guard panel.runModal() == .OK else { return }
+        Task { await readImport(panel.urls) }
+    }
+
+    /// Reads what the sources hold and shows the list. The sources are only read.
+    func readImport(_ urls: [URL]) async {
+        guard !urls.isEmpty, let id = importFor, let profile = profiles.first(where: { $0.id == id }) else { return }
+        switch saveImport {
+        case .reading, .importing: return
+        default: break
+        }
+        saveImport = .reading
+        importError = nil
+        let flag = Shell.CancelFlag()
+        importCancel = flag
+        let home = EngineLaunch.home(for: profile, in: Store.folder)
+        let scoped = urls.map { ($0, $0.startAccessingSecurityScopedResource()) }
+        defer { for (url, started) in scoped where started { url.stopAccessingSecurityScopedResource() } }
+        let result = await Task.detached(priority: .userInitiated) { () async -> Result<(SaveImport.Gathered, [Int: SaveImport.Current]), SaveImportFailure> in
+            do throws(SaveImportFailure) { return .success((try await SaveImport.gather(urls, cancel: flag), SaveImport.current(home: home))) } catch { return .failure(error) }
+        }.value
+        guard importFor == id else { return }
+        importCancel = nil
+        switch result {
+        case .failure:
+            saveImport = .choosing
+        case .success(let (gathered, current)):
+            log.post(.info, "Read \(urls.count) source(s) for “\(profile.name)”: \(gathered.found.count) save files, \(gathered.ignored) other .ff7 files left out, \(gathered.skipped.count) not readable",
+                     source: "Import")
+            for item in gathered.skipped { log.post(.warning, "Import: “\(item.name)”: \(item.failure)", source: "Import") }
+            if gathered.found.isEmpty {
+                saveImport = .nothingFound(gathered.skipped.first.map { Self.message(for: $0.failure, file: $0.name) })
+            } else {
+                let notes = gathered.skipped.map { Self.message(for: $0.failure, file: $0.name) }
+                saveImport = .found(SaveImportList(plan: SaveImport.Plan(found: gathered.found, current: current), truncated: gathered.truncated, notes: notes))
+            }
+        }
+    }
+
+    func setImportRow(_ id: UUID, on: Bool) {
+        guard case .found(var list) = saveImport else { return }
+        list.plan.set(on, for: id)
+        saveImport = .found(list)
+    }
+
+    func chooseImport(_ id: UUID, into number: Int) {
+        guard case .found(var list) = saveImport else { return }
+        list.plan.choose(number, for: id)
+        saveImport = .found(list)
+    }
+
+    /// Puts the chosen files in the profile as game 1 to 10. Refused while the game runs. The current saves are backed up first
+    /// ("before import"); when that fails nothing is imported. When a copy fails, the saves are as they were.
+    @discardableResult
+    func importSaves(_ profile: Profile) async -> Bool {
+        guard !isBackingUp, case .found(let list) = saveImport, list.plan.canImport else { return false }
+        if isRunning(profile) {
+            importError = String(localized: "Saves can’t be imported while the game is running. Stop the game first.")
+            return false
+        }
+        importError = nil
+        let home = EngineLaunch.home(for: profile, in: Store.folder)
+        let items = list.plan.chosen.map { (number: $0.number, data: $0.found.data) }
+        saveImport = .importing
+        let hasSaves = ProfileSaves.hasSaves(home: home)
+        if hasSaves, await backUpSaves(profile, label: String(localized: "before import")) == nil {
+            importError = String(localized: "The saves could not be imported. Nothing was changed.") + " " + (backupError ?? SaveBackup.Failure.failed("").message)
+            saveImport = .found(list)
+            return false
+        }
+        isBackingUp = true
+        defer { isBackingUp = false }
+        let result = await Task.detached(priority: .userInitiated) { () -> Result<SaveImport.Applied, SaveImportFailure> in
+            do throws(SaveImportFailure) { return .success(try SaveImport.apply(items, home: home)) } catch { return .failure(error) }
+        }.value
+        switch result {
+        case .success(let applied):
+            log.post(.info, "Imported \(applied.files) files with \(applied.saves) saves into “\(profile.name)”", source: "Import")
+            backupMessage = nil
+            saveImport = .done(String(localized: "Imported \(Self.filesText(applied.files)) with \(Self.savesText(applied.saves))."), backedUp: hasSaves)
+            return true
+        case .failure(let failure):
+            log.post(.error, "Import into “\(profile.name)”: \(failure)", source: "Import")
+            importError = String(localized: "The saves could not be imported. Nothing was changed.") + " " + Self.message(for: failure, file: "")
+            saveImport = .found(list)
+            return false
+        }
+    }
+
+    static func filesText(_ count: Int) -> String { String(localized: "\(count) files") }
+    static func savesText(_ count: Int) -> String { String(localized: "\(count) saves") }
+
+    static func message(for failure: SaveImportFailure, file: String) -> String {
+        switch failure {
+        case .missing: String(localized: "“\(file)” is not there any more.")
+        case .tooLarge: String(localized: "“\(file)” is bigger than 200 MB, too big to be a pack of saves.")
+        case .unsafe: String(localized: "“\(file)” holds a file that points outside it, so it was not opened.")
+        case .archive(let reason): String(localized: "“\(file)” could not be unpacked. \(reason)")
+        case .write(let reason): String(localized: "The files could not be written: \(reason)")
+        case .verify(let name): String(localized: "\(name) did not read back the same.")
+        case .canceled: String(localized: "Canceled.")
         }
     }
 

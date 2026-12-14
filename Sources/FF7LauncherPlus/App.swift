@@ -162,6 +162,11 @@ final class AppModel {
     var isDuplicating = false
     var backupMessage: String?
     var backupError: String?
+    /// Import Saves (ImportSavesSheet.swift, ProfilesModel.swift): the profile it is for, and the sheet's state.
+    var importFor: UUID?
+    var saveImport = SaveImportState.choosing
+    var importError: String?
+    @ObservationIgnored var importCancel: Shell.CancelFlag?
     /// The profile Play is starting, until the game's record exists.
     @ObservationIgnored var startingProfileID: UUID?
 

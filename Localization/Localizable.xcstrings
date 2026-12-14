@@ -11,6 +11,16 @@
         }
       }
     },
+    "%@ did not read back the same.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ne s’est pas relu à l’identique."
+          }
+        }
+      }
+    },
     "%@ of %@": {
       "localizations": {
         "fr": {
@@ -41,12 +51,82 @@
         }
       }
     },
+    "%@, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        }
+      }
+    },
+    "%@, the latest at %@, level %lld, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, la dernière à %@, niveau %lld, %@"
+          }
+        }
+      }
+    },
+    "%@, the latest at level %lld, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, la dernière au niveau %lld, %@"
+          }
+        }
+      }
+    },
     "%lld downloading": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld en téléchargement"
+          }
+        }
+      }
+    },
+    "%lld files": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld files"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fichier"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fichiers"
+                }
+              }
+            }
           }
         }
       }
@@ -67,6 +147,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld en attente"
+          }
+        }
+      }
+    },
+    "%lld of %lld saves are damaged. The game will say so when you load them.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sauvegardes sur %lld sont endommagées. Le jeu vous le dira au chargement."
+          }
+        }
+      }
+    },
+    "%lld saves": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld save"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld saves"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sauvegarde"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sauvegardes"
+                }
+              }
+            }
           }
         }
       }
@@ -97,6 +227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 problème de mod"
+          }
+        }
+      }
+    },
+    "1 of %lld saves is damaged. The game will say so when you load it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 sauvegarde sur %lld est endommagée. Le jeu vous le dira au chargement."
           }
         }
       }
@@ -651,6 +791,16 @@
         }
       }
     },
+    "Canceled.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulé."
+          }
+        }
+      }
+    },
     "Catalog": {
       "localizations": {
         "fr": {
@@ -761,12 +911,32 @@
         }
       }
     },
+    "Choose": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir"
+          }
+        }
+      }
+    },
     "Choose Folder…": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Choisir un dossier…"
+          }
+        }
+      }
+    },
+    "Choose Other…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir autre chose…"
           }
         }
       }
@@ -791,12 +961,32 @@
         }
       }
     },
+    "Choose save files, folders or archives (.zip, .7z, .rar).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez des fichiers de sauvegarde, des dossiers ou des archives (.zip, .7z, .rar)."
+          }
+        }
+      }
+    },
     "Choose the folder named “FINAL FANTASY VII Steam Edition”, or drop it on this page.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez le dossier nommé « FINAL FANTASY VII Steam Edition », ou déposez-le sur cette page."
+          }
+        }
+      }
+    },
+    "Choose…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir…"
           }
         }
       }
@@ -971,6 +1161,16 @@
         }
       }
     },
+    "Drop saves here": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déposez des sauvegardes ici"
+          }
+        }
+      }
+    },
     "Duplicate": {
       "localizations": {
         "fr": {
@@ -1141,6 +1341,16 @@
         }
       }
     },
+    "Found %@ with %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouvé : %@, avec %@."
+          }
+        }
+      }
+    },
     "Found in Steam on this Mac": {
       "localizations": {
         "fr": {
@@ -1187,6 +1397,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jeu"
+          }
+        }
+      }
+    },
+    "Game %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partie %lld"
+          }
+        }
+      }
+    },
+    "Game %lld (replaces %@)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partie %lld (remplace %@)"
+          }
+        }
+      }
+    },
+    "Game %lld (replaces a file)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partie %lld (remplace un fichier)"
           }
         }
       }
@@ -1251,6 +1491,66 @@
         }
       }
     },
+    "Import": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer"
+          }
+        }
+      }
+    },
+    "Import Saves": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer des sauvegardes"
+          }
+        }
+      }
+    },
+    "Import Saves into “%@”": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer des sauvegardes dans « %@ »"
+          }
+        }
+      }
+    },
+    "Import Saves…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer des sauvegardes…"
+          }
+        }
+      }
+    },
+    "Imported %@ with %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importation terminée : %@, avec %@."
+          }
+        }
+      }
+    },
+    "Importing…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importation…"
+          }
+        }
+      }
+    },
     "In Library": {
       "localizations": {
         "fr": {
@@ -1307,6 +1607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Installez FF7 depuis Steam (l’édition 2026), ou choisissez le dossier qui la contient."
+          }
+        }
+      }
+    },
+    "Into": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers"
           }
         }
       }
@@ -1781,6 +2091,16 @@
         }
       }
     },
+    "No FF7 saves here. They are files named save00.ff7 to save09.ff7.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune sauvegarde de FF7 ici. Ce sont des fichiers nommés save00.ff7 à save09.ff7."
+          }
+        }
+      }
+    },
     "No Mods Found": {
       "localizations": {
         "fr": {
@@ -1821,6 +2141,16 @@
         }
       }
     },
+    "No saves": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune sauvegarde"
+          }
+        }
+      }
+    },
     "Not enough free space": {
       "localizations": {
         "fr": {
@@ -1851,6 +2181,26 @@
         }
       }
     },
+    "Nothing in this file can be used.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien d’utilisable dans ce fichier."
+          }
+        }
+      }
+    },
+    "Nothing in this file can be used: every save is damaged.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien d’utilisable dans ce fichier : toutes ses sauvegardes sont endommagées."
+          }
+        }
+      }
+    },
     "Nothing was changed. Build Game picks up where it stopped.": {
       "localizations": {
         "fr": {
@@ -1877,6 +2227,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activé"
+          }
+        }
+      }
+    },
+    "On, into %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé, vers %@"
+          }
+        }
+      }
+    },
+    "Only the first 100 files are listed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seuls les 100 premiers fichiers sont affichés."
           }
         }
       }
@@ -2131,6 +2501,16 @@
         }
       }
     },
+    "Reading…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture…"
+          }
+        }
+      }
+    },
     "Ready to play": {
       "localizations": {
         "fr": {
@@ -2307,6 +2687,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sauvegardes de secours…"
+          }
+        }
+      }
+    },
+    "Save files, folders or .zip, .7z and .rar archives. The files stay where they are.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des fichiers de sauvegarde, des dossiers ou des archives .zip, .7z et .rar. Les fichiers restent où ils sont."
+          }
+        }
+      }
+    },
+    "Saves can’t be imported while the game is running. Stop the game first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’importer des sauvegardes pendant que le jeu tourne. Arrêtez d’abord le jeu."
           }
         }
       }
@@ -2761,6 +3161,16 @@
         }
       }
     },
+    "The files could not be written: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers n’ont pas pu être écrits : %@"
+          }
+        }
+      }
+    },
     "The game can’t read this .iro. It may be damaged or from a newer tool.": {
       "localizations": {
         "fr": {
@@ -2937,6 +3347,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le dossier du profil, avec ses sauvegardes, ses sauvegardes instantanées et ses copies de secours, va à la corbeille. Vous pourrez le remettre depuis la corbeille."
+          }
+        }
+      }
+    },
+    "The saves could not be imported. Nothing was changed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’importation a échoué. Rien n’a été modifié."
+          }
+        }
+      }
+    },
+    "The saves from before are in Save Backups, marked “before import”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sauvegardes d’avant sont dans les sauvegardes de secours, marquées « avant importation »."
           }
         }
       }
@@ -3481,6 +3911,16 @@
         }
       }
     },
+    "Your current saves are backed up first, as “before import”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos sauvegardes actuelles sont d’abord mises dans une sauvegarde de secours, « avant importation »."
+          }
+        }
+      }
+    },
     "Your current version %@ is still there.": {
       "localizations": {
         "fr": {
@@ -3517,6 +3957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La sauvegarde de secours a échoué"
+          }
+        }
+      }
+    },
+    "before import": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avant importation"
           }
         }
       }
@@ -3607,6 +4057,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "« %@ » n’a pas pu être retiré."
+          }
+        }
+      }
+    },
+    "“%@” could not be unpacked. %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » n’a pas pu être décompressé. %@"
+          }
+        }
+      }
+    },
+    "“%@” holds a file that points outside it, so it was not opened.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » contient un fichier qui pointe hors de l’archive : elle n’a pas été ouverte."
+          }
+        }
+      }
+    },
+    "“%@” is bigger than 200 MB, too big to be a pack of saves.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » dépasse 200 Mo : trop gros pour un lot de sauvegardes."
           }
         }
       }

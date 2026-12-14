@@ -33,6 +33,11 @@ struct ProfilesPage: View {
                     .help("New Profile (⌘N)")
             }
             ToolbarItem {
+                Button { model.beginImportCurrent() } label: { Label("Import Saves…", systemImage: "square.and.arrow.down") }
+                    .help("Import Saves…")
+                    .disabled(model.currentProfile == nil)
+            }
+            ToolbarItem {
                 Button { if let profile = model.currentProfile { model.showBackups(profile) } } label: {
                     Label("Save Backups…", systemImage: "archivebox")
                 }
@@ -55,6 +60,7 @@ struct ProfileActions: View {
         Button("Duplicate") { model.select(profile.id); model.duplicateCurrent() }
         Button("Show in Finder") { model.reveal(profile) }
         Divider()
+        Button("Import Saves…") { model.select(profile.id); model.beginImport(profile) }
         Button("Save Backups…") { model.showBackups(profile) }
         Divider()
         Button("Delete…", role: .destructive) { model.select(profile.id); model.deleteCurrent() }
@@ -78,6 +84,8 @@ struct ProfileCommands: Commands {
             Button("Show in Finder") { if let profile = model.currentProfile { model.reveal(profile) } }
                 .disabled(model.currentProfile == nil)
             Divider()
+            Button("Import Saves…") { model.beginImportCurrent() }
+                .disabled(model.currentProfile == nil)
             Button("Save Backups…") { if let profile = model.currentProfile { model.showBackups(profile) } }
                 .disabled(model.currentProfile == nil)
             Divider()
@@ -112,6 +120,11 @@ struct ProfileDialogs: ViewModifier {
                 Button("Cancel", role: .cancel) {}
             } message: { _ in
                 Text("The profile’s folder, with its saves, savestates and backups, goes to the Trash. You can put it back from there.")
+            }
+            .sheet(isPresented: Binding(get: { model.importFor != nil }, set: { if !$0 { model.closeImport() } })) {
+                if let profile = model.profiles.first(where: { $0.id == model.importFor }) {
+                    ImportSavesSheet(profile: profile)
+                }
             }
             .sheet(isPresented: Binding(get: { model.backupsFor != nil }, set: { if !$0 { model.backupsFor = nil } }),
                    onDismiss: { model.backupMessage = nil; model.backupError = nil }) {

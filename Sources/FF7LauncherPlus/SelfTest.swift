@@ -232,6 +232,119 @@ extension SelfTest {
         SaveBackup(ProfileSaves.archiveLayout).list(in: ProfileSaves.backups(home: EngineLaunch.home(for: profile, in: Store.folder))).count
     }
 
+    /// S-022: Import Saves into a profile, from made-up save files (never a real save). Never opens a window.
+    static func importChecks(model: AppModel) async {
+        let fm = FileManager.default
+        model.profileMessage = nil
+        // A fake game, as for the Play checks: the earlier checks may have left none.
+        let valid = FixtureHome.chosen.appending(path: "valid", directoryHint: .isDirectory)
+        model.forgetCopy()
+        await model.choose(valid)
+        guard let source = model.gameSource, let sha = source.exeSHA1, (try? fakeEngine(sha: sha)) != nil else { check("a fake game is made for the import checks", false); return }
+        model.loadEngine()
+        model.createProfile(named: "Import test")
+        guard let profile = model.currentProfile else { check("a profile for the import checks", false); return }
+        let home = EngineLaunch.home(for: profile, in: Store.folder)
+        let saves = ProfileSaves.saveFolder(home: home)
+        let root = fm.temporaryDirectory.appending(path: "selftest-saves-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? fm.removeItem(at: root) }
+        let pack = root.appending(path: "Pack", directoryHint: .isDirectory)
+        guard let made = try? SaveFixture.write(in: pack) else { check("made-up save files are written", false); return }
+        try? "readme".write(to: pack.appending(path: "readme.txt"), atomically: true, encoding: .utf8)
+        let packListing = listing(of: root)
+        let packFiles = listing(of: pack)
+        let usable = SaveFixture.pack.filter { $0.saves > 0 }
+        func rows() -> [SaveImport.Plan.Row] { if case .found(let list) = model.saveImport { list.plan.rows } else { [] } }
+
+        // Into a profile that was never played: it has no folder yet, and the file numbers are kept
+        check("a profile never played has no saves folder", !fm.fileExists(atPath: saves.path))
+        model.beginImport(profile)
+        check("Import Saves opens the sheet for this profile", model.importFor == profile.id && model.saveImport == .choosing)
+        await model.readImport([pack])
+        check("the folder's save files are listed, one row each, and the other file is left out", rows().count == made.count && rows().filter { $0.isUsable }.count == usable.count)
+        check("a file with nothing usable is off and can't be turned on", rows().filter { !$0.isUsable }.allSatisfy { !$0.include } && {
+            guard let row = rows().first(where: { !$0.isUsable }) else { return false }
+            model.setImportRow(row.id, on: true)
+            return rows().first { $0.id == row.id }?.include == false
+        }())
+        check("into an empty profile each file goes into its own number", rows().filter(\.isUsable).allSatisfy { $0.found.number == nil || $0.into == $0.found.number }
+              && rows().first { $0.found.number == nil }?.into == 4, "\(rows().map { String(describing: $0.into) })")
+        let imported = await model.importSaves(profile)
+        let importedFiles = SaveImport.numbers.filter { fm.fileExists(atPath: saves.appending(path: SaveImport.fileName($0)).path) }
+        check("Import copies the files as saveNN.ff7 under their numbers and says how many", imported && importedFiles == [0, 1, 2, 3, 4, 5]
+              && (try? Data(contentsOf: saves.appending(path: "save00.ff7"))) == SaveFixture.pack[0].data
+              && (try? Data(contentsOf: saves.appending(path: "save04.ff7"))) == SaveFixture.pack[6].data
+              && model.saveImport == .done(String(localized: "Imported \(AppModel.filesText(6)) with \(AppModel.savesText(15 + 12 + 15 + 7 + 15 + 4))."), backedUp: false), "\(model.saveImport)")
+        check("a profile with no saves is not backed up first", backupCount(profile) == 0)
+        check("the originals are untouched", listing(of: root) == packListing)
+        check("no staging folder is left in the profile", ((try? fm.contentsOfDirectory(atPath: home.appending(path: "game").path)) ?? []).sorted() == ["save"])
+        model.closeImport()
+
+        // Into a used profile: taken numbers go to a free one, and the current saves are backed up first
+        try? "keep".write(to: saves.appending(path: "notes.txt"), atomically: true, encoding: .utf8)
+        try? fm.createDirectory(at: ProfileSaves.savestates(home: home), withIntermediateDirectories: true)
+        try? "state".write(to: ProfileSaves.savestates(home: home).appending(path: "one.state"), atomically: true, encoding: .utf8)
+        let stateBefore = listing(of: ProfileSaves.savestates(home: home))
+        let usedBefore = SaveImport.numbers.map { try? Data(contentsOf: saves.appending(path: SaveImport.fileName($0))) }
+        let zipped = root.appending(path: "Pack.zip")
+        let ditto = Process()
+        ditto.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
+        ditto.arguments = ["-c", "-k", "--keepParent", pack.path, zipped.path]
+        try? ditto.run()
+        ditto.waitUntilExit()
+        model.beginImport(profile)
+        await model.readImport([zipped])
+        check("a .zip is read the same way", rows().count == made.count && rows().filter { $0.isUsable }.count == usable.count, "\(model.saveImport)")
+        check("into a used profile every taken number goes to a free one, and a row with none left is off",
+              rows().filter(\.include).count == 4 && rows().filter(\.include).allSatisfy { ($0.into ?? 0) >= 6 } && rows().filter { $0.isUsable && !$0.include }.count == 2)
+        let first = rows().last(where: { $0.include })
+        if let first { model.chooseImport(first.id, into: 0) }
+        check("two rows can't go into the same number", rows().filter(\.include).compactMap(\.into).count == Set(rows().filter(\.include).compactMap(\.into)).count)
+        if let other = rows().first(where: { $0.include && $0.id != first?.id }) {
+            model.chooseImport(other.id, into: 0)
+            check("choosing a number another row has is refused", rows().first { $0.id == other.id }?.into != 0)
+        }
+        let started = await play(model, then: false)
+        let before = backupCount(profile)
+        let running = started && model.isRunning(profile)
+        let refusedSheet: Bool = { let keep = model.importFor; model.importFor = nil; model.beginImport(profile); defer { model.importFor = keep }; return model.importFor == nil && model.profileMessage != nil }()
+        let refusedImport = await model.importSaves(profile)
+        check("Import is refused while the game runs, and the saves stay", running && refusedSheet && !refusedImport && model.importError != nil
+              && SaveImport.numbers.map { try? Data(contentsOf: saves.appending(path: SaveImport.fileName($0))) } == usedBefore && backupCount(profile) == before,
+              "started \(started) running \(running) sheet \(refusedSheet) import \(refusedImport) error \(String(describing: model.importError)) backups \(backupCount(profile)) of \(before)")
+        model.profileMessage = nil
+        await model.stopGame()
+        _ = await wait { model.playState == .idle }
+        // A backup that fails stops the import
+        let backups = ProfileSaves.backups(home: home)
+        let aside = backups.deletingLastPathComponent().appending(path: "Backups-aside")
+        try? fm.moveItem(at: backups, to: aside)
+        try? "not a folder".write(to: backups, atomically: true, encoding: .utf8)
+        let failedBackup = await model.importSaves(profile)
+        check("a backup that fails stops the import and the saves stay", !failedBackup && model.importError != nil && { if case .found = model.saveImport { true } else { false } }()
+              && SaveImport.numbers.map { try? Data(contentsOf: saves.appending(path: SaveImport.fileName($0))) } == usedBefore, "\(failedBackup) \(String(describing: model.importError)) \(model.saveImport == .importing)")
+        try? fm.removeItem(at: backups)
+        try? fm.moveItem(at: aside, to: backups)
+        let countBefore = backupCount(profile)
+        let done = await model.importSaves(profile)
+        let now = SaveImport.numbers.map { try? Data(contentsOf: saves.appending(path: SaveImport.fileName($0))) }
+        check("Import backs the saves up first, as “before import”", done && backupCount(profile) == countBefore + 1
+              && SaveBackup(ProfileSaves.archiveLayout).list(in: backups).contains { $0.name.hasSuffix("(\(String(localized: "before import")))") },
+              "\(done) \(backupCount(profile)) of \(countBefore) \(SaveBackup(ProfileSaves.archiveLayout).list(in: backups).map(\.name)) \(String(describing: model.importError))")
+        check("the replaced number holds the chosen file and the free ones the others", now[0] == first?.found.data && now[0] != usedBefore[0] && now[6] != nil && now[7] != nil && now[8] != nil && now[1] == usedBefore[1])
+        check("other files in the save folder and the savestates stay", (try? String(contentsOf: saves.appending(path: "notes.txt"), encoding: .utf8)) == "keep"
+              && listing(of: ProfileSaves.savestates(home: home)) == stateBefore)
+        check("the originals are untouched, the zip too", listing(of: pack) == packFiles && fm.fileExists(atPath: zipped.path))
+        model.closeImport()
+
+        // What the first Play does afterwards still works, and keeps the saves
+        let kept = SaveImport.numbers.map { try? Data(contentsOf: saves.appending(path: SaveImport.fileName($0))) }
+        check("Play after an import keeps every imported save", await play(model) && SaveImport.numbers.map { try? Data(contentsOf: saves.appending(path: SaveImport.fileName($0))) } == kept)
+        model.profiles.removeAll { $0.id == profile.id }
+        model.selectedProfileID = model.profiles.first?.id
+        model.saveProfiles()
+    }
+
     /// Profiles, their saves and backups, and the settings Play applies, on a fake game. Never opens a window.
     static func profileChecks(model: AppModel) async {
         let fm = FileManager.default
@@ -846,6 +959,76 @@ extension SelfTest {
         model.testEnvironment = [:]
     }
 
+    /// S-022, live: a save imported through the sheet's own functions loads in the real game. A new profile, windowed at volume 25; the
+    /// save file (FF7_TEST_SAVE, never committed) goes into the game number FF7_TEST_SAVE_INTO (1 to 10) or keeps its own; the game
+    /// starts with FF7_QUICKBOOT=continue. Captures go to LIVE_SHOTS and are only looked at.
+    static func liveImport(model: AppModel, path: String, engine: URL, save: URL) async {
+        let fm = FileManager.default
+        let folder = URL(fileURLWithPath: path, isDirectory: true)
+        guard !path.contains("CrossOver"), !path.contains("/Bottles/") else { check("FF7_INSTALL_PATH is not in a CrossOver bottle", false, path); return }
+        let shots = URL(fileURLWithPath: ProcessInfo.processInfo.environment["LIVE_SHOTS"] ?? "/tmp/FF7LauncherPlus-live", isDirectory: true)
+        try? fm.createDirectory(at: shots, withIntermediateDirectories: true)
+        let before = listing(of: folder)
+        let saveBefore = listing(of: save.deletingLastPathComponent())
+        model.forgetCopy()
+        await model.choose(folder)
+        guard let json = try? Data(contentsOf: engine.appending(path: "engine.json")) else { check("the kept game has an engine.json", false); return }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let info = try? decoder.decode(EngineInfo.self, from: json) else { check("the kept game's engine.json reads", false); return }
+        let target = EngineInfo.folder(in: Store.folder, version: info.recipeVersion)
+        try? fm.removeItem(at: target)
+        try? fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        _ = try? await Shell.run("/bin/cp", ["-cR", engine.path, target.path], options: Shell.Options(timeout: .seconds(300)))
+        model.loadEngine()
+        check("the kept game is ready for the scratch copy", model.readyEngine != nil)
+        guard model.readyEngine != nil else { return }
+        model.testEnvironment = ["FF7_QUICKBOOT": "continue", "FF7_PERF": "1"]
+        let profile = Profile(name: "Import live", gameLanguage: .en, fullScreen: false, shape: .sixteenNine, musicVolume: 25, effectsVolume: 25)
+        model.profiles = [profile]
+        model.selectedProfileID = profile.id
+        try? Store.profilesFile.save(model.profiles)
+        let saves = ProfileSaves.saveFolder(home: EngineLaunch.home(for: profile, in: Store.folder))
+        model.beginImport(profile)
+        await model.readImport([save])
+        if let into = ProcessInfo.processInfo.environment["FF7_TEST_SAVE_INTO"].flatMap(Int.init), case .found(let list) = model.saveImport, let row = list.plan.rows.first {
+            model.chooseImport(row.id, into: into - 1)
+        }
+        guard case .found(let list) = model.saveImport, list.plan.canImport else { check("the save file is found and can be imported", false, "\(model.saveImport)"); return }
+        let number = list.plan.chosen.first?.number ?? 0
+        let data = try? Data(contentsOf: save)
+        let done = await model.importSaves(profile)
+        check("the save is imported as game \(number + 1) and is the same bytes", done && (try? Data(contentsOf: saves.appending(path: SaveImport.fileName(number)))) == data)
+        model.closeImport()
+        func capture(_ name: String, pid: Int32) async -> Bool {
+            guard let window = windowNumber(of: pid) else { return false }
+            let output = try? await Shell.run("/usr/sbin/screencapture", ["-x", "-o", "-l\(window)", shots.appending(path: "\(name).png").path], options: Shell.Options(timeout: .seconds(20)))
+            return output?.succeeded == true
+        }
+        await model.play()
+        guard let run = model.runRecord else { check("the real game starts with the imported save", false, "\(String(describing: model.playNotice))"); return }
+        let toml = (try? String(contentsOf: gameFile(profile, "game/FFNx.toml"), encoding: .utf8)) ?? ""
+        check("the game is windowed at volume 25", toml.contains("fullscreen = false\n") && toml.contains("external_music_volume = 25\n") && toml.contains("external_sfx_volume = 25\n"))
+        var captured = 0
+        for step in 1...7 {
+            try? await Task.sleep(for: .seconds(5))
+            guard run.identity.isRunning else { break }
+            if step >= 3, await capture("import-live-\(String(format: "%02d", step * 5))", pid: run.identity.pid) { captured += 1 }
+        }
+        check("the game was running and was captured", run.identity.isRunning && captured > 0, "\(captured) pictures in \(shots.path)")
+        let log = RunEnding.logTail(EngineLaunch.log(in: EngineLaunch.home(for: profile, in: Store.folder)))
+        print("LIVE import run, log:\n" + log.split(separator: "\n").suffix(12).joined(separator: "\n"))
+        check("the log has no FAULT", !log.contains("FAULT"))
+        await model.stopGame()
+        let stopped = await wait(25) { model.playState == .idle }
+        check("Stop ends the game", stopped && !run.identity.isRunning && model.playNotice == nil)
+        check("the save is still the same bytes after the game ran", (try? Data(contentsOf: saves.appending(path: SaveImport.fileName(number)))) == data)
+        check("the original save file was not touched", listing(of: save.deletingLastPathComponent()) == saveBefore)
+        check("nothing in the scratch copy was written (files and dates)", listing(of: folder) == before)
+        check("no game of ours is left running", EngineLaunch.runningGames(in: Store.folder).isEmpty)
+        model.testEnvironment = [:]
+    }
+
     /// The real game with real mods, on a scratch copy of FF7: Enhanced Stock UI, NinoStyle Battle and Chibi and Gameplay Tweaks (one option on)
     /// added through the app's own library and played from a new game to the first battle, then the same profile with every mod off.
     /// FF7_TEST_MODS is the folder of the test mods. Captures go to LIVE_SHOTS and are only looked at.
@@ -1048,6 +1231,19 @@ extension SelfTest {
 
             // S-006, S-007: profiles, saves and backups, and the settings Play writes
             await profileChecks(model: model)
+
+            // S-022: Import Saves, from made-up files
+            await importChecks(model: model)
+
+            // S-022: a save imported through the sheet loads in the real game, when APP_SELFTEST_IMPORT=1 (a window opens; one run of under a minute)
+            if ProcessInfo.processInfo.environment["APP_SELFTEST_IMPORT"] == "1",
+               let path = ProcessInfo.processInfo.environment["FF7_INSTALL_PATH"],
+               let engine = ProcessInfo.processInfo.environment["FF7_ENGINE_PATH"],
+               let save = ProcessInfo.processInfo.environment["FF7_TEST_SAVE"] {
+                await liveImport(model: model, path: path, engine: URL(fileURLWithPath: engine, isDirectory: true), save: URL(fileURLWithPath: save))
+            } else {
+                skip("an imported save loads in the real game (set APP_SELFTEST_IMPORT=1, FF7_INSTALL_PATH, FF7_ENGINE_PATH and FF7_TEST_SAVE)")
+            }
 
             // S-005: the real game on screen, when APP_SELFTEST_PLAY=1 (a window opens; each run lasts under a minute)
             if ProcessInfo.processInfo.environment["APP_SELFTEST_PLAY"] == "1",

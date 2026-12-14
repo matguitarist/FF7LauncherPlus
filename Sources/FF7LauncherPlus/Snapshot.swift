@@ -166,6 +166,57 @@ enum Snapshot {
                             hide: { model.backupsFor = nil; try? FileManager.default.removeItem(at: savesHome); await unready() })
             await run.shoot("saves-sheet", in: "states", window: { WindowShot.mainWindow()?.attachedSheet }, show: { await savesSheet(withBackups: true) },
                             hide: { model.backupsFor = nil; try? FileManager.default.removeItem(at: savesHome); await unready() })
+            // S-022: Import Saves, with made-up save files in /tmp (never a real save)
+            let packFolder = Store.folder.appending(path: "fixture-saves", directoryHint: .isDirectory)
+            @MainActor func importSheet(read: Bool, current: Bool = true, replaceFirst: Bool = false, choose: [URL]? = nil) async {
+                await ready(profile: tablePlayed)
+                model.sidebar = .profiles
+                try? FileManager.default.removeItem(at: savesHome)
+                try? FileManager.default.removeItem(at: packFolder)
+                if current {
+                    _ = try? SaveImport.apply([(0, SaveFixture.Spec(number: 0, saves: 3, level: 20, seconds: 4000, place: "Kalm").data),
+                                               (5, SaveFixture.Spec(number: 5, saves: 2, level: 9, seconds: 900, place: "Midgar").data)], home: savesHome)
+                }
+                _ = try? SaveFixture.write(in: packFolder)
+                model.beginImport(played)
+                if read {
+                    await model.readImport(choose ?? [packFolder])
+                    if replaceFirst, case .found(var list) = model.saveImport {
+                        list.plan.choose(0, for: list.plan.rows[0].id)
+                        model.saveImport = .found(list)
+                    }
+                }
+            }
+            @MainActor func importDone() async {
+                model.closeImport()
+                model.importError = nil
+                model.playState = .idle
+                model.startingProfileID = nil
+                try? FileManager.default.removeItem(at: savesHome)
+                try? FileManager.default.removeItem(at: packFolder)
+                await unready()
+            }
+            let sheet: @MainActor () -> NSWindow? = { WindowShot.mainWindow()?.attachedSheet }
+            await run.shoot("import-saves", in: "states", window: sheet, show: { await importSheet(read: true, replaceFirst: true) }, hide: { await importDone() })
+            await run.shoot("import-saves-choose", in: "states", window: sheet, show: { await importSheet(read: false) }, hide: { await importDone() })
+            await run.shoot("import-saves-nothing-found", in: "states", window: sheet, show: {
+                let empty = Store.folder.appending(path: "fixture-saves-empty", directoryHint: .isDirectory)
+                try? FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
+                await importSheet(read: true, choose: [empty])
+            }, hide: { try? FileManager.default.removeItem(at: Store.folder.appending(path: "fixture-saves-empty")); await importDone() })
+            await run.shoot("import-saves-failed", in: "states", window: sheet, show: {
+                await importSheet(read: true, replaceFirst: true)
+                model.importError = String(localized: "The saves could not be imported. Nothing was changed.") + " " + AppModel.message(for: .write("the disk is full"), file: "")
+            }, hide: { await importDone() })
+            await run.shoot("import-saves-running", in: "states", window: sheet, show: {
+                await importSheet(read: true)
+                model.startingProfileID = played.id
+                model.playState = .starting
+            }, hide: { await importDone() })
+            await run.shoot("import-saves-done", in: "states", window: sheet, show: {
+                await importSheet(read: true, replaceFirst: true)
+                await model.importSaves(played)
+            }, hide: { await importDone() })
             // S-010: the Mods page, with made-up mods added through the library
             let modsRoot = Store.folder.appending(path: "fixture-mods", directoryHint: .isDirectory)
             @MainActor func resetMods() {
