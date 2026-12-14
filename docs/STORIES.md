@@ -185,6 +185,12 @@ Depends: S-001
 Acceptance:
 - [unit] Reads both catalogs and keeps the last good copy for offline use.
 - [snap] List, details, offline.
+UX:
+- Flow: Browse in the sidebar → catalog list → type in the search field or pick a category → select a mod → read about it in the inspector
+- Surface: the Browse page, a list with an inspector, like Mods; search in the toolbar (⌘F), category and sort (Name, Newest, Size) beside it
+- States: loading; list; nothing found, with Clear Search; offline "Showing the catalog from <date>" with Try Again; no copy and offline, with Try Again
+- Words: "Browse" / « Parcourir », "Catalog" / « Catalogue », "Open Web Page" / « Ouvrir la page web »; a mod's own text stays as its author wrote it
+- Access: rows read name, author, size and state; the catalog is fetched only when the page opens or on Refresh (⌘R)
 Status: todo
 
 ### S-014 Download a mod from the catalog
@@ -194,6 +200,12 @@ Depends: S-010, S-013
 Acceptance:
 - [unit] Direct and Google Drive links, the latter with its large-file page; others open in the browser.
 - [self] Downloads resume and cancel; a broken file never joins the library.
+UX:
+- Flow: Get → progress in the row and the inspector → the mod joins the library, off in every profile → Show in Mods
+- Surface: inline on Browse; downloads go on when the page changes, and the sidebar's Browse row counts them
+- States: Get (with size); waiting; downloading, with Pause and Cancel; paused, with Resume; adding; In Library; failed, with why and Try Again; "Open Web Page" when the link needs a browser, then "drop the file here"
+- Words: "Get" / « Obtenir », "In Library" / « Dans la bibliothèque », "Pause" / « Pause », "Resume" / « Reprendre »
+- Access: progress is announced at the start and the end, not at every percent; quitting keeps what was downloaded
 Status: todo
 
 ### S-015 Know what won't work before I download it
@@ -203,6 +215,12 @@ Depends: S-010, S-013
 Acceptance:
 - [unit] Finds DLL and plugin mods from mod.xml and the file list, without downloading the whole mod when the server allows it.
 - [unit] A mod we couldn't check says so; it is never called compatible.
+UX:
+- Flow: select a mod in Browse → we check it → the answer shows above Get, before the download
+- Surface: one line in the inspector, and a mark in the row once known
+- States: checking; "Needs Windows code; FF7 Launcher Plus can't run it" (Get stays, as a secondary button); "No Windows code found"; "Couldn't check before downloading", and why
+- Words: never "compatible" or "works": we only say what we found
+- Access: a symbol and words, never color alone
 Status: todo
 
 ### S-016 Update my mods
@@ -211,6 +229,12 @@ Screens: mods
 Depends: S-014
 Acceptance:
 - [unit] Compares catalog versions as 7th Heaven does (1.596 against 1.6).
+UX:
+- Flow: Mods shows "Update" on rows with a newer version → Update, or Update All → download → files replaced, order, on or off and options kept
+- Surface: inline in the Mods list and inspector, with the two versions ("1.5 → 1.6") and the release notes
+- States: up to date (nothing shown); update available; updating; failed, the old version still there; while the game runs, "Updates after you quit the game"
+- Words: "Update" / « Mettre à jour », "Update All" / « Tout mettre à jour »
+- Access: never updates by itself; the count is read with the sidebar's Mods row
 Status: todo
 
 ## M3 Comfort (0.3.0)
