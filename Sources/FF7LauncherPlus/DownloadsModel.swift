@@ -64,6 +64,7 @@ extension AppModel {
             log.post(.info, "\(added.updated ? "Updated" : "Added") “\(added.record.name)” \(added.record.version) from the catalog", source: "Browse")
         }
         for skipped in outcome.skipped { log.post(.warning, "Skipped “\(skipped.name)” from the catalog: \(skipped.failure.summary)", source: "Browse") }
+        recordRealCheck(for: done)
         AccessibilityNotification.Announcement(String(localized: "“\(done.name)” is in your library")).post()
     }
 

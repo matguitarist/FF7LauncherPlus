@@ -263,6 +263,24 @@ enum Snapshot {
             await run.shoot("browse-offline", in: "states", show: { browse(selected: 0, failed: true) }, hide: { browseDone() })
             await run.shoot("browse-loading", in: "states", show: { browse(mods: [], loaded: false) }, hide: { browseDone() })
             await run.shoot("browse-no-copy", in: "states", show: { browse(mods: [], failed: true) }, hide: { browseDone() })
+            // S-015: what we found about Windows code, with no network
+            let found = CatalogFixture.mods()
+            @MainActor func checked(_ index: Int, _ result: ModCheckResult?, checking: Bool = false) {
+                browse(selected: index)
+                model.checks = [:]
+                model.checking = []
+                // Rows show a mark once known: the other mods' answers are known too.
+                model.checks[ModChecker.key(found[3])] = ModCheckResult(verdict: .needsWindowsCode, evidence: ["LoadLibrary: Jobs.dll"])
+                model.checks[ModChecker.key(found[2])] = ModCheckResult(verdict: .couldNotCheck, why: .unsupportedFormat("7z"))
+                if let result { model.checks[ModChecker.key(found[index])] = result }
+                if checking { model.checks[ModChecker.key(found[index])] = nil; model.checking = [ModChecker.key(found[index])] }
+            }
+            @MainActor func checkedDone() { model.checks = [:]; model.checking = []; browseDone() }
+            await run.shoot("browse-check-checking", in: "states", show: { checked(0, nil, checking: true) }, hide: { checkedDone() })
+            await run.shoot("browse-check-needs", in: "states", show: { checked(3, nil) }, hide: { checkedDone() })
+            await run.shoot("browse-check-none", in: "states", show: { checked(0, ModCheckResult(verdict: .noneFound)) }, hide: { checkedDone() })
+            await run.shoot("browse-check-couldnt", in: "states", show: { checked(2, nil) }, hide: { checkedDone() })
+            await run.shoot("browse-check-couldnt-ranges", in: "states", show: { checked(1, ModCheckResult(verdict: .couldNotCheck, why: .noRanges)) }, hide: { checkedDone() })
             // S-014: a download in each state
             func job(_ index: Int, _ phase: ModDownload.Phase, received: Int64 = 0, kind: ModDownload.Kind = .add) -> [String: ModDownload] {
                 let mod = CatalogFixture.mods()[index]

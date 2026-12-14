@@ -188,6 +188,10 @@ final class AppModel {
     var browseSelection: String?
     @ObservationIgnored var catalogStore: CatalogStore?
     @ObservationIgnored var pictures: CatalogPictures?
+    @ObservationIgnored var checker: ModChecker?
+    /// What we found about Windows code, by "<catalog ID>@<version>" (BrowseModel.swift).
+    var checks: [String: ModCheckResult] = [:]
+    var checking: Set<String> = []
     /// Snapshots and the self-test set the catalog themselves.
     @ObservationIgnored var catalogFrozen = false
     /// Downloads from the catalog by catalog ID (DownloadsModel.swift).

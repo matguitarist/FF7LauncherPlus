@@ -221,7 +221,7 @@ UX:
 - States: checking; "Needs Windows code; FF7 Launcher Plus can't run it" (Get stays, as a secondary button); "No Windows code found"; "Couldn't check before downloading", and why
 - Words: never "compatible" or "works": we only say what we found
 - Access: a symbol and words, never color alone
-Status: todo
+Status: done
 
 ### S-016 Update my mods
 As the player, I see which mods have a newer version and update them, keeping my options.

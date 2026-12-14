@@ -48,6 +48,11 @@ public final class IroArchive: @unchecked Sendable {
     public static let signature: UInt32 = 0x534F_5249
     public static let versions: ClosedRange<UInt32> = 0x10000...0x10002
 
+    /// Reads bytes at an offset: `count` of them, or a thrown error. A source that isn't a local file (a ranged download) gives its own.
+    public typealias Reader = @Sendable (_ offset: UInt64, _ count: Int) throws(IroError) -> [UInt8]
+
+    private let reader: Reader
+
     public init(url: URL) throws(IroError) {
         self.url = url
         let fd = open(url.path, O_RDONLY)
@@ -57,64 +62,99 @@ public final class IroArchive: @unchecked Sendable {
         let size = UInt64(info.st_size)
         descriptor = fd
         fileSize = size
+        let reader: Reader = { offset, count throws(IroError) in try Self.read(fd, at: offset, count: count, fileSize: size) }
+        self.reader = reader
         do {
-            let header = try Self.read(fd, at: 0, count: 16, fileSize: size)
-            guard Self.u32(header, 0) == Self.signature else { throw IroError.notAnIro }
-            let version = Self.u32(header, 4)
-            guard Self.versions.contains(version) else { throw IroError.unsupportedVersion(version) }
-            self.version = version
-            var position = UInt64(Self.u32(header, 12))
-            var count: Int32 = 0
-            for hop in 0...8 {
-                guard hop < 8 else { throw IroError.damaged("directory links") }
-                let head = try Self.read(fd, at: position, count: 4, fileSize: size)
-                count = Int32(bitPattern: Self.u32(head, 0))
-                if count != -1 { break }
-                let next = try Self.read(fd, at: position + 4, count: 8, fileSize: size)
-                position = Self.u64(next, 0)
-            }
-            guard count >= 0, Int(count) <= Self.entryLimit else { throw IroError.damaged("entry count") }
-            position += 4
-            guard position <= size else { throw IroError.damaged("directory offset") }
-            // Every record is at least 16 bytes: a count that can't fit is damaged.
-            let available = size - position
-            guard UInt64(count) * 16 <= available else { throw IroError.damaged("entry count") }
-            let directory = try Self.read(fd, at: position, count: Int(min(available, UInt64(Self.directoryLimit))), fileSize: size)
-            var list: [IroEntry] = []
-            list.reserveCapacity(Int(count))
-            var at = 0
-            let wide = version >= 0x10001
-            for _ in 0..<Int(count) {
-                guard at + 4 <= directory.count else { throw IroError.damaged("truncated directory") }
-                let record = Int(Self.u16(directory, at)), nameBytes = Int(Self.u16(directory, at + 2))
-                let fixed = 4 + (wide ? 16 : 12)
-                guard nameBytes % 2 == 0, record >= nameBytes + fixed, at + record <= directory.count else { throw IroError.damaged("directory entry") }
-                let units = (0..<nameBytes / 2).map { UInt16(directory[at + 4 + $0 * 2]) | UInt16(directory[at + 5 + $0 * 2]) << 8 }
-                let name = String(decoding: units, as: UTF16.self)
-                var q = at + 4 + nameBytes
-                let flags = Self.u32(directory, q)
-                q += 4
-                let offset: UInt64
-                if wide { offset = Self.u64(directory, q); q += 8 } else { offset = UInt64(Self.u32(directory, q)); q += 4 }
-                let length = Self.u32(directory, q)
-                if flags & 0xFF_0000 != 0 { throw IroError.unsupported(name) }
-                list.append(IroEntry(name: name, key: Self.key(name), flags: flags, offset: offset, storedLength: length))
-                at += record
-            }
-            var table: [String: Int] = [:]
-            for (index, entry) in list.enumerated() { table[entry.key] = index }
-            entries = list
-            lookup = table
-        } catch let error as IroError {
-            close(fd)
-            throw error
+            let parsed = try Self.parse(size: size, read: reader)
+            version = parsed.version
+            entries = parsed.entries
+            lookup = parsed.lookup
         } catch {
             close(fd)
-            throw .unreadable
+            throw error
         }
     }
 
-    deinit { close(descriptor) }
+    /// An .iro that is somewhere else (read by ranges): its total size and a way to read bytes. Only the directory and the entries asked for are read.
+    public init(size: UInt64, read: @escaping Reader) throws(IroError) {
+        url = URL(filePath: "/")
+        descriptor = -1
+        fileSize = size
+        reader = read
+        let parsed = try Self.parse(size: size, read: read)
+        version = parsed.version
+        entries = parsed.entries
+        lookup = parsed.lookup
+    }
+
+    private static func parse(size: UInt64, read: Reader) throws(IroError) -> (version: UInt32, entries: [IroEntry], lookup: [String: Int]) {
+        let header = try Self.check(read, at: 0, count: 16, fileSize: size)
+        guard Self.u32(header, 0) == Self.signature else { throw IroError.notAnIro }
+        let version = Self.u32(header, 4)
+        guard Self.versions.contains(version) else { throw IroError.unsupportedVersion(version) }
+        var position = UInt64(Self.u32(header, 12))
+        var count: Int32 = 0
+        for hop in 0...8 {
+            guard hop < 8 else { throw IroError.damaged("directory links") }
+            let head = try Self.check(read, at: position, count: 4, fileSize: size)
+            count = Int32(bitPattern: Self.u32(head, 0))
+            if count != -1 { break }
+            let next = try Self.check(read, at: position + 4, count: 8, fileSize: size)
+            position = Self.u64(next, 0)
+        }
+        guard count >= 0, Int(count) <= Self.entryLimit else { throw IroError.damaged("entry count") }
+        position += 4
+        guard position <= size else { throw IroError.damaged("directory offset") }
+        // Every record is at least 16 bytes: a count that can't fit is damaged.
+        let available = size - position
+        guard UInt64(count) * 16 <= available else { throw IroError.damaged("entry count") }
+        // The directory is read as far as its records go, in pieces: a ranged source pays only for what is used.
+        let limit = Int(min(available, UInt64(Self.directoryLimit)))
+        var directory: [UInt8] = []
+        func need(_ end: Int) throws(IroError) {
+            while directory.count < end {
+                guard directory.count < limit else { throw IroError.damaged("truncated directory") }
+                let piece = min(limit - directory.count, max(directoryPiece, end - directory.count))
+                directory += try Self.check(read, at: position + UInt64(directory.count), count: piece, fileSize: size)
+            }
+        }
+        var list: [IroEntry] = []
+        list.reserveCapacity(Int(count))
+        var at = 0
+        let wide = version >= 0x10001
+        for _ in 0..<Int(count) {
+            try need(at + 4)
+            let record = Int(Self.u16(directory, at)), nameBytes = Int(Self.u16(directory, at + 2))
+            let fixed = 4 + (wide ? 16 : 12)
+            guard nameBytes % 2 == 0, record >= nameBytes + fixed else { throw IroError.damaged("directory entry") }
+            try need(at + record)
+            let units = (0..<nameBytes / 2).map { UInt16(directory[at + 4 + $0 * 2]) | UInt16(directory[at + 5 + $0 * 2]) << 8 }
+            let name = String(decoding: units, as: UTF16.self)
+            var q = at + 4 + nameBytes
+            let flags = Self.u32(directory, q)
+            q += 4
+            let offset: UInt64
+            if wide { offset = Self.u64(directory, q); q += 8 } else { offset = UInt64(Self.u32(directory, q)); q += 4 }
+            let length = Self.u32(directory, q)
+            if flags & 0xFF_0000 != 0 { throw IroError.unsupported(name) }
+            list.append(IroEntry(name: name, key: Self.key(name), flags: flags, offset: offset, storedLength: length))
+            at += record
+        }
+        var table: [String: Int] = [:]
+        for (index, entry) in list.enumerated() { table[entry.key] = index }
+        return (version, list, table)
+    }
+
+    static let directoryPiece = 64 << 10
+
+    private static func check(_ read: Reader, at offset: UInt64, count: Int, fileSize: UInt64) throws(IroError) -> [UInt8] {
+        guard count >= 0, offset <= fileSize, UInt64(count) <= fileSize - offset else { throw .damaged("read past the end") }
+        let bytes = try read(offset, count)
+        guard bytes.count == count else { throw .damaged("file ended early") }
+        return bytes
+    }
+
+    deinit { if descriptor >= 0 { close(descriptor) } }
 
     /// The lookup key of a name: lower case, "/" separators, no leading slash.
     public static func key(_ name: String) -> String {
@@ -133,7 +173,7 @@ public final class IroArchive: @unchecked Sendable {
         guard entry.offset <= fileSize, UInt64(stored) <= fileSize - entry.offset else { throw .damaged("entry \(entry.name) is outside the file") }
         // Stored data is the result; compressed data of an honest entry is about as big as its result at most.
         if stored > (entry.compression == 0 ? limit : limit &* 2 &+ 65_536) { throw .tooLarge }
-        let bytes = try Self.read(descriptor, at: entry.offset, count: stored, fileSize: fileSize)
+        let bytes = try Self.check(reader, at: entry.offset, count: stored, fileSize: fileSize)
         switch entry.compression {
         case 0:
             return Data(bytes)

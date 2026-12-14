@@ -151,6 +151,12 @@ struct BrowseRow: View {
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: Space.sm)
+            if let result = model.check(for: mod), result.verdict != .noneFound {
+                Image(systemName: result.verdict == .needsWindowsCode ? "exclamationmark.triangle.fill" : "questionmark.circle")
+                    .foregroundStyle(result.verdict == .needsWindowsCode ? .orange : .secondary)
+                    .help(result.verdict == .needsWindowsCode ? String(localized: "Needs Windows code; FF7 Launcher Plus can’t run it") : String(localized: "Couldn’t check before downloading"))
+                    .accessibilityLabel(result.verdict == .needsWindowsCode ? String(localized: "Needs Windows code") : String(localized: "Couldn’t check"))
+            }
             RowState(mod: mod)
         }
         .padding(.vertical, 2)
@@ -166,6 +172,7 @@ struct BrowseInspector: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.lg) {
                     CatalogPicture(mod: mod, size: CGSize(width: 260, height: 160)).frame(maxWidth: .infinity)
+                        .task(id: mod.id) { model.checkSelected() }
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Text(mod.name).font(.title3.weight(.semibold)).textSelection(.enabled)
                         Text([mod.version, mod.author].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
@@ -179,6 +186,7 @@ struct BrowseInspector: View {
                             Text(mod.releaseNotes).font(.callout).foregroundStyle(.secondary).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                    CheckLine(mod: mod)
                     DownloadControls(mod: mod)
                     if ModLink.plan(mod.links).browser == nil, let url = URL(string: mod.page), ModNetwork.isWeb(url) {
                         Button("Open Web Page") { model.openWebPage(mod.page) }
@@ -294,8 +302,10 @@ struct DownloadControls: View {
                 Label("In Library", systemImage: "checkmark.circle.fill").foregroundStyle(.secondary)
                 Button("Show in Mods") { model.showInMods(mod) }.buttonStyle(.bordered).controlSize(.small).tint(Palette.accentText)
             } else if !plan.downloads.isEmpty {
+                let needsWindows = model.check(for: mod)?.verdict == .needsWindowsCode
                 Button { model.get(mod) } label: { Text("Get (\(AppModel.sizeText(kb: mod.sizeKB)))").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedProminent).controlSize(.large)
+                    .buttonStyleIf(needsWindows)
             } else {
                 browserHint
             }
@@ -315,6 +325,48 @@ struct DownloadControls: View {
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Button("Open Web Page") { model.openWebPage(page.absoluteString) }.buttonStyle(.borderedProminent).controlSize(.small)
             }
+        }
+    }
+}
+
+extension View {
+    /// Get stays when the mod needs Windows code, as a secondary button.
+    @ViewBuilder func buttonStyleIf(_ secondary: Bool) -> some View {
+        if secondary { self.buttonStyle(.bordered) } else { self }
+    }
+}
+
+/// The answer above Get: checking, Windows code found, none found, or couldn't check and why. A symbol and words, never color alone, and never
+/// "compatible": we only say what we found.
+struct CheckLine: View {
+    @Environment(AppModel.self) private var model
+    let mod: CatalogMod
+
+    var body: some View {
+        if model.isChecking(mod) {
+            HStack(spacing: Space.sm) {
+                ProgressView().controlSize(.small)
+                Text("Checking for Windows code…").foregroundStyle(.secondary)
+            }
+        } else if let result = model.check(for: mod) {
+            VStack(alignment: .leading, spacing: 2) {
+                switch result.verdict {
+                case .needsWindowsCode:
+                    Label("Needs Windows code; FF7 Launcher Plus can’t run it", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    if let first = result.evidence.first { Text(first).font(.caption).foregroundStyle(.secondary) }
+                case .noneFound:
+                    Label("No Windows code found", systemImage: "magnifyingglass")
+                    Group {
+                        if result.fromFiles { Text("Looked at the files in your library.") } else { Text("Looked at the mod’s description and list of files. This isn’t a promise that it works.") }
+                    }
+                    .font(.caption).foregroundStyle(.secondary)
+                case .couldNotCheck:
+                    Label("Couldn’t check before downloading", systemImage: "questionmark.circle")
+                    if let why = result.why { Text(AppModel.text(for: why)).font(.caption).foregroundStyle(.secondary) }
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
         }
     }
 }

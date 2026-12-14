@@ -131,6 +131,16 @@
         }
       }
     },
+    "A .%@ archive can’t be read without downloading all of it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une archive .%@ ne peut pas être lue sans la télécharger en entier."
+          }
+        }
+      }
+    },
     "A backup of the saves and savestates is made before you play, when they changed. The newest 20 are kept.": {
       "localizations": {
         "fr": {
@@ -691,6 +701,16 @@
         }
       }
     },
+    "Checking for Windows code…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche de code Windows…"
+          }
+        }
+      }
+    },
     "Checking the result": {
       "localizations": {
         "fr": {
@@ -797,6 +817,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copie…"
+          }
+        }
+      }
+    },
+    "Couldn’t check": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification impossible"
+          }
+        }
+      }
+    },
+    "Couldn’t check before downloading": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification impossible avant le téléchargement"
           }
         }
       }
@@ -1241,12 +1281,52 @@
         }
       }
     },
+    "It has no link FF7 Launcher Plus can read.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’a aucun lien que FF7 Launcher Plus peut lire."
+          }
+        }
+      }
+    },
+    "It holds archives inside archives.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il contient des archives dans des archives."
+          }
+        }
+      }
+    },
     "It starts with its own saves and the game’s default settings.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Il démarre avec ses propres sauvegardes et les réglages par défaut du jeu."
+          }
+        }
+      }
+    },
+    "Its files couldn’t be read.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses fichiers n’ont pas pu être lus."
+          }
+        }
+      }
+    },
+    "Its list of files is too big to read from here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa liste de fichiers est trop grosse pour être lue d’ici."
           }
         }
       }
@@ -1347,6 +1427,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Journal"
+          }
+        }
+      }
+    },
+    "Looked at the files in your library.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’après les fichiers de votre bibliothèque."
+          }
+        }
+      }
+    },
+    "Looked at the mod’s description and list of files. This isn’t a promise that it works.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’après la description du mod et sa liste de fichiers. Ce n’est pas une garantie que le mod fonctionne."
           }
         }
       }
@@ -1667,6 +1767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun profil pour l’instant"
+          }
+        }
+      }
+    },
+    "No Windows code found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun code Windows trouvé"
           }
         }
       }
@@ -2811,6 +2921,16 @@
         }
       }
     },
+    "There is no connection.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a pas de connexion."
+          }
+        }
+      }
+    },
     "There is no mod inside “%@”.": {
       "localizations": {
         "fr": {
@@ -2937,6 +3057,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce profil n’a pas encore de sauvegardes. Jouez et sauvegardez une fois, puis faites une copie de secours."
+          }
+        }
+      }
+    },
+    "This server only sends whole files.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce serveur n’envoie que des fichiers entiers."
           }
         }
       }

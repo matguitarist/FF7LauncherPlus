@@ -87,6 +87,7 @@ extension AppModel {
         let folder = Store.folder.appending(path: "Catalog", directoryHint: .isDirectory)
         let store = CatalogStore(folder: folder, feeds: Store.catalogFeeds)
         catalogStore = store
+        checker = ModChecker(file: folder.appending(path: "checks.json"), driveBase: Store.driveBase)
         pictures = CatalogPictures(folder: folder.appending(path: "Pictures", directoryHint: .isDirectory))
         return store
     }
@@ -103,5 +104,55 @@ extension AppModel {
 
     static func sizeText(kb: Int) -> String {
         kb <= 0 ? String(localized: "Size unknown") : (Int64(kb) * 1024).bytesText
+    }
+}
+
+/// What we found about Windows code in the selected mod (S-015): asked for the one mod that is selected, never for the whole catalog.
+extension AppModel {
+    func check(for mod: CatalogMod) -> ModCheckResult? { checks[ModChecker.key(mod)] }
+    func isChecking(_ mod: CatalogMod) -> Bool { checking.contains(ModChecker.key(mod)) }
+
+    func checkSelected() {
+        guard let mod = selectedCatalogMod else { return }
+        let key = ModChecker.key(mod)
+        // A mod in the library is read from its real files: that replaces any guess.
+        if let local = libraryMod(for: mod) {
+            checks[key] = ModCheckResult.real(of: local)
+            return
+        }
+        if let known = checks[key], known.verdict != .couldNotCheck || known.why == .noLink { return }
+        guard !checking.contains(key), !catalogFrozen else { return }
+        ensureCatalogStore()
+        guard let checker else { return }
+        checking.insert(key)
+        Task {
+            let result = await checker.check(mod)
+            checking.remove(key)
+            checks[key] = result
+            log.post(.info, "Checked “\(mod.name)” before downloading: \(result.verdict.rawValue)\(result.evidence.isEmpty ? "" : " (\(result.evidence.joined(separator: ", ")))")", source: "Browse")
+        }
+    }
+
+    /// After a download the result from the real files replaces the guess.
+    func recordRealCheck(for done: ModDownload) {
+        guard let local = library.first(where: { $0.record.catalogID == done.id }) else { return }
+        let result = ModCheckResult.real(of: local)
+        checks["\(done.id)@\(done.version)"] = result
+        let checker = self.checker
+        Task { await checker?.store(result, id: done.id, version: done.version) }
+    }
+
+    static func text(for why: ModCheckResult.Why) -> String {
+        switch why {
+        case .unsupportedFormat(let ext): String(localized: "A .\(ext) archive can’t be read without downloading all of it.")
+        case .noRanges: String(localized: "This server only sends whole files.")
+        case .tooBig: String(localized: "Its list of files is too big to read from here.")
+        case .offline: String(localized: "There is no connection.")
+        case .http(let status): String(localized: "The server answered with an error (\(status)).")
+        case .unreadable: String(localized: "Its files couldn’t be read.")
+        case .noLink: String(localized: "It has no link FF7 Launcher Plus can read.")
+        case .notAFile: String(localized: "The server sent a web page instead of the file.")
+        case .nestedArchive: String(localized: "It holds archives inside archives.")
+        }
     }
 }

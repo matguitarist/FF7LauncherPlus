@@ -553,6 +553,53 @@ extension SelfTest {
             model.downloader = nil
         }
 
+        // S-015: the selected mod is checked by ranges, only that one; the real files replace the guess after a download
+        do {
+            let dir = fm.temporaryDirectory.appending(path: "selftest-check-\(UUID().uuidString)")
+            defer { try? fm.removeItem(at: dir) }
+            var windows = ModFixture.Spec(id: "bbbbbbbb-0000-0000-0000-0000000000e5", name: "Self Test Windows")
+            windows.extra = "<LoadLibrary>Jobs.dll</LoadLibrary>"
+            let plain = ModFixture.Spec(id: "bbbbbbbb-0000-0000-0000-0000000000e6", name: "Self Test Plain")
+            if let w = try? Data(contentsOf: ModFixture.write(windows, in: dir)), let p = try? Data(contentsOf: ModFixture.write(plain, in: dir)),
+               let server = try? LocalWebServer(handler: { $0.path == "/p.iro" ? .file(p) : $0.path == "/n.iro" ? .file(w, ranges: false) : .file(w) }) {
+                defer { server.stop() }
+                func mod(_ n: Int, _ name: String, _ path: String) -> CatalogMod {
+                    CatalogMod(id: "cccccccc-0000-0000-0000-0000000000f\(n)", name: name, version: "1.0", links: ["iros://Url/http$127.0.0.1:\(server.port)/\(path)"], sizeKB: 20)
+                }
+                let wm = mod(1, "Self Test Windows", "w.iro"), pm = mod(2, "Self Test Plain", "p.iro"), nm = mod(3, "Self Test No Ranges", "n.iro")
+                model.checker = ModChecker(file: nil, session: ModNetwork.session(timeout: 5))
+                model.catalog = [wm, pm, nm]
+                model.catalogFrozen = false
+                model.checks = [:]
+                model.browseSelection = wm.id
+                model.checkSelected()
+                _ = await wait(15) { model.check(for: wm) != nil }
+                check("a mod with a Windows library is found before downloading", model.check(for: wm)?.verdict == .needsWindowsCode)
+                check("only the selected mod was looked at, by ranges", server.requests.allSatisfy { $0.path == "/w.iro" && $0.headers["range"] != nil } && model.check(for: pm) == nil)
+                model.browseSelection = pm.id
+                model.checkSelected()
+                _ = await wait(15) { model.check(for: pm) != nil }
+                check("a plain mod says no Windows code found, and never compatible", model.check(for: pm)?.verdict == .noneFound)
+                model.browseSelection = nm.id
+                model.checkSelected()
+                _ = await wait(15) { model.check(for: nm) != nil }
+                check("a server without ranges gives Couldn't check", model.check(for: nm)?.verdict == .couldNotCheck && model.check(for: nm)?.why == .noRanges)
+                model.get(wm)
+                _ = await wait(30) { model.libraryMod(for: wm) != nil && model.downloads.isEmpty }
+                check("after the download the answer comes from the real files", model.check(for: wm)?.fromFiles == true && model.check(for: wm)?.verdict == .needsWindowsCode)
+                check("a downloaded mod that needs Windows code is not switched on", model.libraryMod(for: wm)?.needsWindowsCode == true
+                      && model.profiles.allSatisfy { !$0.mods.contains { $0.isOn && $0.modID == model.libraryMod(for: wm)?.id } })
+                for mod in model.library { await model.remove(mod) }
+            } else {
+                check("a made-up mod and a local server could start", false)
+            }
+            model.catalog = []
+            model.checks = [:]
+            model.checker = nil
+            model.browseSelection = nil
+            model.downloader = nil
+        }
+
         check("no game of ours is left running", EngineLaunch.runningGames(in: Store.folder).isEmpty)
         model.profiles = []
         model.selectedProfileID = nil
@@ -597,6 +644,17 @@ extension SelfTest {
         check("LIVE the direct mod joined the library", model.libraryMod(for: direct) != nil, "\(model.downloads[direct.id]?.phase as Any)")
         check("LIVE the Drive mod joined the library after the pause", model.libraryMod(for: drive) != nil, "\(model.downloads[drive.id]?.phase as Any)")
         check("LIVE downloaded mods are off in every profile", model.profiles.allSatisfy { $0.mods.isEmpty })
+        // Three .iro mods checked by range: only their directory and mod.xml are read.
+        let iros = model.catalog.filter { mod in
+            if case .direct(let url)? = ModLink.plan(mod.links).downloads.first { return url.pathExtension.lowercased() == "iro" }
+            return false
+        }.prefix(3)
+        check("LIVE the catalog has .iro mods to look at", iros.count == 3)
+        for mod in iros {
+            let result = await ModChecker(file: nil).check(mod)
+            check("LIVE “\(mod.name)” was looked at by ranges within 8 MB", result.bytesRead <= ModChecker.budget && (result.verdict != .couldNotCheck || result.why != nil),
+                  "\(result.verdict.rawValue), \(result.bytesRead) bytes, evidence \(result.evidence), why \(String(describing: result.why))")
+        }
         for mod in model.library { await model.remove(mod) }
         try? fm.removeItem(at: Store.folder.appending(path: "Downloads"))
         try? fm.removeItem(at: Store.folder.appending(path: "Trash"))
