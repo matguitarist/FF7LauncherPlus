@@ -35,7 +35,7 @@ struct DisplaySettings: View {
         let fallback = model.shownProfile
         ProfileSettingsHeader()
         Section("Screen") {
-            Toggle("Full Screen", isOn: model.setting(\.fullScreen, fallback: fallback.fullScreen))
+            Toggle("Full screen", isOn: model.setting(\.fullScreen, fallback: fallback.fullScreen))
             Picker("Shape", selection: model.setting(\.shape, fallback: fallback.shape)) {
                 ForEach(Profile.Shape.allCases, id: \.self) { Text($0.title).tag($0) }
             }
@@ -53,7 +53,7 @@ struct DisplaySettings: View {
             .tint(Palette.accentText)
         }
         Section {
-            Picker("Game Language", selection: model.setting(\.gameLanguage, fallback: fallback.gameLanguage)) {
+            Picker("Game language", selection: model.setting(\.gameLanguage, fallback: fallback.gameLanguage)) {
                 ForEach(model.languagesOffered(including: fallback.gameLanguage), id: \.self) { Text($0.displayName).tag($0) }
             }
             .tint(Palette.accentText)

@@ -341,6 +341,16 @@
         }
       }
     },
+    "A copied file didn’t match the original (%@).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fichier copié ne correspond pas à l’original (%@)."
+          }
+        }
+      }
+    },
     "A file the build needs is damaged, so it wasn’t used. Try again.": {
       "localizations": {
         "fr": {
@@ -367,6 +377,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un lien menait ailleurs que vers une adresse web : il n’a pas été suivi."
+          }
+        }
+      }
+    },
+    "A mod is downloading. Wait for it, or cancel it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mod est en cours de téléchargement. Attendez la fin, ou annulez-le."
+          }
+        }
+      }
+    },
+    "A newer tested build is available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une nouvelle version testée du jeu est disponible"
           }
         }
       }
@@ -841,6 +871,16 @@
         }
       }
     },
+    "Cancel Move and Quit": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler le déplacement et quitter"
+          }
+        }
+      }
+    },
     "Cancel the build?": {
       "localizations": {
         "fr": {
@@ -981,6 +1021,16 @@
         }
       }
     },
+    "Checking the folder…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification du dossier…"
+          }
+        }
+      }
+    },
     "Checking the result": {
       "localizations": {
         "fr": {
@@ -1071,6 +1121,16 @@
         }
       }
     },
+    "Choose where to keep the data. It goes in a folder named FF7LauncherPlus there.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez où garder les données. Elles vont dans un dossier nommé FF7LauncherPlus à cet endroit."
+          }
+        }
+      }
+    },
     "Choose…": {
       "localizations": {
         "fr": {
@@ -1081,12 +1141,62 @@
         }
       }
     },
+    "Clear": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vider"
+          }
+        }
+      }
+    },
     "Clear Search": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Effacer la recherche"
+          }
+        }
+      }
+    },
+    "Clear downloads and build files?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vider les téléchargements et les fichiers de compilation ?"
+          }
+        }
+      }
+    },
+    "Cleared %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ libérés."
+          }
+        }
+      }
+    },
+    "Clear…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vider…"
+          }
+        }
+      }
+    },
+    "Connect “%@”, then click Try Again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez « %@ », puis cliquez sur Réessayer."
           }
         }
       }
@@ -1181,12 +1291,32 @@
         }
       }
     },
+    "Counting…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calcul…"
+          }
+        }
+      }
+    },
     "Create": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Créer"
+          }
+        }
+      }
+    },
+    "Data folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossier des données"
           }
         }
       }
@@ -1207,6 +1337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimer « %@ » ?"
+          }
+        }
+      }
+    },
+    "Deletes finished downloads, the catalog’s saved copy and the build folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprime les téléchargements terminés, la copie enregistrée du catalogue et le dossier de compilation."
           }
         }
       }
@@ -1261,6 +1401,16 @@
         }
       }
     },
+    "Done. Your data is now here:": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est fait. Vos données sont maintenant ici :"
+          }
+        }
+      }
+    },
     "Down": {
       "localizations": {
         "fr": {
@@ -1297,6 +1447,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Téléchargement de « %@ »"
+          }
+        }
+      }
+    },
+    "Downloads and build files": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargements et fichiers de compilation"
           }
         }
       }
@@ -1391,12 +1551,32 @@
         }
       }
     },
+    "FF7 Launcher Plus keeps your profiles, mods and game in a folder it can’t find right now.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FF7 Launcher Plus garde vos profils, vos mods et le jeu dans un dossier qu’il ne trouve pas pour le moment."
+          }
+        }
+      }
+    },
     "FF7 Launcher Plus makes the game on this Mac from your copy of FF7. Nothing leaves your Mac.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "FF7 Launcher Plus crée le jeu sur ce Mac à partir de votre copie de FF7. Rien ne quitte votre Mac."
+          }
+        }
+      }
+    },
+    "FF7 Launcher Plus starts with no profiles, mods or built game, in a new folder on this Mac. Nothing is deleted from the other folder, but it isn’t used any more.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FF7 Launcher Plus repart sans profil, sans mod et sans jeu compilé, dans un nouveau dossier sur ce Mac. Rien n’est supprimé de l’autre dossier, mais il n’est plus utilisé."
           }
         }
       }
@@ -1427,6 +1607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "FF7 est en cours"
+          }
+        }
+      }
+    },
+    "FF7 is running. Quit it first.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FF7 est en cours d’exécution. Quittez-le d’abord."
           }
         }
       }
@@ -1477,6 +1667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fichiers introuvables"
+          }
+        }
+      }
+    },
+    "Finished downloads, the catalog’s saved copy and the build folder are deleted. Paused downloads, mods, profiles, saves and the game aren’t touched.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les téléchargements terminés, la copie enregistrée du catalogue et le dossier de compilation sont supprimés. Les téléchargements en pause, les mods, les profils, les sauvegardes et le jeu ne changent pas."
           }
         }
       }
@@ -1561,7 +1761,7 @@
         }
       }
     },
-    "Full Screen": {
+    "Full screen": {
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1611,7 +1811,7 @@
         }
       }
     },
-    "Game Language": {
+    "Game language": {
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1911,6 +2111,16 @@
         }
       }
     },
+    "Keep Moving": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer le déplacement"
+          }
+        }
+      }
+    },
     "Keep Playing": {
       "localizations": {
         "fr": {
@@ -2141,6 +2351,26 @@
         }
       }
     },
+    "Move %@ to “%@”?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer %@ vers « %@ » ?"
+          }
+        }
+      }
+    },
+    "Move Data": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer les données"
+          }
+        }
+      }
+    },
     "Move Down": {
       "localizations": {
         "fr": {
@@ -2197,6 +2427,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "« %@ » déplacé en position %lld sur %lld"
+          }
+        }
+      }
+    },
+    "Move…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer…"
+          }
+        }
+      }
+    },
+    "Moving %@ of %@…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacement de %@ sur %@…"
+          }
+        }
+      }
+    },
+    "Moving Your Data": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacement de vos données"
+          }
+        }
+      }
+    },
+    "Moving the data": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacement des données"
           }
         }
       }
@@ -2761,12 +3031,32 @@
         }
       }
     },
+    "Profiles and saves": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profils et sauvegardes"
+          }
+        }
+      }
+    },
     "Progress since your last save will be lost.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "La progression depuis votre dernière sauvegarde sera perdue."
+          }
+        }
+      }
+    },
+    "Put the folder back where it was, then click Try Again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remettez le dossier à sa place, puis cliquez sur Réessayer."
           }
         }
       }
@@ -2797,6 +3087,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quitter et annuler la compilation ?"
+          }
+        }
+      }
+    },
+    "Quit and cancel the move?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter et annuler le déplacement ?"
           }
         }
       }
@@ -2837,6 +3137,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prêt à jouer"
+          }
+        }
+      }
+    },
+    "Rebuild": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recompiler"
+          }
+        }
+      }
+    },
+    "Rebuilding the game on this Mac. You can keep playing meanwhile.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recompilation du jeu sur ce Mac. Vous pouvez continuer à jouer entre-temps."
           }
         }
       }
@@ -3291,6 +3611,16 @@
         }
       }
     },
+    "Some files couldn’t be cleared. Nothing else was changed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certains fichiers n’ont pas pu être supprimés. Rien d’autre n’a changé."
+          }
+        }
+      }
+    },
     "Some mods need another mod, don’t work together, or are in the wrong order. Play isn’t blocked.": {
       "localizations": {
         "fr": {
@@ -3307,6 +3637,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il manque des données du jeu."
+          }
+        }
+      }
+    },
+    "Something changed in the data while it was copied. Try again.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données ont changé pendant la copie. Réessayez."
+          }
+        }
+      }
+    },
+    "Something is being saved. Wait a moment.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un enregistrement est en cours. Patientez un instant."
           }
         }
       }
@@ -3401,12 +3751,32 @@
         }
       }
     },
+    "Start over in a new folder?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repartir d’un nouveau dossier ?"
+          }
+        }
+      }
+    },
     "Started at %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Démarré à %@"
+          }
+        }
+      }
+    },
+    "Still not found.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours introuvable."
           }
         }
       }
@@ -3437,6 +3807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arrêt de FF7…"
+          }
+        }
+      }
+    },
+    "Storage": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stockage"
           }
         }
       }
@@ -3601,6 +3981,66 @@
         }
       }
     },
+    "The data goes in a folder named FF7LauncherPlus in “%@”. Your copy of FF7 isn’t moved. The old folder is deleted only after everything is copied and checked.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données vont dans un dossier nommé FF7LauncherPlus dans « %@ ». Votre copie de FF7 n’est pas déplacée. L’ancien dossier n’est supprimé qu’une fois tout copié et vérifié."
+          }
+        }
+      }
+    },
+    "The data is already in “%@”.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données sont déjà dans « %@ »."
+          }
+        }
+      }
+    },
+    "The data is being moved.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données sont en cours de déplacement."
+          }
+        }
+      }
+    },
+    "The data is only partly copied. If you quit now, the move stops and your data stays where it is.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données ne sont copiées qu’en partie. Si vous quittez maintenant, le déplacement s’arrête et vos données restent où elles sont."
+          }
+        }
+      }
+    },
+    "The data still can’t be found": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données restent introuvables"
+          }
+        }
+      }
+    },
+    "The data was moved": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données ont été déplacées"
+          }
+        }
+      }
+    },
     "The download didn’t finish.": {
       "localizations": {
         "fr": {
@@ -3681,6 +4121,16 @@
         }
       }
     },
+    "The game is being built. Wait for it, or cancel it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu est en cours de compilation. Attendez la fin, ou annulez-la."
+          }
+        }
+      }
+    },
     "The game is still being built. If you quit now, the build stops and picks up where it left off the next time.": {
       "localizations": {
         "fr": {
@@ -3707,6 +4157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le jeu doit être compilé de nouveau"
+          }
+        }
+      }
+    },
+    "The game that is running keeps its build. The new one is used once FF7 has quit.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le jeu en cours garde sa version. La nouvelle sera utilisée une fois FF7 fermé."
           }
         }
       }
@@ -3787,6 +4247,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "La copie du mod dans la bibliothèque va à la Corbeille et plus aucun profil ne l’utilise. Votre fichier d’origine n’est pas touché."
+          }
+        }
+      }
+    },
+    "The move didn’t finish": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le déplacement ne s’est pas terminé"
+          }
+        }
+      }
+    },
+    "The move didn’t finish. Nothing was lost: your data is still where it was.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le déplacement ne s’est pas terminé. Rien n’a été perdu : vos données sont toujours où elles étaient."
+          }
+        }
+      }
+    },
+    "The move was canceled. Nothing was changed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le déplacement a été annulé. Rien n’a changé."
+          }
+        }
+      }
+    },
+    "The new build is in use.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nouvelle version du jeu est en service."
           }
         }
       }
@@ -3931,6 +4431,16 @@
         }
       }
     },
+    "There isn’t enough room on “%@”. The move needs %@ and %@ is free.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n’y a pas assez de place sur « %@ ». Le déplacement demande %@ et il reste %@."
+          }
+        }
+      }
+    },
     "These mods each want to be above another: %@. Turn one off.": {
       "localizations": {
         "fr": {
@@ -4021,6 +4531,16 @@
         }
       }
     },
+    "This page comes back when the move is done. Settings > General shows the progress.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette page reviendra une fois le déplacement terminé. Réglages > Général montre la progression."
+          }
+        }
+      }
+    },
     "This profile has no saves yet. Play and save once, then back up.": {
       "localizations": {
         "fr": {
@@ -4047,6 +4567,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce zip ne contient aucune sauvegarde de FF7."
+          }
+        }
+      }
+    },
+    "Total": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
           }
         }
       }
@@ -4251,6 +4781,26 @@
         }
       }
     },
+    "Use a New Folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser un nouveau dossier"
+          }
+        }
+      }
+    },
+    "Use a New Folder…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser un nouveau dossier…"
+          }
+        }
+      }
+    },
     "Version %@": {
       "localizations": {
         "fr": {
@@ -4401,6 +4951,16 @@
         }
       }
     },
+    "Your current game isn’t changed. Rebuild picks up where it stopped.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre jeu actuel n’est pas modifié. Recompiler reprend là où c’était resté."
+          }
+        }
+      }
+    },
     "Your current saves are backed up first, as “before import”.": {
       "localizations": {
         "fr": {
@@ -4421,12 +4981,52 @@
         }
       }
     },
+    "Your data isn’t connected. The Play page says what to do.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données ne sont pas connectées. La page Jouer explique quoi faire."
+          }
+        }
+      }
+    },
+    "Your data isn’t here": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données ne sont pas ici"
+          }
+        }
+      }
+    },
+    "Your data stays where it is until everything is copied and checked.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données restent où elles sont jusqu’à ce que tout soit copié et vérifié."
+          }
+        }
+      }
+    },
     "Your last working game wasn’t changed.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Votre dernier jeu fonctionnel n’a pas été modifié."
+          }
+        }
+      }
+    },
+    "Your last working game wasn’t changed. Rebuild picks up where it stopped.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre dernier jeu fonctionnel n’a pas été modifié. Recompiler reprend là où c’était resté."
           }
         }
       }
@@ -4447,6 +5047,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La sauvegarde de secours a échoué"
+          }
+        }
+      }
+    },
+    "Your saves, mods and profiles stay as they are.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos sauvegardes, vos mods et vos profils ne changent pas."
           }
         }
       }
@@ -4487,6 +5097,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "moins d’une minute"
+          }
+        }
+      }
+    },
+    "–": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "–"
+          }
+        }
+      }
+    },
+    "“%@” already has a folder named FF7LauncherPlus. Nothing is written over it. Choose another folder.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » contient déjà un dossier nommé FF7LauncherPlus. Rien n’est écrasé. Choisissez un autre dossier."
           }
         }
       }
@@ -4581,632 +5211,22 @@
         }
       }
     },
-    "“%@” is in your library": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« %@ » est dans votre bibliothèque"
-          }
-        }
-      }
-    },
-    "“%@” is not there any more.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« %@ » n’existe plus."
-          }
-        }
-      }
-    },
-    "A newer tested build is available": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une nouvelle version testée du jeu est disponible"
-          }
-        }
-      }
-    },
-    "Rebuild": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recompiler"
-          }
-        }
-      }
-    },
-    "Your saves, mods and profiles stay as they are.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos sauvegardes, vos mods et vos profils ne changent pas."
-          }
-        }
-      }
-    },
-    "Your last working game wasn’t changed. Rebuild picks up where it stopped.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre dernier jeu fonctionnel n’a pas été modifié. Recompiler reprend là où c’était resté."
-          }
-        }
-      }
-    },
-    "The game that is running keeps its build. The new one is used once FF7 has quit.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le jeu en cours garde sa version. La nouvelle sera utilisée une fois FF7 fermé."
-          }
-        }
-      }
-    },
-    "The new build is in use.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La nouvelle version du jeu est en service."
-          }
-        }
-      }
-    },
-    "Rebuilding the game on this Mac. You can keep playing meanwhile.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recompilation du jeu sur ce Mac. Vous pouvez continuer à jouer entre-temps."
-          }
-        }
-      }
-    },
-    "Your current game isn’t changed. Rebuild picks up where it stopped.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre jeu actuel n’est pas modifié. Recompiler reprend là où c’était resté."
-          }
-        }
-      }
-    },
-    "A copied file didn’t match the original (%@).": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un fichier copié ne correspond pas à l’original (%@)."
-          }
-        }
-      }
-    },
-    "A mod is downloading. Wait for it, or cancel it.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un mod est en cours de téléchargement. Attendez la fin, ou annulez-le."
-          }
-        }
-      }
-    },
-    "Cancel Move and Quit": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annuler le déplacement et quitter"
-          }
-        }
-      }
-    },
-    "Checking the folder…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérification du dossier…"
-          }
-        }
-      }
-    },
-    "Choose where to keep the data. It goes in a folder named FF7LauncherPlus there.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez où garder les données. Elles vont dans un dossier nommé FF7LauncherPlus à cet endroit."
-          }
-        }
-      }
-    },
-    "Clear": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vider"
-          }
-        }
-      }
-    },
-    "Clear downloads and build files?": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vider les téléchargements et les fichiers de compilation ?"
-          }
-        }
-      }
-    },
-    "Cleared %@.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ libérés."
-          }
-        }
-      }
-    },
-    "Clear…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vider…"
-          }
-        }
-      }
-    },
-    "Connect “%@”, then click Try Again.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connectez « %@ », puis cliquez sur Réessayer."
-          }
-        }
-      }
-    },
-    "Counting…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calcul…"
-          }
-        }
-      }
-    },
-    "Data folder": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dossier des données"
-          }
-        }
-      }
-    },
-    "Deletes finished downloads, the catalog’s saved copy and the build folder.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supprime les téléchargements terminés, la copie enregistrée du catalogue et le dossier de compilation."
-          }
-        }
-      }
-    },
-    "Done. Your data is now here:": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "C’est fait. Vos données sont maintenant ici :"
-          }
-        }
-      }
-    },
-    "Downloads and build files": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Téléchargements et fichiers de compilation"
-          }
-        }
-      }
-    },
-    "FF7 Launcher Plus keeps your profiles, mods and game in a folder it can’t find right now.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FF7 Launcher Plus garde vos profils, vos mods et le jeu dans un dossier qu’il ne trouve pas pour le moment."
-          }
-        }
-      }
-    },
-    "FF7 Launcher Plus starts with no profiles, mods or built game, in a new folder on this Mac. Nothing is deleted from the other folder, but it isn’t used any more.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FF7 Launcher Plus repart sans profil, sans mod et sans jeu compilé, dans un nouveau dossier sur ce Mac. Rien n’est supprimé de l’autre dossier, mais il n’est plus utilisé."
-          }
-        }
-      }
-    },
-    "FF7 is running. Quit it first.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FF7 est en cours d’exécution. Quittez-le d’abord."
-          }
-        }
-      }
-    },
-    "Finished downloads, the catalog’s saved copy and the build folder are deleted. Paused downloads, mods, profiles, saves and the game aren’t touched.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les téléchargements terminés, la copie enregistrée du catalogue et le dossier de compilation sont supprimés. Les téléchargements en pause, les mods, les profils, les sauvegardes et le jeu ne changent pas."
-          }
-        }
-      }
-    },
-    "Keep Moving": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuer le déplacement"
-          }
-        }
-      }
-    },
-    "Move %@ to “%@”?": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déplacer %@ vers « %@ » ?"
-          }
-        }
-      }
-    },
-    "Move Data": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déplacer les données"
-          }
-        }
-      }
-    },
-    "Move…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déplacer…"
-          }
-        }
-      }
-    },
-    "Moving %@ of %@…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déplacement de %@ sur %@…"
-          }
-        }
-      }
-    },
-    "Moving the data": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déplacement des données"
-          }
-        }
-      }
-    },
-    "Profiles and saves": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Profils et sauvegardes"
-          }
-        }
-      }
-    },
-    "Put the folder back where it was, then click Try Again.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remettez le dossier à sa place, puis cliquez sur Réessayer."
-          }
-        }
-      }
-    },
-    "Quit and cancel the move?": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quitter et annuler le déplacement ?"
-          }
-        }
-      }
-    },
-    "Some files couldn’t be cleared. Nothing else was changed.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Certains fichiers n’ont pas pu être supprimés. Rien d’autre n’a changé."
-          }
-        }
-      }
-    },
-    "Something is being saved. Wait a moment.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un enregistrement est en cours. Patientez un instant."
-          }
-        }
-      }
-    },
-    "Start over in a new folder?": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repartir d’un nouveau dossier ?"
-          }
-        }
-      }
-    },
-    "Still not found.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toujours introuvable."
-          }
-        }
-      }
-    },
-    "Storage": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockage"
-          }
-        }
-      }
-    },
-    "The data goes in a folder named FF7LauncherPlus in “%@”. Your copy of FF7 isn’t moved. The old folder is deleted only after everything is copied and checked.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les données vont dans un dossier nommé FF7LauncherPlus dans « %@ ». Votre copie de FF7 n’est pas déplacée. L’ancien dossier n’est supprimé qu’une fois tout copié et vérifié."
-          }
-        }
-      }
-    },
-    "The data is already in “%@”.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les données sont déjà dans « %@ »."
-          }
-        }
-      }
-    },
-    "The data is being moved.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les données sont en cours de déplacement."
-          }
-        }
-      }
-    },
-    "The data is only partly copied. If you quit now, the move stops and your data stays where it is.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les données ne sont copiées qu’en partie. Si vous quittez maintenant, le déplacement s’arrête et vos données restent où elles sont."
-          }
-        }
-      }
-    },
-    "The data still can’t be found": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les données restent introuvables"
-          }
-        }
-      }
-    },
-    "The data was moved": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les données ont été déplacées"
-          }
-        }
-      }
-    },
-    "The game is being built. Wait for it, or cancel it.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le jeu est en cours de compilation. Attendez la fin, ou annulez-la."
-          }
-        }
-      }
-    },
-    "The move didn’t finish": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le déplacement ne s’est pas terminé"
-          }
-        }
-      }
-    },
-    "The move didn’t finish. Nothing was lost: your data is still where it was.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le déplacement ne s’est pas terminé. Rien n’a été perdu : vos données sont toujours où elles étaient."
-          }
-        }
-      }
-    },
-    "The move was canceled. Nothing was changed.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le déplacement a été annulé. Rien n’a changé."
-          }
-        }
-      }
-    },
-    "There isn’t enough room on “%@”. The move needs %@ and %@ is free.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il n’y a pas assez de place sur « %@ ». Le déplacement demande %@ et il reste %@."
-          }
-        }
-      }
-    },
-    "Total": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Total"
-          }
-        }
-      }
-    },
-    "Use a New Folder": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utiliser un nouveau dossier"
-          }
-        }
-      }
-    },
-    "Use a New Folder…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utiliser un nouveau dossier…"
-          }
-        }
-      }
-    },
-    "Your data isn’t connected. The Play page says what to do.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos données ne sont pas connectées. La page Jouer explique quoi faire."
-          }
-        }
-      }
-    },
-    "Your data isn’t here": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos données ne sont pas ici"
-          }
-        }
-      }
-    },
-    "Your data stays where it is until everything is copied and checked.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos données restent où elles sont jusqu’à ce que tout soit copié et vérifié."
-          }
-        }
-      }
-    },
-    "–": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "–"
-          }
-        }
-      }
-    },
-    "“%@” already has a folder named FF7LauncherPlus. Nothing is written over it. Choose another folder.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« %@ » contient déjà un dossier nommé FF7LauncherPlus. Rien n’est écrasé. Choisissez un autre dossier."
-          }
-        }
-      }
-    },
     "“%@” is in iCloud, which can’t keep the data safely. Choose a folder on this Mac or on a drive.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "« %@ » est dans iCloud, qui ne peut pas garder les données en sécurité. Choisissez un dossier sur ce Mac ou sur un disque."
+          }
+        }
+      }
+    },
+    "“%@” is in your library": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » est dans votre bibliothèque"
           }
         }
       }
@@ -5231,6 +5251,16 @@
         }
       }
     },
+    "“%@” is not there any more.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » n’existe plus."
+          }
+        }
+      }
+    },
     "“%@” is read-only. Choose a folder you can write to.": {
       "localizations": {
         "fr": {
@@ -5247,36 +5277,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "« %@ » n’est pas un dossier."
-          }
-        }
-      }
-    },
-    "Moving Your Data": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déplacement de vos données"
-          }
-        }
-      }
-    },
-    "This page comes back when the move is done. Settings > General shows the progress.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cette page reviendra une fois le déplacement terminé. Réglages > Général montre la progression."
-          }
-        }
-      }
-    },
-    "Something changed in the data while it was copied. Try again.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les données ont changé pendant la copie. Réessayez."
           }
         }
       }
