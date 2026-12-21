@@ -23,6 +23,8 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
         // Finds Steam and its libraries, so the app can find your copy of FF7.
         .package(url: "https://github.com/matguitarist/SteamKit", from: "0.2.0"),
+        // Mod previews stored as compact HEIC and decoded off the main thread.
+        .package(url: "https://github.com/matguitarist/PictureKit", from: "0.4.0"),
     ],
     targets: [
         // 7th Heaven mods: .iro archives, mod.xml, load order and conditions. No SwiftUI and no dependency on the rest, so it can become a kit.
@@ -39,6 +41,7 @@ let package = Package(
                 .product(name: "ArchiveKit", package: "ArchiveKit"),
                 .product(name: "DownloadKit", package: "DownloadKit"),
                 .product(name: "SteamKit", package: "SteamKit"),
+                .product(name: "PictureKit", package: "PictureKit"),
             ]
         ),
         .executableTarget(
@@ -54,6 +57,7 @@ let package = Package(
                 .product(name: "DownloadKit", package: "DownloadKit"),
                 .product(name: "FileKit", package: "FileKit"),
                 .product(name: "AppTestKit", package: "AppTestKit"),
+                .product(name: "PictureKitUI", package: "PictureKit"),
             ],
             // App code runs on the main thread unless you say otherwise.
             swiftSettings: [.defaultIsolation(MainActor.self)],
@@ -70,6 +74,7 @@ let package = Package(
                 .product(name: "ProcessKit", package: "ProcessKit"),
                 .product(name: "DownloadKit", package: "DownloadKit"),
                 .product(name: "SteamKit", package: "SteamKit"),
+                .product(name: "PictureKit", package: "PictureKit"),
             ]
         ),
     ]

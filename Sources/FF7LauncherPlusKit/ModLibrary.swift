@@ -1,6 +1,7 @@
 import FF7Mods
 import FileKit
 import Foundation
+import PictureKit
 import ImageIO
 import UniformTypeIdentifiers
 
@@ -52,7 +53,10 @@ public struct LibraryMod: Sendable, Identifiable, Equatable {
 
     public var exists: Bool { FileManager.default.fileExists(atPath: contentURL.path) }
     public var needsWindowsCode: Bool { info?.needsWindowsCode ?? false }
-    public var previewURL: URL { folder.appending(path: "preview.png") }
+    public var previewURL: URL {
+        let base = folder.appending(path: "preview")
+        return PictureFile.find(base: base) ?? base.appendingPathExtension("heic")
+    }
 }
 
 /// The library: `<data>/Mods/<id>/` with `info.json`, the content (`mod.iro`, or `content/` with mod.xml at its root) and a small

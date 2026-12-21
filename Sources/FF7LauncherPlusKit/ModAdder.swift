@@ -1,11 +1,10 @@
 import ArchiveKit
-import FF7Mods
 import CoreGraphics
+import FF7Mods
 import FileKit
 import Foundation
-import ImageIO
+import PictureKit
 import ProcessKit
-import UniformTypeIdentifiers
 
 /// Adds a file or folder to the library (S-010): an .iro, a .7z, .zip or .rar (or any archive macOS's tar reads), or a folder.
 /// The player's file is only read, never changed or moved. Everything is made in a staging folder on the data volume
@@ -229,7 +228,7 @@ public enum ModAdder {
         try fm.moveItem(at: staged, to: made.appending(path: record.content))
         try ModLibrary.record(in: made).save(record)
         let placed = made.appending(path: record.content)
-        if let info { ModPreview.writePreview(info: info, content: ModContent(isIro ? .iro(placed) : .folder(placed)), to: made.appending(path: "preview.png")) }
+        if let info { ModPreview.writePreview(info: info, content: ModContent(isIro ? .iro(placed) : .folder(placed)), base: made.appending(path: "preview")) }
         progress(.finishing)
         let destination = ModLibrary.folder(in: data).appending(path: id, directoryHint: .isDirectory)
         if fm.fileExists(atPath: destination.path) {
@@ -311,23 +310,19 @@ extension String {
     var nonEmptyValue: String? { isEmpty ? nil : self }
 }
 
-/// A mod's picture: decoded off the main thread, never bigger than a limit, and a small copy kept beside info.json.
+/// A mod's picture: decoded off the main thread, never bigger than a limit, and a small HEIC copy kept beside info.json.
 public enum ModPreview {
     /// The biggest picture file we read, the most pixels we decode and the size of the cached copy.
     public static let fileLimit = 16 << 20
     public static let pixelLimit = 120_000_000
     public static let cachedSize = 640
+    public static let style = PictureStyle(format: .heic, longSide: cachedSize, quality: 0.8, onlyWhenSmaller: false)
 
     /// The picture, shrunk to `maxPixel` on its longer side; nil when it isn't a picture we can read safely.
     public static func image(_ data: Data, maxPixel: Int) -> CGImage? {
-        guard data.count <= fileLimit, let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
-              CGImageSourceGetCount(source) > 0,
-              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-              let width = properties[kCGImagePropertyPixelWidth] as? Int, let height = properties[kCGImagePropertyPixelHeight] as? Int,
-              width > 0, height > 0, width * height <= pixelLimit else { return nil }
-        let options: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
-                                        kCGImageSourceThumbnailMaxPixelSize: maxPixel, kCGImageSourceShouldCache: false]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        guard data.count <= fileLimit, let info = Pictures.info(data),
+              info.width <= pixelLimit / info.height else { return nil }
+        return Pictures.thumbnail(of: data, maxPixels: maxPixel)
     }
 
     /// A file of the mod as a picture.
@@ -335,10 +330,11 @@ public enum ModPreview {
         content.read(name, limit: fileLimit).flatMap { image($0, maxPixel: maxPixel) }
     }
 
-    static func writePreview(info: ModInfo, content: ModContent, to url: URL) {
-        guard !info.previewFile.isEmpty, let picture = image(named: info.previewFile, in: content, maxPixel: cachedSize),
-              let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else { return }
-        CGImageDestinationAddImage(destination, picture, nil)
-        CGImageDestinationFinalize(destination)
+    static func writePreview(info: ModInfo, content: ModContent, base: URL) {
+        guard !info.previewFile.isEmpty,
+              let data = content.read(info.previewFile, limit: fileLimit),
+              let pictureInfo = Pictures.info(data),
+              pictureInfo.width <= pixelLimit / pictureInfo.height else { return }
+        _ = try? PictureFile.store(data, at: base, style: style, replaced: .delete)
     }
 }
