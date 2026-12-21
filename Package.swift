@@ -16,7 +16,7 @@ let package = Package(
         // Save backups, problem report zips, and mods unpacked from archives.
         .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.3.1"),
         // Build tools and mods downloaded and verified against SHA-256.
-        .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.3.0"),
+        .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.4.0"),
         // Moving the data folder to another disk without losing a file.
         .package(url: "https://github.com/matguitarist/FileKit", from: "0.4.0"),
         // The self-test's lines and exit code, the snapshots and the /tmp guard.
