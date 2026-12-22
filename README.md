@@ -1,9 +1,16 @@
 # FF7 Launcher Plus
 
-A Mac launcher and mod manager for Final Fantasy VII. It will build the game's native port on your Mac from your own
-copy of the game, then play it with your mods.
+> [Version française](README.fr.md)
+
+A Mac launcher and mod manager for Final Fantasy VII. It builds the game's native port on your Mac from your own
+copy of the game, then plays it with your mods.
 
 **In development.** There is no release yet, and nothing to download.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/play-dark.webp">
+  <img src="docs/screenshots/play-light.webp" alt="FF7 Launcher Plus detecting local Steam and CrossOver copies of Final Fantasy VII">
+</picture>
 
 Unofficial: not affiliated with Square Enix, GJ Materia, FFNx or Tsunamods. It ships no game files.
 
