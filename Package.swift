@@ -7,7 +7,7 @@ let package = Package(
     dependencies: [
         // Profile names and files, save backups, upstream updates, shared by my game launchers.
         .package(url: "https://github.com/matguitarist/LauncherKit", from: "0.10.0"),
-        // Sparkle updates, the language picker and window behavior, shared by my Mac apps. Brings Sparkle.
+        // The theme, grid, menus, Sparkle updates, language picker and window behavior, shared by my Mac apps. Brings Sparkle.
         .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.5.0"),
         // The Log page's viewer, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/LogKit", from: "0.8.0"),
@@ -49,6 +49,7 @@ let package = Package(
             dependencies: [
                 "FF7LauncherPlusKit",
                 "FF7Mods",
+                .product(name: "AppShellDesign", package: "AppShellKit"),
                 .product(name: "AppShellUpdates", package: "AppShellKit"),
                 .product(name: "LauncherKitUI", package: "LauncherKit"),
                 .product(name: "LogKitUI", package: "LogKit"),

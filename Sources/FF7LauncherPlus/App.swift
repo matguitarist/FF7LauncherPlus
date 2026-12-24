@@ -15,13 +15,18 @@ import SwiftUI
 //   APP_SNAPSHOT=<dir> FF7LauncherPlus   save PNGs of every page and Settings tab in light and dark mode, then quit
 //   APP_SEED=1 FF7LauncherPlus           with APP_STORE: sample log lines for snapshots
 //   FF7LauncherPlus --selftest           run the self-test on a /tmp store and quit with 0 or 1
-//   APP_ACCENT=<id> FF7LauncherPlus      run with another accent from Theme.all (UI/Theme.swift)
+//   APP_ACCENT=<id> FF7LauncherPlus      run with another accent from AccentOption.all (AppShellKit)
 //   APP_GRID=1 FF7LauncherPlus           draw the 4 pt grid and layout probes over the window
 
 @main
 struct FF7LauncherPlusApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel()
+
+    init() {
+        // Mako green, the glow of the reactors in FF7. Dark ink on the fill (9.8:1); the deep shade reads on light (5.9:1+), the light shade on dark.
+        ThemeStore.configure(brand: AccentOption(id: "brand", name: "Mako", shades: .init(light: 0x6EEBB4, base: 0x2BD98F, deep: 0x0A6B4A), darkText: true))
+    }
 
     var body: some Scene {
         Window("FF7 Launcher Plus", id: "main") {
