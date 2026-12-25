@@ -663,12 +663,12 @@ extension SelfTest {
                 let page = model.sidebar
                 model.catalogFrozen = true
                 model.sidebar = .browse
-                let browse = await sidebarAtSmallestSize()
+                let browse = await SidebarFit.atSmallestSize()
                 check("the offline banner leaves the sidebar in place", model.catalogIsOffline && browse.fits, browse.detail)
                 model.sidebar = .mods
                 model.modMessage = .failed(file: "Notes.zip", title: "This file isn’t a FF7 mod.",
                                            why: "There is no mod inside “Notes.zip”. Choose the file the mod’s page gives you, or the folder you unpacked it into, then add it again.")
-                let mods = await sidebarAtSmallestSize()
+                let mods = await SidebarFit.atSmallestSize()
                 check("a long message on the Mods page leaves the sidebar in place", mods.fits, mods.detail)
                 model.modMessage = nil
                 model.sidebar = page
