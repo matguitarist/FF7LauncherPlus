@@ -168,16 +168,21 @@ public enum GameStop {
         try? marked.save(in: home)
         terminate(identity.pid)
         let start = ContinuousClock.now
-        var sentTerm = false
+        // Each step counts from the one before it, not from the start: when the Mac stalls past both delays, the
+        // game still gets its SIGTERM and the time to act on it.
+        var termSent: ContinuousClock.Instant?, killSent: ContinuousClock.Instant?
         while identity.isRunning {
-            let elapsed = ContinuousClock.now - start
-            if elapsed >= timing.killAfter {
-                send(identity.pid, SIGKILL)
-            } else if elapsed >= timing.termAfter, !sentTerm {
-                sentTerm = true
+            let now = ContinuousClock.now
+            if let termSent {
+                if now - termSent >= timing.killAfter - timing.termAfter {
+                    send(identity.pid, SIGKILL)
+                    if killSent == nil { killSent = now }
+                }
+            } else if now - start >= timing.termAfter {
+                termSent = now
                 send(identity.pid, SIGTERM)
             }
-            if elapsed >= timing.killAfter + .seconds(5) { return false }
+            if let killSent, now - killSent >= .seconds(5) { return false }
             try? await Task.sleep(for: timing.poll)
         }
         return true

@@ -20,7 +20,7 @@ let package = Package(
         // Moving the data folder to another disk without losing a file.
         .package(url: "https://github.com/matguitarist/FileKit", from: "0.5.0"),
         // The self-test's lines and exit code, the snapshots and the /tmp guard.
-        .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.4.0"),
+        .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.4.1"),
         // Finds Steam and its libraries, so the app can find your copy of FF7.
         .package(url: "https://github.com/matguitarist/SteamKit", from: "0.4.0"),
         // Mod previews stored as compact HEIC and decoded off the main thread.
