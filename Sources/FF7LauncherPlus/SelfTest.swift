@@ -659,6 +659,20 @@ extension SelfTest {
                 model.refreshCatalog()
                 _ = await wait(15) { model.catalogTask == nil && model.catalogFailed }
                 check("with no connection the last copy stays, said as offline", model.catalog.count == 3 && model.catalogIsOffline && model.catalogDate != nil)
+                // Frozen, so the page doesn't read the catalog again and take the banner away.
+                let page = model.sidebar
+                model.catalogFrozen = true
+                model.sidebar = .browse
+                let browse = await sidebarAtSmallestSize()
+                check("the offline banner leaves the sidebar in place", model.catalogIsOffline && browse.fits, browse.detail)
+                model.sidebar = .mods
+                model.modMessage = .failed(file: "Notes.zip", title: "This file isn’t a FF7 mod.",
+                                           why: "There is no mod inside “Notes.zip”. Choose the file the mod’s page gives you, or the folder you unpacked it into, then add it again.")
+                let mods = await sidebarAtSmallestSize()
+                check("a long message on the Mods page leaves the sidebar in place", mods.fits, mods.detail)
+                model.modMessage = nil
+                model.sidebar = page
+                model.catalogFrozen = false
                 check("the filter finds by name and says nothing found for the rest", ModCatalog.filter(model.catalog, query: "beta", category: nil, sort: .name).count == 1
                       && ModCatalog.filter(model.catalog, query: "zzz", category: nil, sort: .name).isEmpty)
                 model.catalog = []

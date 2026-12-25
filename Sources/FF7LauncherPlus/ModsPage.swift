@@ -149,7 +149,8 @@ struct AddingBanner: View {
     }
 }
 
-/// What happened to the last file: added, or why not.
+/// What happened to the last file: added, or why not. Its texts wrap without `fixedSize`, which would make
+/// the window's columns taller than the window.
 struct ModMessageView: View {
     @Environment(AppModel.self) private var model
     let message: ModMessage
@@ -161,14 +162,14 @@ struct ModMessageView: View {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).fontWeight(.semibold)
-                    Text(why).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(why).foregroundStyle(.secondary)
                 }
             case .note(let text):
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                Text(text).fixedSize(horizontal: false, vertical: true)
+                Text(text)
             case .added(let names, let updated):
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                Text(addedText(names, updated)).fixedSize(horizontal: false, vertical: true)
+                Text(addedText(names, updated))
             }
             Spacer(minLength: Space.sm)
             Button { model.modMessage = nil } label: { Image(systemName: "xmark") }

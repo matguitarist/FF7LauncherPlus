@@ -94,7 +94,8 @@ struct OfflineBanner: View {
             Image(systemName: "wifi.slash").foregroundStyle(.orange)
             Text(model.catalogDate.map { String(localized: "Showing the catalog from \($0.formatted(date: .abbreviated, time: .omitted))") }
                  ?? String(localized: "Showing the catalog you have"))
-                .fixedSize(horizontal: false, vertical: true)
+                // No fixedSize: measured at no width, the text would ask for one line per letter,
+                // and the window's columns would grow taller than the window.
             Spacer(minLength: Space.sm)
             Button("Try Again") { model.refreshCatalog() }
                 .controlSize(.small)
