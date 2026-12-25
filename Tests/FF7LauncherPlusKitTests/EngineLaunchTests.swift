@@ -396,6 +396,26 @@ struct GameProcessTests {
         #expect(found.map(\.home.lastPathComponent) == ["live"])
     }
 
+    @Test("Stop still sends SIGTERM before SIGKILL when the Mac stalls past both delays")
+    func stoppingAfterAStall() async throws {
+        let home = FileManager.default.temporaryDirectory.appending(path: "ff7-stall-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        let process = try Self.sleeper()
+        defer { process.terminate() }
+        let identity = try #require(ProcessIdentity.read(pid: process.processIdentifier))
+        let log = Log()
+        // One poll outlasts both delays, as it does when the Mac is too busy to run the loop.
+        let timing = GameStop.Timing(termAfter: .milliseconds(50), killAfter: .milliseconds(100), poll: .milliseconds(400))
+        let ended = await GameStop.stop(RunRecord(identity: identity, profileID: UUID()), home: home, timing: timing,
+                                        terminate: { _ in log.add("terminate") },
+                                        signal: { pid, signal in
+                                            log.add("signal \(signal)")
+                                            if signal == SIGKILL { kill(pid, SIGKILL) }
+                                        })
+        #expect(ended)
+        #expect(Array(log.items.prefix(3)) == ["terminate", "signal \(SIGTERM)", "signal \(SIGKILL)"])
+    }
+
     @Test("Stop asks politely, then SIGTERM, then SIGKILL, and only for the process in the record")
     func stopping() async throws {
         let home = FileManager.default.temporaryDirectory.appending(path: "ff7-stop-\(UUID().uuidString)")
